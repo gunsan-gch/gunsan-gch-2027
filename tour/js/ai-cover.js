@@ -9,6 +9,7 @@
    - 숨은 고양이 찾기: 3D 모형의 고양이(모델 재질 이름이 'cats'로 시작)를 누르면 CATS의 카드가 열리고, 「고양이 도감」에서 모아 봅니다.
      카드 그림은 img/campus-3d/cats/<id>.webp(864×1080), 못 찾은 칸은 locked.webp. 위치 힌트는 보여 주지 않습니다. 찾은 고양이는 이 기기에만 저장(localStorage 'gch-tour-cats', 개인정보 없음).
    - 치즈 인사 영상(img/campus-3d/intro.mp4, 소리 없음)은 「치즈 인사 보기」를 눌렀을 때만 재생합니다. 바꿀 때 INTRO의 ?v= 갱신.
+   - 시간대·날씨: js/cover-sky.js가 군산 시각(아침·낮·노을·밤)과 실제 날씨(맑음·흐림·비·눈)로 3D 색·하늘·비/눈을 바꿈. 미리보기 ?sky=night&weather=snow
    - 같은 탭에서 한 번 닫으면 새로 고침해도 다시 띄우지 않습니다(sessionStorage). */
 (() => {
   'use strict';
@@ -58,6 +59,8 @@
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const stage = dialog.querySelector('.cover-stage');
+  // 군산 시각·날씨에 맞춘 하늘 (js/cover-sky.js). 없거나 실패해도 3D는 그대로
+  const sky = window.TourCoverSky?.start(stage, { reduced }) || null;
 
   // 치즈 인사 영상: 버튼을 눌렀을 때만 3D 위에 덮어 재생, 끝나거나 「닫기」로 3D로 돌아옴
   let video = null;
@@ -246,7 +249,7 @@
       nap.addEventListener('click', e => { e.stopPropagation(); markFound(viewer, cat); });
       viewer.append(nap);
     }
-    viewer.addEventListener('load', () => { stage.classList.add('is-3d'); counter.hidden = false; }, { once: true });
+    viewer.addEventListener('load', () => { sky?.applyTo(viewer); stage.classList.add('is-3d'); counter.hidden = false; }, { once: true });
     viewer.addEventListener('error', () => viewer.remove(), { once: true });
     // 두 번 누르면(더블클릭·더블탭) 그 자리를 가운데로 당겨 확대. 두 손가락·오른쪽 버튼 끌기로 옮기기도 됨
     const reset = dialog.querySelector('.cover-reset');
@@ -288,6 +291,7 @@
     try { sessionStorage.setItem(SEEN, '1'); } catch (e) { /* 저장 막힘 */ }
     document.body.classList.remove('cover-open');
     endIntro(); closeCard();
+    sky?.stop();
     stage.querySelector('model-viewer')?.remove();   // 투어 중에는 3D를 멈춰 배터리 아끼기
     if (window.tourTrack) window.tourTrack('tour_cover_start', {}, ['TourCover', 'Start']);
     document.getElementById('tour-map')?.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
