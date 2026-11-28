@@ -23,7 +23,7 @@ window.TourTitleCard = (() => {
   ];
 
   function catsFound() {
-    const ids = window.TOUR_CAT_IDS || ['cheese', 'danpung', 'kkamang', 'eunbyeol', 'bora', 'hodu'];
+    const ids = window.TOUR_CAT_IDS || ['cheese', 'danpung', 'kkamang', 'eunbyeol', 'bora', 'hodu', 'nabi'];
     let saved = [];
     try { saved = JSON.parse(localStorage.getItem('gch-tour-cats') || '[]'); } catch (e) { /* 저장 막힘 */ }
     const got = Array.isArray(saved) ? ids.filter(id => saved.includes(id)).length : 0;

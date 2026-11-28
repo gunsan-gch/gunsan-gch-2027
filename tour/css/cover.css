@@ -87,14 +87,14 @@
   font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
 }
 .cover-card-btn.is-primary { border-color: var(--navy, #14285a); background: var(--navy, #14285a); color: #fff; }
-.cover-dex { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; width: 100%; max-width: 720px; }
+.cover-dex { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; width: 100%; max-width: 840px; }
 .cover-dex-cell { padding: 0; border: 0; background: none; cursor: pointer; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0, 0, 0, .12); }
 .cover-dex-cell:disabled { cursor: default; }
 .cover-dex-cell img { display: block; width: 100%; height: auto; }
 @keyframes cover-card-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cover-card { animation: none; } }
 @media (max-width: 480px) {
-  .cover-dex { grid-template-columns: repeat(3, 1fr); max-width: 300px; }
+  .cover-dex { grid-template-columns: repeat(4, 1fr); max-width: 360px; }
   .cover-card-text { font-size: 12px; }
 }
 /* 완주 포토카드 (낮·노을 중 골라 저장) */

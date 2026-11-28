@@ -733,7 +733,7 @@ body.game-open { overflow: hidden; }
 .stamp-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .stamp-grid > li { display: flex; min-width: 0; }
 .stamp-item {
-  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px;
   width: 100%; min-height: 114px; padding: 8px 3px;
   background: var(--paper); border: 1px solid var(--line);
   color: var(--navy); font: inherit; cursor: pointer; text-align: center;
@@ -750,6 +750,7 @@ body.game-open { overflow: hidden; }
 .stamp-item.is-got .stamp-seal { border-color: transparent; }
 .stamp-stars { margin-top: auto; font-size: 13px; letter-spacing: 1px; color: var(--orange); }
 .stamp-item:not(.is-got) .stamp-stars { color: var(--muted); }
+.stamp-medal { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; image-rendering: pixelated; pointer-events: none; }
 .stamp-done[hidden] { display: none; }
 .stamp-done { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .stamp-done .btn { flex: 1 1 auto; }

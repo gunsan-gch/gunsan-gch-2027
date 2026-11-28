@@ -16,7 +16,8 @@
   const INTRO = 'img/campus-3d/intro.mp4?v=20261126-v6';   // 군산여상_치즈의_정문인사_v6.mp4
   const POSTER_PC = 'img/campus-3d/cover-pc.webp?v=20261126-v11';   // 3D 불러오기 전 그림 (휴대폰은 index.html picture가 고름)
   const SLEEPER_AT = [9, 9.7, -22];   // 호두 자리: 후관 옥상 뒤쪽 (모델을 바꾸면 다시 맞추기)
-  // 교정 고양이 도감 6마리 (5마리는 모델 안, 호두는 그림) (GPT 에셋 cards/cat-cards.json 순서). at = 모델 좌표(미터, 가로 x · 고양이 머리 높이 y · 앞뒤 z)
+  const NAPPER_AT = [20.4, 1, 20.6];   // 나비 자리: 운동장 오른쪽 앞 모서리 나무 아래
+  // 교정 고양이 도감 7마리 (5마리는 모델 안, 호두·나비는 그림) (GPT 에셋 cards/cat-cards.json 순서). at = 모델 좌표(미터, 가로 x · 고양이 머리 높이 y · 앞뒤 z)
   // 카드 그림 img/campus-3d/cats/<id>.webp (864×1080, 이름·소개가 그림 안에 있음), 못 찾은 칸은 locked.webp
   const CATS = [
     { id: 'cheese', name: '치즈', subtitle: '먼저 다가오는 인사꾼', line: '꼬리를 세우고 먼저 인사를 건네요.', alt: '동그란 눈과 크림색 앞발을 가진 치즈빛 고양이', at: [-0.7, 3.6, 4] },
@@ -24,8 +25,10 @@
     { id: 'kkamang', name: '까망', subtitle: '낮잠 수집가', line: '두 앞발을 모으면 금세 눈이 스르르 감겨요.', alt: '앞발을 모으고 눈을 감은 턱시도 고양이', at: [-2, 3.9, -25] },
     { id: 'eunbyeol', name: '은별', subtitle: '반짝임 탐험가', line: '반짝이는 걸 보면 발걸음이 빨라져요.', alt: '꼬리를 세우고 걷는 은빛 줄무늬 고양이', at: [-4.5, 11.4, -5] },
     { id: 'bora', name: '보라', subtitle: '느긋한 산책 친구', line: '한숨 돌릴 땐 곁에 조용히 자리를 잡아요.', alt: '연보랏빛 털에 회색 꼬리를 둥글게 말고 엎드린 고양이', at: [-22.9, 4.1, -16] },
-    // 여섯째(보너스): 모델에 없는 고양이라 3D 위에 작은 그림(cats/hodu-sprite.webp)으로 숨겨 둠
-    { id: 'hodu', name: '호두', subtitle: '책더미 위 낮잠쟁이', line: '책 위에 엎드리면 금세 꿈나라로 가요.', alt: '책 세 권 위에 엎드려 잠든 살구빛 고양이', at: SLEEPER_AT, sprite: true }
+    // 여섯째·일곱째(보너스): 모델에 없는 고양이라 3D 위에 작은 그림(cats/hodu-sprite.webp)으로 숨겨 둠
+    { id: 'hodu', name: '호두', subtitle: '책더미 위 낮잠쟁이', line: '책 위에 엎드리면 금세 꿈나라로 가요.', alt: '책 세 권 위에 엎드려 잠든 살구빛 고양이', at: SLEEPER_AT, sprite: true },
+    // 일곱째(보너스): GPT 픽셀 에셋 cat_calico_nap.png (64×64, 4배 확대)
+    { id: 'nabi', name: '나비', subtitle: '햇볕 자리 낮잠꾼', line: '따뜻한 자리를 제일 먼저 찾아 웅크려요.', alt: '동그랗게 웅크려 잠든 삼색 픽셀 고양이', at: NAPPER_AT, sprite: true }
   ];
   window.TOUR_CAT_IDS = CATS.map(cat => cat.id);   // 칭호 계산(js/title-card.js)에서 씀
   const CAT_IMG = id => `img/campus-3d/cats/${id}.webp?v=20261126-dex`;

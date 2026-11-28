@@ -565,6 +565,13 @@ window.tourGame = (() => {
       go.append(small);
     }
     go.append(stars, bestLine(stamp, item.game));
+    if (earned > 0) {   // 별 등급 메달 (img/medals, GPT 픽셀 에셋 badge_spark_medal을 동·은·금으로 다시 칠함)
+      const medal = new Image(24, 24);
+      medal.className = 'stamp-medal';
+      medal.src = `img/medals/medal-${earned >= max ? 'gold' : earned >= max - 1 && max > 1 ? 'silver' : 'bronze'}.png?v=20261128`;
+      medal.alt = '';
+      go.append(medal);
+    }
     const li = document.createElement('li');
     li.append(go);
     return li;
