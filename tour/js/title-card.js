@@ -12,7 +12,7 @@ window.TourTitleCard = (() => {
     { id: 'day', name: '낮', label: '햇살이 머문 교정' },
     { id: 'dusk', name: '노을', label: '노을에 물든 교정' }
   ];
-  const CARD_V = '20261126';
+  const CARD_V = '20261129';
 
   // 위에서부터 먼저 맞는 칭호 하나
   const TITLES = [
