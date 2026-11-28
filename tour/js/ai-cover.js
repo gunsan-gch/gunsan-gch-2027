@@ -165,9 +165,9 @@
       window.TourTitleCard.fill(row);
     } else for (const card of POSTCARDS) {
       const link = document.createElement('a');
-      link.className = 'cover-postcard'; link.href = `img/campus-3d/postcards/${card.id}.jpg?v=20261126`;
+      link.className = 'cover-postcard'; link.href = `img/campus-3d/postcards/${card.id}.jpg?v=20261129`;
       link.download = `gunsan-gch-cat-postcard-${card.id}.jpg`;
-      const img = new Image(1080, 1350); img.src = `img/campus-3d/postcards/${card.id}.webp?v=20261126`;
+      const img = new Image(1080, 1350); img.src = `img/campus-3d/postcards/${card.id}.webp?v=20261129`;
       img.alt = `교정 고양이 친구들 완주 포토카드, ${card.label}`;
       const label = document.createElement('span'); label.textContent = `${card.name} 버전 저장`;
       link.append(img, label);
