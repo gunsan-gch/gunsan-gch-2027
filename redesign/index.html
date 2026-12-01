@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>군산여상 입학 안내 시안</title>
+<meta name="robots" content="noindex">
+<style>
+@font-face { font-family: "Galmuri11"; src: url("fonts/Galmuri11-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Elice DX Neolli"; src: url("../assets/fonts/EliceDXNeolli-Medium.otf") format("opentype"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Elice DX Neolli"; src: url("../assets/fonts/EliceDXNeolli-Bold.otf") format("opentype"); font-weight: 700; font-display: swap; }
+
+/* 색: 교복 남색 · 잔디 · 개나리 · 인주 · 하늘 */
+:root {
+  --navy: #1a2b5c;
+  --navy-2: #42507a;
+  --grass: #4f9a32;
+  --grass-dark: #2c5e1c;
+  --yellow: #ffd84d;
+  --stamp: #cf3e2e;
+  --sky: #e9f5fb;
+  --line: #d9dfea;
+  --paper: #ffffff;
+  --pixel: "Galmuri11", "Elice DX Neolli", system-ui, sans-serif;
+  --sans: "Elice DX Neolli", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --wrap: 1120px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--navy); font: 500 17px/1.7 var(--sans); word-break: keep-all; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--stamp); outline-offset: 3px; }
+.wrap { width: min(100% - 32px, var(--wrap)); margin-inline: auto; }
+h1, h2, h3 { margin: 0; line-height: 1.3; font-weight: 700; }
+p { margin: 0; }
+
+/* 버튼 두 종류만 */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 24px;
+  border: 0; border-radius: 6px; font: 700 17px/1 var(--sans); text-decoration: none; cursor: pointer; }
+.btn-go { background: var(--yellow); color: var(--navy); box-shadow: 0 4px 0 #c9a422; }
+.btn-go:active { transform: translateY(3px); box-shadow: 0 1px 0 #c9a422; }
+.btn-plain { background: #fff; color: var(--navy); box-shadow: 0 4px 0 rgba(26,43,92,.25); }
+.btn-plain:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(26,43,92,.25); }
+
+/* 머리 */
+.top { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.96); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 24px; height: 60px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; font-size: 17px; }
+.brand img { width: 34px; height: 34px; }
+.top nav { margin-left: auto; display: flex; gap: 22px; font-size: 16px; }
+.top nav a { text-decoration: none; }
+.top nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
+.top .btn { min-height: 40px; padding: 0 16px; font-size: 15px; box-shadow: none; }
+@media (max-width: 760px) { .top nav { display: none; } .top .btn { margin-left: auto; } }
+
+/* 첫 화면: 픽셀 교정이 곧 무대 */
+.hero { position: relative; overflow: hidden; background: #5aa83c; }
+.stage { position: relative; aspect-ratio: 2 / 1; max-height: calc(100vh - 60px); min-height: 520px; margin-inline: auto; }
+.stage > img.map { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; image-rendering: pixelated; }
+.lawn { position: absolute; left: 50%; top: 40%; transform: translateX(-50%); width: min(92%, 760px); text-align: center; color: #fff; }
+.hero h1 { font-family: var(--pixel); font-size: clamp(34px, 5vw, 64px); line-height: 1.16; letter-spacing: -.01em;
+  text-shadow: 4px 4px 0 var(--grass-dark), -2px -2px 0 var(--grass-dark), 2px -2px 0 var(--grass-dark), -2px 2px 0 var(--grass-dark); }
+.hero .sub { margin-top: 14px; font-size: clamp(16px, 1.6vw, 19px); font-weight: 700; text-shadow: 0 2px 0 var(--grass-dark); }
+.hero .acts { margin-top: 26px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.save { margin-bottom: 14px; display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 8px; border-radius: 6px;
+  background: rgba(26,43,92,.82); color: #fff; font: 700 14px/1.4 var(--pixel); text-decoration: none; }
+.save[hidden] { display: none; }
+.save i { display: inline-grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--stamp); border-radius: 50%;
+  color: var(--stamp); background: #fff; font-style: normal; font-size: 12px; transform: rotate(-12deg); }
+.walker { position: absolute; width: 48px; height: 60px; background: url("../tour/img/walker.png") 0 0 / 300% 400% no-repeat;
+  image-rendering: pixelated; transform: translate(-50%, -100%); left: 4%; top: 37%; transition: left 2.2s linear, top 2.2s linear; pointer-events: none; }
+.notice { background: var(--navy); color: #fff; font-size: 15px; }
+.notice .wrap { display: flex; gap: 18px; align-items: center; justify-content: center; flex-wrap: wrap; padding: 12px 0; }
+.notice a { color: var(--yellow); font-weight: 700; }
+@media (max-width: 760px) {
+  .stage { aspect-ratio: auto; height: 600px; min-height: 0; max-height: none; }
+  .lawn { top: 41%; }
+  .hero .acts { gap: 8px; margin-top: 20px; }
+  .hero .acts .btn { min-height: 48px; padding: 0 14px; font-size: 15px; }
+  .walker { width: 40px; height: 50px; }
+  .notice .wrap { font-size: 14px; gap: 6px 14px; }
+}
+
+/* 공통 구획 */
+section.block { padding: 96px 0; }
+section.block.sky { background: var(--sky); }
+.head { max-width: 640px; margin-bottom: 44px; }
+.head h2 { font-size: clamp(28px, 3.4vw, 40px); letter-spacing: -.02em; }
+.head p { margin-top: 12px; color: var(--navy-2); }
+@media (max-width: 760px) { section.block { padding: 64px 0; } .head { margin-bottom: 32px; } }
+
+/* 학과: 읽기 전에 해 보기 */
+.dept { display: grid; grid-template-columns: 1.05fr 1fr; gap: 44px; align-items: center; padding: 40px 0; border-top: 1px solid var(--line); }
+.dept:last-child { border-bottom: 1px solid var(--line); }
+.dept .pic { border-radius: 10px; overflow: hidden; background: #f6efe6; }
+.dept h3 { font-size: 28px; color: var(--c); }
+.dept .line { margin-top: 8px; font-size: 19px; font-weight: 700; white-space: pre-line; }
+.dept .seats { margin-top: 10px; color: var(--navy-2); font-size: 15px; }
+.try { margin-top: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.try a { display: block; text-decoration: none; border-radius: 8px; overflow: hidden; border: 2px solid var(--navy); background: #fff; }
+.try a img { aspect-ratio: 16 / 10; object-fit: cover; width: 100%; }
+.try a span { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; font: 700 14px/1.3 var(--pixel); }
+.try a span b { font: inherit; color: var(--stamp); }
+.try a:hover { background: var(--yellow); }
+.more { display: inline-block; margin-top: 16px; font-size: 15px; font-weight: 700; color: var(--c); text-underline-offset: 4px; }
+@media (max-width: 760px) { .dept { grid-template-columns: 1fr; gap: 20px; padding: 32px 0; } .dept h3 { font-size: 24px; } }
+
+/* 3년: 진짜 순서라 숫자를 씀 */
+.years { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); position: relative; }
+.years::before { content: ""; position: absolute; left: 0; right: 0; top: 23px; border-top: 4px dotted var(--navy); opacity: .35; }
+.years li { position: relative; padding-right: 32px; }
+.years .n { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: var(--navy); color: #fff; font: 700 18px/1 var(--pixel); }
+.years li:nth-child(2) .n { background: var(--grass); }
+.years li:nth-child(3) .n { background: var(--stamp); }
+.years h3 { margin-top: 18px; font-size: 22px; }
+.years p { margin-top: 8px; color: var(--navy-2); white-space: pre-line; }
+@media (max-width: 760px) {
+  .years { grid-template-columns: 1fr; gap: 28px; }
+  .years::before { left: 23px; right: auto; top: 0; bottom: 0; border-top: 0; border-left: 4px dotted var(--navy); }
+  .years li { padding-left: 72px; padding-right: 0; }
+  .years .n { position: absolute; left: 0; top: 0; }
+  .years h3 { margin-top: 10px; }
+}
+
+/* 취업: 장부처럼 */
+.ledger { display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; }
+.ledger table { width: 100%; border-collapse: collapse; }
+.ledger caption { text-align: left; font-weight: 700; padding-bottom: 10px; color: var(--navy-2); font-size: 15px; }
+.ledger td { padding: 14px 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+.ledger td:last-child { text-align: right; white-space: nowrap; }
+.ledger td b { font: 700 30px/1 var(--pixel); }
+.ledger td small { margin-left: 4px; font-size: 14px; color: var(--navy-2); }
+.ledger tr.total td { border-bottom: 0; padding-top: 18px; font-weight: 700; }
+.ledger tr.total td b { color: var(--stamp); }
+.places { margin-top: 0; }
+.places dl { margin: 0; }
+.places dt { font-weight: 700; margin-top: 18px; font-size: 15px; color: var(--navy-2); }
+.places dt:first-child { margin-top: 0; }
+.places dd { margin: 4px 0 0; }
+.fine { margin-top: 24px; font-size: 14px; color: var(--navy-2); }
+@media (max-width: 860px) { .ledger { grid-template-columns: 1fr; gap: 40px; } }
+
+/* 입학 */
+.admit { display: grid; grid-template-columns: 1.3fr 1fr; gap: 56px; align-items: start; }
+.seats-table { width: 100%; border-collapse: collapse; font-size: 16px; }
+.seats-table th, .seats-table td { padding: 12px 6px; border-bottom: 1px solid var(--line); text-align: right; }
+.seats-table th:first-child, .seats-table td:first-child { text-align: left; }
+.seats-table thead th { font-size: 14px; color: var(--navy-2); font-weight: 700; }
+.seats-table tfoot td { font-weight: 700; border-bottom: 0; }
+.call h3 { font-size: 22px; }
+.call .tel { display: block; margin-top: 6px; font: 700 26px/1.4 var(--sans); text-decoration: none; letter-spacing: -.01em; }
+.call .acts { margin-top: 20px; display: flex; flex-direction: column; gap: 12px; }
+.call .btn-plain { box-shadow: inset 0 0 0 2px var(--navy); }
+@media (max-width: 860px) { .admit { grid-template-columns: 1fr; gap: 40px; } }
+
+/* 질문 */
+.faq { max-width: 760px; }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary { cursor: pointer; padding: 18px 0; font-weight: 700; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+.faq summary::after { content: "+"; font: 700 22px/1 var(--pixel); }
+.faq details[open] summary::after { content: "−"; }
+.faq details p { padding: 0 0 20px; color: var(--navy-2); white-space: pre-line; }
+
+footer { background: var(--navy); color: #fff; padding: 40px 0 96px; font-size: 14px; }
+footer p + p { margin-top: 6px; opacity: .8; }
+
+/* 휴대폰 아래 고정 띠 */
+.dock { display: none; }
+@media (max-width: 760px) {
+  .dock { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); }
+  .dock .btn { min-height: 48px; font-size: 16px; }
+  .dock .btn-plain { box-shadow: inset 0 0 0 2px var(--navy); }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .walker { transition: none; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="../assets/img/brand/school-crest.webp" alt="">군산여상</a>
+    <nav aria-label="바로가기">
+      <a href="#depts">학과</a><a href="#years">3년</a><a href="#jobs">취업</a><a href="#admit">입학</a><a href="#faq">질문</a>
+    </nav>
+    <a class="btn btn-go" href="https://open.kakao.com/o/sDyxWESi" target="_blank" rel="noopener">카톡 상담</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="stage" id="stage">
+      <img class="map" src="../tour/img/outdoor.webp" width="1774" height="887" alt="픽셀로 그린 군산여상 교정. 본관 앞에 넓은 잔디밭이 있다.">
+      <div class="walker" id="walker" aria-hidden="true"></div>
+      <div class="lawn">
+        <p class="save" id="save" hidden><i>도장</i><span id="save-text"></span></p>
+        <h1 id="hero-title">AI로 배우고<br>실무로 자라는 곳</h1>
+        <p class="sub">군산여자상업고등학교 · 4개 학과 120명</p>
+        <div class="acts">
+          <a class="btn btn-go" href="../tour/index.html" id="go-tour">학교 안으로 들어가기</a>
+          <a class="btn btn-plain" href="#depts">학과 먼저 보기</a>
+        </div>
+      </div>
+    </div>
+    <div class="notice"><div class="wrap">
+      <span>2027학년도 원서 접수가 끝났어요.</span>
+      <span>궁금한 건 <a href="tel:0634600321">063-460-0321</a>로 물어보세요.</span>
+    </div></div>
+  </section>
+
+  <section class="block" id="depts" aria-labelledby="depts-title">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="depts-title">학과는 해 보고 고르세요</h2>
+        <p>학과마다 그 일을 짧게 해 보는 게임이 두 개씩 있어요. 1분이면 끝나요.</p>
+      </div>
+      <div id="dept-list"></div>
+    </div>
+  </section>
+
+  <section class="block sky" id="years" aria-labelledby="years-title">
+    <div class="wrap">
+      <div class="head"><h2 id="years-title">3년 동안 이렇게 자라요</h2></div>
+      <ol class="years">
+        <li><span class="n">1</span><h3>나에게 맞는 진로 찾기</h3><p>진로를 아직 몰라도 괜찮아요.
+특강과 선배 이야기로 길을 찾아요.</p></li>
+        <li><span class="n">2</span><h3>진로를 정하고 집중하기</h3><p>공채반·공무원반과 AI 교육으로
+필요한 역량을 키워요. 2학년은 AI 중점학년이에요.</p></li>
+        <li><span class="n">3</span><h3>취업·진학을 실전으로</h3><p>실무 수업과 집중 특강으로
+지원서·시험·면접을 준비해요.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="jobs" aria-labelledby="jobs-title">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="jobs-title">올해 3학년 선배들은 여기로 가요</h2>
+        <p>2026년 11월 17일까지 최종 합격한 결과예요.</p>
+      </div>
+      <div class="ledger">
+        <table>
+          <caption>최종 합격</caption>
+          <tbody>
+            <tr><td>하나마이크론</td><td><b>6</b><small>명</small></td></tr>
+            <tr><td>육군 부사관</td><td><b>4</b><small>명</small></td></tr>
+            <tr><td>SFA반도체</td><td><b>3</b><small>명</small></td></tr>
+            <tr><td>공군 부사관</td><td><b>1</b><small>명</small></td></tr>
+            <tr><td>한국철도공사</td><td><b>1</b><small>명</small></td></tr>
+            <tr class="total"><td>합계</td><td><b>15</b><small>명</small></td></tr>
+          </tbody>
+        </table>
+        <div class="places">
+          <dl>
+            <dt>지역인재 9급 공무원</dt><dd>4명 지원, 3명 1차 합격 (최종 발표 전)</dd>
+            <dt>먼저 졸업한 선배들이 간 곳</dt>
+            <dd>9급 공무원 15명, 한국철도공사 4명, 국민연금공단 4명, 삼성전자 5명, 온세미컨덕터 5명, NH농협은행 3명, SK하이닉스 3명, 한국은행, 한국전력공사, KB국민은행 외</dd>
+            <dt>진학한 대학</dt>
+            <dd>전북대, 군산대, 전남대, 건국대, 원광대, 전주대 외</dd>
+          </dl>
+        </div>
+      </div>
+      <p class="fine">졸업생 사례는 학교 전체 졸업생의 대표 사례입니다.</p>
+    </div>
+  </section>
+
+  <section class="block sky" id="admit" aria-labelledby="admit-title">
+    <div class="wrap">
+      <div class="head"><h2 id="admit-title">2027학년도 신입생 모집</h2></div>
+      <div class="admit">
+        <table class="seats-table">
+          <thead><tr><th>학과</th><th>모집</th><th>특별전형</th><th>일반전형</th></tr></thead>
+          <tbody>
+            <tr><td>ERP비즈니스과</td><td>40</td><td>20</td><td>20</td></tr>
+            <tr><td>AI마케팅과</td><td>40</td><td>20</td><td>20</td></tr>
+            <tr><td>AI핀테크과</td><td>20</td><td>16</td><td>4</td></tr>
+            <tr><td>카페비즈과</td><td>20</td><td>16</td><td>4</td></tr>
+          </tbody>
+          <tfoot><tr><td>모두</td><td>120</td><td>72</td><td>48</td></tr></tfoot>
+        </table>
+        <div class="call">
+          <h3>입학 상담</h3>
+          <a class="tel" href="tel:0634600321">063-460-0321</a>
+          <a class="tel" href="tel:0634600366">063-460-0366</a>
+          <div class="acts">
+            <a class="btn btn-go" href="https://open.kakao.com/o/sDyxWESi" target="_blank" rel="noopener">카톡으로 물어보기</a>
+            <a class="btn btn-plain" href="https://school.jbedu.kr/gunsan-gch/MABAHAI/index.do" target="_blank" rel="noopener">공식 모집요강 보기</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="faq" aria-labelledby="faq-title">
+    <div class="wrap faq">
+      <div class="head"><h2 id="faq-title">자주 묻는 질문</h2></div>
+      <details><summary>특별전형 서류와 면접, 어렵지 않나요?</summary><p>어렵지 않습니다.
+서류와 면접은 글솜씨나 말솜씨가 아니라, 우리 학교에서 무엇을 배우고 싶은지를 확인하는 과정입니다.
+작성이 어려우면 학교로 문의하면 상담해 드립니다.</p></details>
+      <details><summary>'취업희망'으로 지원하면 꼭 취업해야 하나요?</summary><p>아닙니다. 지금 직업을 정하지 않아도 되고, 졸업 후 진학을 원하는 학생도 진학할 수 있습니다.</p></details>
+      <details><summary>AI나 코딩이 처음이어도 괜찮나요?</summary><p>괜찮습니다. 1학년은 기초부터 함께 배웁니다.</p></details>
+      <details><summary>대학 진학도 준비할 수 있나요?</summary><p>네. 진학 희망 학생은 보통교과와 전공교과 내신을 챙기고 개별 진로상담을 받습니다.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>군산여자상업고등학교 · 전북특별자치도 군산시 신지길 42-8</p>
+    <p>개선안 검토용 시안입니다. 내용은 운영 홈페이지 자료를 줄여 옮겼습니다.</p>
+  </div>
+</footer>
+
+<div class="dock">
+  <a class="btn btn-plain" href="tel:0634600321">전화 상담</a>
+  <a class="btn btn-go" href="https://open.kakao.com/o/sDyxWESi" target="_blank" rel="noopener">카톡 상담</a>
+</div>
+
+<script>
+(function () {
+  // 학과 4개: 운영 투어의 실제 게임(예술제 학과 부스 미션)으로 바로 연결
+  var DEPTS = [
+    { id: "erp", name: "ERP비즈니스과", c: "#1f55c9", line: "회계·인사·물류로\n회사 업무를 배워요.", seats: "40명 모집 (특별 20, 일반 20)",
+      games: [["cashier", "계산대 연습"], ["logistics", "물품 배달"]] },
+    { id: "marketing", name: "AI마케팅과", c: "#c23f35", line: "AI로 콘텐츠를 만들고\n마케팅을 배워요.", seats: "40명 모집 (특별 20, 일반 20)",
+      games: [["ai", "홍보 문구 쓰기"], ["art", "포스터 색 맞추기"]] },
+    { id: "fintech", name: "AI핀테크과", c: "#0b7d77", line: "금융·회계에\nAI 활용을 더해요.", seats: "20명 모집 (특별 16, 일반 4)",
+      games: [["phishing", "가짜 결제 문자 막기"], ["reconcile", "매출 맞추기"]] },
+    { id: "cafe", name: "카페비즈과", c: "#8a4f24", line: "제과제빵·커피와\n매장 운영을 배워요.", seats: "20명 모집 (특별 16, 일반 4)",
+      games: [["cafe", "음료 만들기"], ["bakery", "빵 굽기"]] }
+  ];
+  var stamps = {};
+  try { stamps = JSON.parse(localStorage.getItem("gch-tour-stamps") || "{}") || {}; } catch (e) {}
+  var list = document.getElementById("dept-list");
+  DEPTS.forEach(function (d) {
+    var el = document.createElement("article");
+    el.className = "dept"; el.style.setProperty("--c", d.c);
+    var tries = d.games.map(function (g) {
+      var s = stamps[g[0]], mark = s && s.stars ? "★" + s.stars : "해 보기";
+      return '<a href="../tour/index.html?game=' + g[0] + '"><img src="../tour/img/games/covers/' + g[0] + '.webp" alt="" loading="lazy" width="1200" height="750">' +
+        '<span>' + g[1] + '<b>' + mark + '</b></span></a>';
+    }).join("");
+    el.innerHTML = '<div class="pic"><img src="../assets/img/departments/scenes/' + d.id + '.webp" alt="" loading="lazy" width="1600" height="1000"></div>' +
+      '<div><h3>' + d.name + '</h3><p class="line">' + d.line + '</p><p class="seats">' + d.seats + '</p>' +
+      '<div class="try">' + tries + '</div><a class="more" href="../index.html#dept-detail">배우는 과목과 자격증 보기</a></div>';
+    list.appendChild(el);
+  });
+
+  // 투어에서 모은 도장이 있으면 '이어서 하기'
+  var n = Object.keys(stamps).length;
+  if (n > 0) {
+    document.getElementById("save-text").textContent = "투어 도장 " + n + "개 모음";
+    document.getElementById("save").hidden = false;
+    document.getElementById("go-tour").textContent = "투어 이어서 하기";
+  }
+
+  // 첫 화면: 안내 학생이 정문 쪽에서 걸어 들어와 본관 앞에 섬. 잔디를 누르면 그쪽으로 걸어감
+  var w = document.getElementById("walker"), stage = document.getElementById("stage");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var frame = 0, row = 0, timer = null;
+  function face(dx, dy) { row = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 3 : 1) : (dy > 0 ? 0 : 2); }
+  function step() { frame = (frame + 1) % 3; w.style.backgroundPosition = (frame * 50) + "% " + (row * 100 / 3) + "%"; }
+  function walkTo(x, y) {
+    var cx = parseFloat(w.style.left) || 4, cy = parseFloat(w.style.top) || 37;
+    face(x - cx, y - cy);
+    if (reduce) { w.style.left = x + "%"; w.style.top = y + "%"; return; }
+    clearInterval(timer); timer = setInterval(step, 160);
+    w.style.left = x + "%"; w.style.top = y + "%";
+    clearTimeout(w._t); w._t = setTimeout(function () { clearInterval(timer); frame = 1; row = 0; step(); }, 2200);
+  }
+  w.style.left = "4%"; w.style.top = "37%";
+  setTimeout(function () { walkTo(50, 37); }, 300);
+  stage.addEventListener("click", function (e) {
+    if (e.target.closest("a")) return;
+    var r = stage.getBoundingClientRect();
+    walkTo((e.clientX - r.left) / r.width * 100, Math.min(92, (e.clientY - r.top) / r.height * 100 + 4));
+  });
+})();
+</script>
+</body>
+</html>
