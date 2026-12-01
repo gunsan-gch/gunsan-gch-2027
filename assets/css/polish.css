@@ -1,0 +1,42 @@
+/* 다듬기 시안 (frontend-design 기준, 기존 틀 유지) — style.css 뒤에 읽음 */
+
+/* 1. 순서가 아닌 소개 4칸의 01~04 번호 빼기 */
+#about .points .point-num { display: none; }
+
+/* 2. 픽셀 투어 띠: 픽셀 교정 그림을 배경으로 깔아 게임 입구처럼 */
+.hero-tour {
+  background:
+    linear-gradient(90deg, rgba(20, 40, 90, .96) 0%, rgba(20, 40, 90, .88) 55%, rgba(20, 40, 90, .55) 100%),
+    url("../../tour/img/outdoor.webp") 50% 24% / cover no-repeat;
+  image-rendering: pixelated;
+}
+.hero-tour-save { display: block; margin-top: 2px; font-size: .82rem; font-weight: 700; color: #cfe0ff; }
+.hero-tour-save b { color: var(--yellow); }
+
+/* 3. 학과 카드: 해 보는 게임 두 개 */
+.dept-card-play { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.dept-card-play a {
+  position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px 5px 5px;
+  border-radius: 10px; background: var(--dc-soft, #eef3fb); color: var(--dc-ink, var(--navy));
+  font-size: .82rem; font-weight: 800; text-decoration: none; line-height: 1.2;
+}
+.dept-card-play a img { width: 26px; height: 26px; border-radius: 6px; object-fit: cover; }
+.dept-card-play a:hover { background: var(--yellow); color: var(--navy); }
+.dept-card-play .star { color: #c9392b; font-weight: 800; }
+@media (max-width: 760px) { .dept-card-play a { font-size: .78rem; } }
+
+/* 4. 긴 목록 접기: 취업처 한 줄씩, 진학 대학 8곳, 질문 5개 */
+.is-folded { display: none !important; }
+.fold-btn {
+  display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 12px; padding: 11px 14px;
+  border: 1px dashed var(--line); border-radius: 12px; background: transparent; color: var(--navy);
+  font: inherit; font-size: .92rem; font-weight: 800; cursor: pointer;
+}
+.fold-btn:hover { background: var(--bg-tint); }
+
+/* 5. 원서 접수가 끝난 뒤 */
+.closed-note {
+  display: block; margin: 0 0 14px; padding: 12px 16px; border-radius: 14px;
+  background: #fff4cf; color: var(--navy); font-weight: 700; font-size: .95rem;
+}
+.closed-note a { color: var(--blue-dark); font-weight: 800; }
