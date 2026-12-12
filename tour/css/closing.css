@@ -1,0 +1,101 @@
+/* 두 장의 정산 용지. 휴대폰에서는 위아래로 놓아 금액을 비교합니다. */
+.closing-desk, .closing-receipt {
+  color: var(--navy); font-size: 14px; line-height: 1.52;
+  font-variant-numeric: tabular-nums; text-align: left;
+}
+.closing-desk {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px;
+  width: min(100%, 820px); margin: auto;
+}
+.closing-desk :is(h3, h4, p), .closing-receipt :is(h3, p, dl, dd) { margin: 0; }
+.closing-head {
+  display: flex; gap: 12px; align-items: center;
+  padding: 11px 14px; background: var(--navy); color: #fff; border-radius: 5px;
+}
+.closing-step { flex: none; background: #bcefd9; color: var(--navy); padding: 3px 9px; font-weight: 700; border-radius: 3px; }
+.closing-title { font: 900 21px/1.3 var(--font-title); }
+.closing-stars { margin-left: auto; flex: none; white-space: nowrap; font: 21px/1 system-ui, sans-serif; color: #ffda62; }
+.closing-guide { font-size: 16px; font-weight: 700; }
+.closing-sheets { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 12px; }
+.closing-source, .closing-draft, .closing-receipt {
+  display: grid; padding: 14px; gap: 9px; border: 2px solid var(--navy); border-radius: 5px;
+  background: var(--paper); box-shadow: var(--pixel-shadow);
+}
+.closing-source { background: #e9f2ff; }
+.closing-caption { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 700; }
+.closing-art { width: 28px; height: 28px; object-fit: contain; image-rendering: pixelated; }
+.closing-tag, .closing-status { margin-left: auto; color: #445975; font-size: 12px; }
+.closing-status { color: #a5382e; }
+.closing-status.is-done { color: var(--green); }
+.closing-bar { display: grid; grid-template-columns: 44px minmax(0, 1fr) 74px; align-items: center; gap: 8px; }
+.closing-track { height: 16px; background: #cdddf2; border-radius: 2px; }
+.closing-fill { display: block; height: 100%; background: #77dfbf; box-shadow: inset 0 3px #ffffff70; border: 1.5px solid var(--navy); }
+.closing-bar:last-child .closing-fill { background: #ffbd73; }
+.closing-amount { text-align: right; font-size: 16px; }
+.closing-fields { display: flex; gap: 8px; }
+.closing-desk button {
+  touch-action: manipulation; color: var(--navy); background: #fff;
+  border: 2px solid var(--navy); border-radius: 4px; box-shadow: 0 3px var(--navy); font-weight: 700;
+}
+.closing-desk button:enabled:active { transform: translateY(2px); box-shadow: 0 1px var(--navy); }
+.closing-desk button:focus-visible { outline: 3px solid #c25421; outline-offset: 2px; }
+.closing-field { position: relative; flex: 1; display: grid; align-content: center; gap: 4px; padding: 10px 1px; }
+.closing-number { font-size: 19px; white-space: nowrap; line-height: 1.3; }
+#game .closing-field:disabled { opacity: 1; color: #475870; background: #edf0f3; border-color: #68778a; }
+#game .closing-field.is-selected { background: #fff0a1; border-color: var(--navy); color: var(--navy); }
+#game .closing-field.is-fixed, #game .closing-field.is-correct { background: #d8f6da; border-color: var(--green); color: var(--green); }
+.closing-field.is-fixed { padding-top: 16px; }
+.closing-field.is-fixed::after {
+  content: '정정'; position: absolute; right: -5px; top: -8px; transform: rotate(-12deg);
+  color: #a5382e; background: #fffdf4; border: 2px solid; padding: 0 3px; font-size: 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .closing-field.is-fixed::after { animation: closing-seal .24s ease-out; }
+  @keyframes closing-seal { from { transform: scale(1.6) rotate(-16deg); opacity: .3; } }
+}
+.closing-note { padding: 10px 12px; color: #43546e; border-left: 4px solid #7d90ad; background: #fff; }
+.closing-note.is-retry { color: #8d3621; background: #ffebe1; border-color: #bb4a26; }
+.closing-note.is-done { color: var(--green); background: #dbf4e6; border-color: var(--green); }
+.closing-controls {
+  display: grid; grid-template-columns: 48px minmax(72px, 1fr) 48px auto; align-items: center;
+  gap: 8px; width: min(100%, 425px); justify-self: center; padding-bottom: 3px;
+}
+.closing-minus, .closing-plus { font: 700 22px/1 system-ui, sans-serif; }
+.closing-value { text-align: center; font-size: 19px; font-weight: 700; white-space: nowrap; }
+.closing-desk .closing-confirm { background: #ffdb71; padding: 6px 16px; font-size: 16px; }
+.closing-desk .closing-next { background: var(--navy); color: #fff; padding: 10px; font-size: 16px; box-shadow: var(--pixel-shadow); }
+.closing-receipt { width: min(100%, 380px); background: #fff; }
+.closing-receipt .closing-caption { justify-content: space-between; border-bottom: 2px dashed var(--line-strong); padding-bottom: 6px; font-size: 17px; }
+.closing-receipt .closing-art { width: 40px; height: 40px; }
+.closing-row { display: flex; gap: 6px; justify-content: space-between; padding: 3px 0; align-items: baseline; }
+.closing-row:last-child { margin-top: 6px; border-top: 2px dashed var(--line-strong); padding-top: 9px; }
+.closing-row:last-child, .closing-row:last-child dd { font-weight: 700; font-size: 18px; color: var(--green); }
+.closing-foot { text-align: center; color: var(--muted); font-size: 12px; }
+@media (hover: hover) {
+  .closing-desk button:enabled:hover { background: #ffefad; color: var(--navy); }
+}
+@media (max-width: 760px), (max-height: 500px) {
+  .closing-desk, .closing-sheets { gap: 9px; }
+  .closing-head { padding: 8px 9px; gap: 8px; }
+  .closing-step { padding: 2px 6px; font-size: 12px; }
+  .closing-title { font-size: 17px; }
+  .closing-stars { font-size: 17px; }
+  .closing-guide { font-size: 14px; }
+  .closing-source, .closing-draft { padding: 10px 9px; gap: 6px; }
+  .closing-bar { min-height: 26px; }
+  .closing-caption { font-size: 14px; }
+  .closing-field { font-size: 13px; padding: 8px 1px; }
+  .closing-number { font-size: 17px; }
+  .closing-note { padding: 8px; font-size: 13px; }
+}
+@media (max-width: 649px) {
+  .closing-sheets { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 380px), (min-width: 650px) and (max-width: 740px) {
+  .closing-fields { gap: 5px; }
+  .closing-number { font-size: 15px; }
+  .closing-controls { grid-template-columns: 44px minmax(64px, 1fr) 44px auto; gap: 5px; }
+  .closing-desk .closing-confirm { padding-inline: 8px; font-size: 14px; }
+  .closing-value { font-size: 17px; }
+  .closing-title { font-size: 16px; }
+}

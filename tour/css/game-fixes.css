@@ -1,0 +1,61 @@
+/* 빠른 체험에서는 시작 안내와 표지 그림을 한 화면에 보여 줍니다. */
+.direct-intro .finance-cover {
+  display: block; margin: 0 auto 12px; width: min(100%, 430px, 48dvh);
+  height: auto; border: 2px solid var(--navy); border-radius: 5px;
+}
+.direct-intro .cashier-intro-art, .direct-intro .phishing-detective { display: none; }
+.direct-intro ul { width: fit-content; margin: 12px auto 18px; line-height: 1.6; word-break: keep-all; }
+.cashier-change { display: block; color: var(--green); font-weight: 700; font-variant-numeric: tabular-nums; }
+.cashier-final-receipt {
+  padding: 10px; border-block: 1px dashed var(--line-strong); background: var(--paper);
+  font-weight: 700; word-break: keep-all;
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .direct-intro .finance-cover { display: none; }
+}
+@media (max-width: 760px) {
+  .cashier-game, .cashier-controls, .cashier-counter { gap: 6px; }
+  .cashier-person { width: 48px; height: 48px; }
+  .cashier-line, .cashier-receipt, .cashier-tray, .cashier-event { padding: 6px 8px; }
+  .cashier-good { grid-template-columns: 24px minmax(0, 1fr) auto; }
+  .cashier-good img { width: 24px; height: 24px; }
+  .cashier-paid, .cashier-change { font-size: 15px; }
+  .cashier-time { font-size: 22px; }
+  .cashier-receipt h3 { margin-bottom: 4px; }
+  .cashier-total { margin-top: 4px; padding-top: 4px; }
+}
+.typing-notice { margin: 0; color: var(--green); font-weight: 700; font-size: 14px; text-align: center; }
+#game.is-rain-keyboard[open] {
+  position: fixed; inset: var(--rain-top) 0 auto; margin: 0 auto;
+  height: var(--rain-height); max-height: var(--rain-height);
+}
+#game.is-rain-keyboard .game-story, #game.is-rain-keyboard .game-head .eyebrow { display: none; }
+#game.is-rain-keyboard .game-head { padding: 0 5px 0 10px; }
+#game.is-rain-keyboard .game-head h2 { font-size: 16px; }
+#game.is-rain-keyboard .game-body { padding: 4px; }
+.is-rain-keyboard .rain {
+  height: 100%; gap: 5px; grid-template-columns: minmax(0, 1fr); align-items: stretch;
+  grid-template-rows: auto minmax(95px, 1fr) auto; grid-template-areas: "status" "sky" "controls";
+}
+.is-rain-keyboard .rain-sky { height: auto; }
+.is-rain-keyboard .rain-status { gap: 2px 8px; font-size: 13px; }
+.is-rain-keyboard .rain-controls { grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px; }
+.is-rain-keyboard .rain-controls > * { grid-column: auto; }
+.is-rain-keyboard .rain-controls .btn { font-size: 13px; padding: 6px; }
+.is-rain-keyboard .rain-input { padding: 5px; min-height: 44px; }
+.is-rain-keyboard .rain-word img { width: 19px; height: 19px; }
+.is-rain-keyboard .rain-word { font-size: 13px; padding: 2px 0; }
+
+/* 경로가 겹쳐도 두 선의 두께와 점선으로 각 길이 보입니다. */
+.log-comparison {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px;
+  margin: 10px auto 0; padding: 10px; border: 1px solid var(--line-strong); background: #fff;
+}
+.log-comparison svg { width: 160px; max-width: 100%; height: auto; }
+.log-comparison figcaption { display: grid; text-align: left; gap: 4px; font-size: 13px; max-width: 165px; word-break: keep-all; }
+.log-comparison figcaption b { color: var(--navy); font-size: 15px; }
+.log-comparison figcaption span::before {
+  display: inline-block; margin: 0 6px 3px 0; width: 23px; border-top: 5px solid #167863; content: "";
+}
+.log-comparison figcaption span + span::before { border-top: 3px dashed #892448; }
+.log-comparison figcaption strong { color: var(--green); margin-top: 5px; }

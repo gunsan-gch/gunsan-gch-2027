@@ -3,6 +3,18 @@
 캐릭터를 움직여 잔디마당 → 현관 → 1~5층을 둘러보는 학교 투어입니다.
 학과·입학 안내 페이지(`../index.html`)와 같은 저장소에서 함께 게시되며, 빌드 과정 없이 파일만으로 동작합니다.
 
+## 녹원예술제 학과 체험
+
+- [초대장](index.html?invite=1)에서 네 학과의 대표 게임, 빠른 추천, 지도, 종이비행기 중 하나를 고릅니다. 기존 방문자는 지도의 **학과 체험 고르기**로 초대장을 다시 열 수 있습니다.
+- [축제 마감반](index.html?game=closing)은 AI핀테크과 보너스 체험입니다. 4층 전산회계3실에서 기존 정산실과 별도로 열리고, 정산실을 마친 직후에도 선택할 수 있습니다. 가상 원자료와 AI 형식의 예시 초안은 기기 안에서 생성합니다. 3단계를 마치고 제출하면 도장을 받고, 한 번에 고친 단계마다 별 1개, 최대 900점을 얻습니다.
+- 부스마다 핵심 미션 2개로 배지 한 개를 받습니다. 5층 학생회 회의실의 부스 배치는 언제든 할 수 있습니다. 배치 후 배지 0~1개는 미리보기, 2~3개는 개막, 4개는 완주입니다. 배치부터 끝내도 배지를 모으면 다음 단계로 넘어갑니다.
+- 도입 2종, 부스 핵심 8종, 개막 1종, 학과 보너스 6종, 학교생활 7종까지 24종입니다. 도장판에서는 학과별로 남겨 둔 결과물을 봅니다. 저장 키 `gch-tour-festival-display-v1`은 도장 초기화와 함께 삭제됩니다.
+- 종전 23개를 모두 끝낸 기기는 첫 실행 시 `gch-tour-rewards-before-closing-v1`에 이전 완주 등급만 보존합니다. 기존 노을 사진·칭호·포토카드를 유지합니다. 새 도장은 실제 플레이해야 생깁니다. 새로운 완주 기준은 도장 24개, 별빛 마스터 기준은 도장 24개·별 72개·고양이 7마리입니다.
+- [2D 고양이 찾기](index.html?view=2d)로 평면 그림 모드를 열 수 있습니다. 3D 로딩 실패 또는 12초 초과 시 자동으로 전환합니다.
+- 동아리에서 새 사진을 등록할 때는 [실습실 촬영표](../docs/tour-photo-backlog.md)를 참고합니다.
+
+### 바로가기
+
 - 공개 주소: `https://계정.github.io/저장소명/tour/`
 - 바로 열기: `tour/index.html#floor-3` (3층), `tour/index.html#outdoor` (야외)
 - 특정 공간 열기: `tour/index.html?room=카페실습실` → 그 층으로 가서 캐릭터가 걸어간 뒤 설명이 열립니다.
@@ -16,7 +28,7 @@
 **첫 화면 「AI로 지은 우리 학교」** (`js/ai-cover.js`, `css/cover.css`): 투어를 열면 3D 학교 모형을 끌어서 돌려 보고 「픽셀투어 떠나기」로 들어갑니다.
 모델은 `img/campus-3d/campus.glb`(같은 이름으로 덮어쓰고 `ai-cover.js`의 `MODEL` ?v= 값을 바꾸면 교체). 3D 화면은 `vendor/model-viewer`(첫 화면에서만 불러옴).
 3D가 뜨기 전 첫 그림은 PC `img/campus-3d/cover-pc.webp`(1920×1000), 휴대폰 `cover-mobile.webp`(1000×1400, 화면 칸은 4:5). 같은 이름으로 덮어쓰고 index.html의 ?v= 값을 바꾸세요.
-교정 고양이 도감: 3D에서 고양이를 누르면 카드가 열리고 「고양이 도감」에서 모아 봅니다(5마리, 이 기기에만 저장, 위치 힌트 없음). 이름·소개는 `ai-cover.js`의 `CATS`, 카드 그림은 `img/campus-3d/cats/<id>.webp`(864×1080; cheese·danpung·kkamang·eunbyeol·bora, 못 찾은 칸 locked).
+교정 고양이 도감: 3D 또는 2D에서 고양이를 누르면 카드가 열리고 「고양이 도감」에서 모아 봅니다(7마리, 이 기기에만 저장). 이름·소개는 `ai-cover.js`의 `CATS`, 카드 그림은 `img/campus-3d/cats/<id>.webp`(864×1080; cheese·danpung·kkamang·eunbyeol·bora·hodu·nabi, 못 찾은 칸 locked).
 치즈 인사 영상 `img/campus-3d/intro.mp4`(소리 없음, H.264)는 「치즈 인사 보기」를 눌렀을 때만 재생합니다. 바꿀 때는 같은 이름으로 덮어쓰고 `INTRO`의 ?v= 값을 바꾸세요.
 도장판 완주 보상: 도장을 모두 모으면 도장판 아래에 해 질 무렵 전경 `img/campus-3d/dusk.webp`(1760×1024)이 나타납니다(index.html `#stamps-reward`).
 시간대·날씨(`js/cover-sky.js`): 군산 시각으로 아침·낮·노을·밤, Open-Meteo 군산 현재 날씨로 맑음·흐림·비·눈을 골라 3D 색·하늘·비/눈을 바꿉니다(날씨 실패 시 시간대만). 미리보기는 `?sky=night&weather=snow`.
@@ -44,7 +56,10 @@ tour/
   js/game-rain.js          사무자동화실 「타자 소나기」 (낱말·아이템·규칙은 파일 맨 위에서 수정)
   js/game-bakery.js        조리제빵실 「n.00초 빵 굽기」 (목표 시간·별 기준은 파일 맨 위에서 수정)
   js/game-interview.js     AI 면접실 「AI 면접 도전」 (질문·답·호감도 점수는 파일 맨 위에서 수정)
-  js/game-career.js        커리어존 「내 취향 찾기」 (7문항·답변·학과 활동은 파일 맨 위에서 수정)
+  js/game-career.js        커리어존 「내 취향 찾기」 (3문항·7문항·답변·학과 활동은 파일 맨 위에서 수정)
+  js/game-closing.js       축제 마감반 — 가상 원자료, 증가율, 환불 후 순매출
+  js/festival-display.js   도장판과 결과 화면의 학과별 진열대
+  tools/make_closing_art.mjs 아름 선배 지도 시트와 마감반 도장 생성
   js/game-phishing.js      금융실습실 「피싱 탐정」 (문자 16통·보상·별 기준은 파일 맨 위에서 수정)
   js/game-cashier.js       전산회계1실 「매점 계산왕」 (물건·손님 대사·규칙은 파일 맨 위에서 수정)
   js/stairs-engine.js      꿈다락 계단 생성·입력·시간·별 규칙 (DOM과 분리)
@@ -143,16 +158,21 @@ GPT가 그린 배경(`tour-share-art.png`)에 `update_assets.py`가 학교 글�
 | `tour_room_link_click` | `room_name`, `link_url`, `route_status`(class_route·class_route_repeat·none) | — | 공간 설명의 바로가기 링크(예: 경영실습실 → 수업 사이트) |
 | `class_route_complete` | `room_name`, `link_url`, `route_steps`, `route_minutes` | — | 같은 방문에서 입학안내 → 투어 → 그 공간을 거쳐 링크를 처음 누름 (방문당 1회) |
 | `tour_click` (입학안내 페이지) | `cta_location`(banner·nav·facility) | `TourLink` | 입학안내 → 투어로 넘어감 |
-| `tour_game_start` | `game_id`(cafe·ai·typing·rain·bakery·phishing·cashier·interview), `room_name` | `TourGame` (CafeStart·AiStart·TypingStart·RainStart·BakeryStart·PhishingStart·CashierStart·InterviewStart) | 체험 게임 시작 |
-| `tour_game_complete` | `game_id`, `stars`(별 1~3 — 2026-11-15 이전의 카페·AI·빵 굽기는 9개 만점), `hints`(힌트 사용 수) | `TourGame` (CafeDone·AiDone·TypingDone·RainDone·BakeryDone·PhishingDone·CashierDone·InterviewDone) | 체험 게임 끝 (결과 화면) |
-| `tour_game_cta` | `game_id`, `cta`(dept) | `TourGame` (CafeDept·AiDept·TypingDept·RainDept·BakeryDept·PhishingDept·CashierDept·InterviewDept) | 결과 화면의 학과 소개 링크 클릭 |
-| `tour_career_pick` | `question_id`, `choice_id`, `dept`(erp·marketing·fintech·cafe·none), `repeat`(yes·no) | `TourCareer` (`<question_id>_<choice_id>`) | 커리어존에서 보기를 고른 즉시, 문항당 1회 |
-| `tour_career_result` | `dept`(erp·marketing·fintech·cafe·none), `commute`(q6 보기 id), `elsewhere`(q7 보기 id), `repeat`(yes·no) | `TourCareer` (`Result_<dept>`) | 커리어존 7문항 완료 |
+| `tour_invite_dept_view` / `tour_invite_dept_click` | `game_id`, `dept`, `entry_source` | `TourStory` | 초대장 학과 카드가 절반 이상 보인 때 / 선택한 때 |
+| `tour_game_start` | `game_id`, `room_name`, `entry_source`, `is_hub` | `TourGame` | 기존과 같은 창 열기 횟수. 표지와 체육관 선택창 포함 |
+| `tour_game_play` | `game_id`, `entry_source`, `play_mode` | — | 표지 뒤 첫 조작. 체육관은 연습·실전 시작을 각각 집계 |
+| `tour_sport_select` | `game_id`, `entry_source` | — | 체육관에서 종목을 고른 때 |
+| `tour_game_complete` | `game_id`, `stars`, `hints`, `entry_source` | `TourGame` | 결과 화면이 열린 때 |
+| `tour_game_cta_view` | `game_id`, `stage=result`, `entry_source` | — | 결과 학과 링크가 절반 이상 보인 때 |
+| `tour_game_cta` | `game_id`, `cta`, `stage` | `TourGame` | 학과 링크 클릭. 답변 중은 answer, 결과는 result |
+| `tour_career_pick` | `question_id`, `choice_id`, `dept`, `repeat`, `mode`, `quiz_version` | `TourCareer` | 보기 선택 |
+| `tour_career_result` | `dept`, `commute`, `elsewhere`, `repeat`, `mode`, `leader_count`, `quiz_version` | `TourCareer` | 추천 확정 또는 동점 학과 선택 |
+| `tour_career_play` | `game_id`, `dept`, `entry_source` | — | 추천 결과에서 첫 게임 선택 |
 
 커리어존도 공통 `tour_game_start`·`tour_game_complete`·`tour_game_cta`를 보냅니다 (`game_id: career`, 네이버 `CareerStart`·`CareerDone`·`CareerDept`).
 답 카드의 새 탭 학과 링크는 `tour_game_cta`의 `cta: dept_<학과 id>`, 결과 링크는 기존 틀의 `cta: dept`, `transport_type: beacon`을 씁니다.
 같은 브라우저에서 완료한 적이 있으면 `gch-tour-career-done` 값 `1`을 읽어 `repeat: yes`로 표시하며, 재플레이를 막거나 집계에서 빼지 않습니다.
-선생님용 보기별 집계 방법·질문 id 표는 [커리어존 집계 안내](../docs/career-zone-results.md)를 보세요. 학과 그림은 `img/games/departments/`의 48×48 픽셀 배지를 2배로 표시합니다. 결과의 연결 문항 수는 학과를 직접 선택한 횟수가 아니라, 안내 학과로 연결된 관심사 문항까지 포함합니다.
+선생님용 보기별 집계 방법·질문 id 표는 [커리어존 집계 안내](../docs/career-zone-results.md)를 보세요. 학과 그림은 `img/games/departments/`의 48×48 픽셀 배지를 2배로 표시합니다. 빠른 추천은 세 활동, 자세한 추천은 다섯 활동을 채점합니다. 통학과 다른 관심 분야는 추가 안내용입니다. 동점일 때 학생이 고른 부스가 저장됩니다.
 
 `class_route_complete`는 수업 시간 접속을 홍보 분석에서 빼고 보기 위한 표시입니다. 판별 방법과 GA4 탐색 설정은
 [`../docs/class-route-exclusion.md`](../docs/class-route-exclusion.md)를 보세요. 코드만으로는 어떤 보고서에서도 자동으로 빠지지 않습니다.
@@ -205,7 +225,7 @@ GA4 보고서에서 공간 이름별로 보려면 관리 → 맞춤 정의 → �
 
 도장판 옆 **내 옷장**에서 머리·등·얼굴·발밑 효과를 한 칸씩 조합합니다. 잠긴 소품도 미리 볼 수 있으며, 해금한 소품을 골라 **이 코디로 입기**를 눌러야 지도에 적용됩니다. 닫기/취소는 미리보기만 버립니다. 네 방향 및 걷기 미리보기를 지원합니다.
 
-게임별 **최고 별의 합계**로 총 63종(머리 25종·등 26종·얼굴 6종·효과 6종)을 해금합니다. 22개 게임에서 별 3개씩 모으면 66별이 되어 마지막 풍선 다발이 열립니다. 책갈피 고양이 가방은 기존과 같이 3별에서 열립니다. 별 27개에서 **별빛 학교 탐험가** 칭호를 얻습니다. 기존 37종의 별 기준과 도장 이관 기준을 유지합니다. 별은 소비되지 않습니다. 같은/낮은 점수로 재도전하면 별이 추가되지 않고, 최고 기록이 오르면 차이만 반영됩니다. 결과창의 **바로 입어보기**는 새 아이템을 옷장에 미리 선택하며 자동 착용하지 않습니다.
+게임별 **최고 별의 합계**로 총 65종(머리 25종·등 27종·얼굴 6종·효과 7종)을 해금합니다. 66별에 풍선 다발이 열리고 69별에 영수증 별가루가 열립니다. 책갈피 고양이 가방은 기존과 같이 3별에서 열립니다. 별 27개에서 **별빛 학교 탐험가** 칭호를 얻습니다. 기존 37종의 별 기준과 도장 이관 기준을 유지합니다. 별은 소비되지 않습니다. 같은/낮은 점수로 재도전하면 별이 추가되지 않고, 최고 기록이 오르면 차이만 반영됩니다. 결과창의 **바로 입어보기**는 새 아이템을 옷장에 미리 선택하며 자동 착용하지 않습니다.
 
 기존 컬렉션
 
@@ -252,6 +272,7 @@ GA4 보고서에서 공간 이름별로 보려면 관리 → 맞춤 정의 → �
 | 38 | 하트 | 효과 |
 | 41 | 헤드셋 | 머리 |
 | 44 | 동글 안경 | 얼굴 |
+| 45 | 다도 청자 가방 | 등 |
 | 47 | 계산기 가방 | 등 |
 | 50 | 졸업모 | 머리 |
 | 53 | 반짝이 | 효과 |
@@ -260,6 +281,7 @@ GA4 보고서에서 공간 이름별로 보려면 관리 → 맞춤 정의 → �
 | 62 | 작은 무지개 | 등 |
 | 64 | 비눗방울 | 효과 |
 | 66 | 풍선 다발 | 등 |
+| 69 | 영수증 별가루 | 효과 |
 
 **세트 보기**에는 세 가지 소품과 칭호가 표시됩니다. 세 가지를 함께 고르면 미리보기 아래에 칭호가 뜨며, 착용을 확정하면 지도에서도 토스트로 알려 줍니다.
 
@@ -274,7 +296,7 @@ GA4 보고서에서 공간 이름별로 보려면 관리 → 맞춤 정의 → �
 
 발밑 효과는 지도에 1.5초 동안 남고 걸음을 멈추면 새 입자가 생기지 않습니다. 미리보기의 **걸어 보기**에서도 확인할 수 있습니다. 동작 줄이기를 사용하면 발밑에 고정 표시 하나를 그립니다.
 
-옷장 상단에 총 별·다음 해금까지 남은 별·칭호 진행을 표시합니다. **새 컬렉션** 필터로 추가된 26종만 모아 볼 수 있으며, 미해금 아이템도 네 방향/걷기를 미리 볼 수 있습니다. **별 더 모으러 가기**는 최고 별이 남은 게임 목록이며, 선택한 게임의 층으로 이동해 바로 도전합니다. 도장판은 방문 기록을 유지하고 별 합계도 함께 표시합니다.
+옷장 상단에 총 별·다음 해금까지 남은 별·칭호 진행을 표시합니다. **새 컬렉션** 필터로 추가된 28종만 모아 볼 수 있으며, 미해금 아이템도 네 방향/걷기를 미리 볼 수 있습니다. **별 더 모으러 가기**는 최고 별이 남은 게임 목록이며, 선택한 게임의 층으로 이동해 바로 도전합니다. 도장판은 방문 기록을 유지하고 별 합계도 함께 표시합니다.
 
 **탐험 미션**은 잔디마당 아름 선배에게 시작합니다. 1층 리본, 기존 빵 굽기 게임 완료, 3층 송현 선배의 포스터를 모아 전달합니다. 미션은 도장과 별을 추가 지급하지 않습니다.
 
@@ -299,7 +321,7 @@ GA4 보고서에서 공간 이름별로 보려면 관리 → 맞춤 정의 → �
 
 풍선은 앞·뒤·좌·우 모양과 줄 경로를 구분하고 줄을 몸까지 연결합니다. 날개는 접힌 측면, 민트·바게트·별 가방은 좁은 측면과 끈을 사용합니다. 소품의 외형을 바꿔도 캐릭터의 이동 크기는 유지합니다.
 
-회귀 검사는 Node와 `@napi-rs/canvas`가 있는 환경에서 `node tour/tools/check_wardrobe.cjs`로 실행합니다. 별도 위치의 패키지는 `NODE_PATH`로 지정할 수 있습니다. 63종 × 네 방향 × 세 프레임(756개 그림)의 32×40 경계와 얼굴 장식의 앞머리 침범, 머리·등 8,424조합의 겹침, 어깨끈 고정, 걷기 변위 및 정면 균형을 검사합니다. 로컬 서버에서 `--browser`를 붙이면 독립 브라우저의 360px 옷장, 구버전 저장본, 걷기 효과, 66별 보상과 초기화도 검사합니다.
+회귀 검사는 Node와 `@napi-rs/canvas`가 있는 환경에서 `node tour/tools/check_wardrobe.cjs`로 실행합니다. 별도 위치의 패키지는 `NODE_PATH`로 지정할 수 있습니다. 65종 × 네 방향 × 세 프레임(780개 그림)의 32×40 경계와 얼굴 장식의 앞머리 침범, 머리·등 8,736조합의 겹침, 어깨끈 고정, 걷기 변위 및 정면 균형을 검사합니다. 로컬 서버에서 `--browser`를 붙이면 독립 브라우저의 360px 옷장, 구버전 저장본, 걷기 효과, 69별 보상과 초기화도 검사합니다.
 
 
 ### 별 보상 확장 (2026-11-15)
@@ -409,5 +431,11 @@ GA4 보고서에서 공간 이름별로 보려면 관리 → 맞춤 정의 → �
 - 새로 발견한 굿즈는 같은 브라우저의 도감에 남습니다. 게임을 닫거나 도감을 열면 입력과 동작이 정리됩니다. 도장 초기화는 굿즈 도감도 지웁니다.
 - 야외 잔디마당에서 윤희 선배와 [종이비행기 하늘우체국](index.html?game=paperplane)를 시작합니다. 세 선배의 우편함에 접근하면 배달 버튼 또는 E 키로 편지를 보냅니다. 편지는 8m 앞의 흰 조준점에 떨어지며 옆으로 움직이는 속도의 영향을 받습니다. 일반 배달 12점, 정중앙 22점, 세 통을 모두 배달하면 추가 18점입니다. 한 번의 비행으로 정문과 교정 화단을 지나 288m 지점의 운동장 과녁을 노립니다. 깃발 리본 줄이 다가오면 빈틈으로 날거나 안내에 맞춰 스페이스 또는 ‘한 바퀴!’를 눌러 돌파할 수 있습니다. 돌파하면 15점과 가속을 얻고, 날개가 스치면 활공 거리 4m를 잃습니다. 고리를 톡 누르면 그쪽으로 날아갑니다. 드래그, 방향키, 화면의 좌우 버튼도 사용할 수 있습니다. 넓은 고리는 8점, 작은 별고리는 18점입니다. 두 번째 연속 통과부터 5점과 가속을 얻습니다. 네 번 연속 놓치면 중간에 내려앉습니다. 과녁 중앙은 30점, 가장자리는 15점입니다. 비행을 마치면 별 1개, 60점부터 별 2개, 155점부터 별 3개를 받습니다. 다시 도전하면 세 항로 중 직전과 다른 항로가 나옵니다.
 - 두 게임은 제목 옆 효과음 버튼으로 합체와 비행 묘기 소리를 켜거나 끌 수 있습니다. 같은 브라우저에 개인 최고 점수를 보관합니다. 이전 도장의 별 기록도 유지되며, 도장 초기화를 하면 개인 최고 점수도 지워집니다.
-- 총 22도장·66별입니다. 기존 20도장·60별 기록은 새 게임을 추가한 뒤에도 반영됩니다.
+- 종이비행기 추가 당시에는 도장 22개, 별 66개였습니다. 기존 20도장·60별 기록은 새 게임을 추가한 뒤에도 반영됩니다.
 - 검사 명령은 `node tour/tools/check_goods.cjs`, `node tour/tools/check_paperplane.cjs`, `node tour/tools/check_star_progress.cjs`입니다. 합치기·도감 저장·입력 취소·종료, 비행·고리 통과·착륙·별 판정을 포함합니다.
+
+## 학과 체험 변경 시 확인할 항목
+
+저장소 루트에서 `node tour/tools/check_festival_flow.cjs`로 게임 등록, 현황판, 도장 이관, 초기화, 추천 부스 이동, 축제 마감반 제출을 검사합니다. `check_career.cjs`는 가능한 답변 조합, `check_closing.cjs`는 가상 장부와 재도전, `check_display.cjs`는 진열대, `check_game_fixes.cjs`는 타자·일일 도전, `check_invite.cjs`는 첫 화면과 개막 전환을 각각 검사합니다.
+
+실제 휴대폰에서는 처음 온 학생이 교사의 도움 없이 30초 안에 원하는 학과를 찾아 한 판 시작하는지 확인합니다. 한 판 뒤 어떤 수업과 연결되는지 물어보고 막힌 단계만 기록합니다. 가상 자판을 펼쳤을 때 남은 줄과 제출 버튼, 가로 화면, 음소거, 움직임 줄이기도 확인합니다.

@@ -82,6 +82,14 @@
           pixelRing(launchX, 214, 14, '#9c7958');
           art('stone-coral', launchX - 12, 202, 24, 24);
           const a = (s?.angle || 0) * Math.PI / 180, power = s?.power || 0;
+          if (s && !s.throws) {
+            // 첫 스톤에서는 힘을 고르기 전에도 방향을 읽을 수 있게 해요.
+            for (let d = 20; d <= 152; d += 10) {
+              const x = Math.round(launchX + Math.sin(a) * d), y = Math.round(214 - Math.cos(a) * d);
+              ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 2, y - 2, 5, 5);
+              ctx.fillStyle = '#176759'; ctx.fillRect(x - 1, y - 1, 3, 3);
+            }
+          }
           if (power > 0) { ctx.fillStyle = '#14285a'; for (let d = 18; d < 35 + power * .6; d += 9) ctx.fillRect(Math.round(launchX + Math.sin(a) * d) - 1, Math.round(210 - Math.cos(a) * d), 3, 3); }
         }
         player(Math.max(48, (s?.launchX ?? 100) - 43), 233, 'up');
@@ -146,6 +154,7 @@
     }
     function begin(practice) {
       if (disposed) return;
+      api.engage?.(practice ? 'practice' : 'match');
       cancelAnimationFrame(raf); engine = R[kind]({ practice }); ended = false; lastEvent = -1; drag = null; keys.clear();
       $('.gym-setup').hidden = true; overlay.hidden = true; last = performance.now(); audio?.unlock();
       const instructions = practice ? (kind === 'curling' ? '스톤 1개로 방향과 힘을 익혀 봐. 연습은 별을 주지 않아.' : kind === 'target' ? '세 발로 조준 타이밍을 익혀 봐. 연습은 별을 주지 않아.' : '세 번만 받아쳐 봐! 놓쳐도 괜찮아. 연습은 계속할 수 있어.') : info.intro;
@@ -162,9 +171,15 @@
       }
       const record = saveRecord(kind, s), extra = document.createElement('div'); extra.className = 'gym-summary';
       const title = kind === 'badminton' ? (s.mine >= 5 ? '승리! 수아 선배와 하이파이브!' : '좋은 경기였어! 다시 한 판?') : kind === 'curling' ? '마지막 스톤까지 도착!' : '다섯 발, 집중력 도전 완료!';
-      const score = kind === 'badminton' ? `${s.mine} : ${s.theirs} · 최고 ${s.bestRally}랠리 · 스매시 ${s.smashes}회` : `${s.score}점 · 내 최고 ${record.score}점`;
+      const score = kind === 'badminton' ? `${s.mine} : ${s.theirs} · 스매시 ${s.smashes}회` : `${s.score}점 · 내 최고 ${record.score}점`;
       const completed = IDS.every(id => id === kind || window.tourGame?.stamps()[id]);
       extra.innerHTML = `<img src="${IMG}${completed ? 'trophy' : 'icon-' + kind}.png?v=20261118" width="80" height="80" alt=""><h3>${title}</h3><p>${score}</p>${kind === 'curling' ? `<p>내 스톤 최종 점수: ${s.stones.filter(v => v.owner === 'coral').map(v => R.curlingPoints(v.x, v.y)).join(' + ')}</p>` : ''}${kind === 'target' ? `<p>명중 점수: ${s.shots.map(v => v.base + (v.bonus ? '+1' : '')).join(' / ')}</p>` : ''}${completed ? '<strong class="gym-complete-note">체육관 3종 완주 트로피 획득!</strong>' : '<p>다른 종목에도 도전해서 3종 완주 트로피를 모아 봐!</p>'}`;
+      if (kind === 'badminton') {
+        const rally = document.createElement('strong');
+        rally.className = 'gym-rally-best';
+        rally.textContent = `이번 경기 최장 ${s.bestRally}랠리 · 내 최고 ${record.rally}랠리`;
+        extra.querySelector('h3').after(rally);
+      }
       // 점수: 컬링·사격은 경기 점수 그대로, 배드민턴은 내 득점 × 100 + 최고 랠리 × 20 + 스매시 × 30 − 상대 득점 × 40
       const points = kind === 'badminton' ? Math.max(0, s.mine * 100 + s.bestRally * 20 + s.smashes * 30 - s.theirs * 40) : Math.max(0, Math.round(s.score));
       api.done({ stars: R.stars(kind, s), extra, points });
@@ -259,5 +274,5 @@
     };
   }
   window.TOUR_GAMES.gym = { title: '체육관 3종 챌린지', icon: 'trophy', button: '체육관 3종 챌린지', room: '체육관', naver: 'Gym', isHub: true, start: hub };
-  for (const id of IDS) window.TOUR_GAMES[id] = { title: INFO[id].title, button: INFO[id].sport + ' 도전', room: '체육관', naver: id === 'target' ? 'Target' : id === 'curling' ? 'Curling' : 'Badminton', maxStars: 3, hub: 'gym', stamp: `체육관 ${INFO[id].sport} 도장 획득!`, message: '배드민턴·사격·컬링! 우리 체육관의 미니게임 대회를 즐겨 봐요.', start: (container, api) => start(id, container, api) };
+  for (const id of IDS) window.TOUR_GAMES[id] = { title: INFO[id].title, button: INFO[id].sport + ' 도전', room: '체육관', naver: id === 'target' ? 'Target' : id === 'curling' ? 'Curling' : 'Badminton', maxStars: 3, maxPoints: ({ curling: 30, target: 54 })[id], hub: 'gym', stamp: `체육관 ${INFO[id].sport} 도장 획득!`, message: '배드민턴·사격·컬링! 우리 체육관의 미니게임 대회를 즐겨 봐요.', start: (container, api) => start(id, container, api) };
 })();

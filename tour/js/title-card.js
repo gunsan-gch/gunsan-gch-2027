@@ -16,8 +16,8 @@ window.TourTitleCard = (() => {
 
   // 위에서부터 먼저 맞는 칭호 하나
   const TITLES = [
-    { id: 'master', name: '군산여상 별빛 마스터', when: s => s.allStamps && s.allStars && s.allCats, hint: '' },
-    { id: 'loop', name: '군산여상 한 바퀴 완주', when: s => s.allStamps, hint: '모든 게임에서 ★3을 받고 고양이를 모두 찾으면 「별빛 마스터」' },
+    { id: 'master', name: '군산여상 별빛 마스터', when: s => s.legacyMaster || (s.allStamps && s.allStars && s.allCats), hint: '' },
+    { id: 'loop', name: '군산여상 한 바퀴 완주', when: s => s.allStamps || s.legacyComplete, hint: '모든 게임에서 ★3을 받고 고양이를 모두 찾으면 「별빛 마스터」' },
     { id: 'star', name: '별빛 학교 탐험가', when: s => s.stars >= (window.TourStarProgress?.TITLE_AT || 27), hint: '도장을 모두 모으면 「한 바퀴 완주」' },
     { id: 'cat', name: '교정 고양이 친구', when: s => s.allCats, hint: '별 27개를 모으면 「별빛 학교 탐험가」' }
   ];
@@ -36,13 +36,14 @@ window.TourTitleCard = (() => {
     const cats = catsFound();
     const s = {
       stamps: p.count, stampTotal: p.games.length, stars: p.stars, maxStars: p.maxStars, cats: cats.got, catTotal: cats.total,
+      legacyMaster: !!p.legacyMaster, legacyComplete: !!p.legacyComplete,
       allStamps: p.games.length > 0 && p.count === p.games.length,
       allStars: p.maxStars > 0 && p.stars === p.maxStars,
       allCats: cats.got === cats.total
     };
     const index = TITLES.findIndex(t => t.when(s));
     const title = index >= 0 ? TITLES[index] : null;
-    return { ...s, unlocked: s.allCats || s.allStamps, title, hint: title ? title.hint : '' };
+    return { ...s, unlocked: s.allCats || s.allStamps || s.legacyComplete, title, hint: title ? title.hint : '' };
   }
 
   const loadImage = src => new Promise((resolve, reject) => {

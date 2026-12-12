@@ -466,6 +466,9 @@
       if (ended || (puzzle ? !cleared : !overflow && !world.score)) return;
       cleanup();
       const extra = document.createElement('p');
+      const made = puzzle ? layouts.slice(0, cleared).map(layout => layout.goal) : [highest];
+      const shipped = orders.slice(0, world.deliveries);
+      window.TourFestivalDisplay?.keepGoods(made, shipped);
       if (puzzle) {
         extra.textContent = '한 수 연쇄 · 진열대 ' + cleared + '개 완성 · ' + bank + '점';
         api.done({stars:cleared, points:bank, extra});
@@ -643,6 +646,9 @@
     return cleanup;
   }
   window.TOUR_GAMES.goods = {title:'이음 굿즈 합치기', button:'이음 굿즈 합치기', room:'창업동아리 지원센터',
+    item(tier) {
+      return Number.isInteger(tier) && names[tier] ? { name: names[tier], image: art(tier) } : null;
+    },
     naver:'Goods', maxStars:3, stamp:'창업동아리 굿즈 제작 도장 획득!',
     message:'창업동아리에서는 아이디어를 제품으로 만들고 사람들에게 소개해요.', start};
 })();

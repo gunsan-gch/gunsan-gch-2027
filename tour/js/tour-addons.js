@@ -56,10 +56,17 @@ function drawAvatar(c,dir='down',frame=1,equip=state.equip,who='player',marks){
   window.TourCostumes.draw(c,sprite,dir,frame,outfit,marks);
 }
 
-  // 선배 캐릭터: 플레이어와 같은 32×40 걷기 시트 (tools/make_npc_sheets.py). 시트가 없는 아름 선배는 플레이어 그림에 리본.
-  const npcSheets={songhyeon:'img/npcs/sheets/songhyeon.png?v=20261118'};
+  // 선배 캐릭터: 플레이어와 같은 32×40 걷기 시트 (tools/make_npc_sheets.py). 로딩 중에는 리본을 단 기본 캐릭터를 사용합니다.
+  const npcSheets={yuna:'img/npcs/sheets/yuna.png?v=20261212',songhyeon:'img/npcs/sheets/songhyeon.png?v=20261118'};
   const npcImages=Object.fromEntries(Object.entries(npcSheets).map(([id,src])=>{const im=new Image();im.onload=()=>paint();im.src=src;return [id,im];}));
-  function drawNpc(c,id){const im=npcImages[id];if(im?.complete&&im.naturalWidth){c.clearRect(0,0,32,40);c.imageSmoothingEnabled=false;c.drawImage(im,32,0,32,40,0,0,32,40);}else if(spriteReady)drawAvatar(c,'down',1,{},id);}
+  function drawNpc(c, id, row = 0, frame = 1) {
+    const im = npcImages[id];
+    if (im?.complete && im.naturalWidth) {
+      c.clearRect(0, 0, 32, 40);
+      c.imageSmoothingEnabled = false;
+      c.drawImage(im, frame * 32, row * 40, 32, 40, 0, 0, 32, 40);
+    } else if (spriteReady) drawAvatar(c, 'down', 1, {}, id);
+  }
   function paint(root=document){root.querySelectorAll('[data-addon-art]').forEach(c=>art(c.getContext('2d'),c.dataset.addonArt));root.querySelectorAll('[data-addon-npc]').forEach(c=>drawNpc(c.getContext('2d'),c.dataset.addonNpc));}
   const icon=id=>`<canvas width="32" height="32" data-addon-art="${id}" aria-hidden="true"></canvas>`;
   const portrait=id=>`<canvas width="32" height="40" data-addon-npc="${id}" aria-hidden="true"></canvas>`;
@@ -98,6 +105,33 @@ function drawAvatar(c,dir='down',frame=1,equip=state.equip,who='player',marks){
     return `<span class="board-sheet sheet-${id}" aria-hidden="true"></span>`;
   }
   async function visit(id){close();const p=locations[id];const ticket=++questTicket;const reached=await host.go(p.floor,p.approach||p.p,p.name);if(reached&&ticket===questTicket)talk(id);}
+  // 이름표를 가리키면 아름 선배가 학생 쪽으로 돌아서서 두 걸음 마중 나옵니다.
+  // 버튼의 실제 위치와 길찾기 기준점은 고정합니다.
+  let greeting = null;
+  function greet(canvas) {
+    if (!canvas || reducedMotion.matches || !npcImages.yuna?.naturalWidth || greeting) return;
+    const pose = host.position(), [x,y] = locations.yuna.p;
+    const dx = pose.x - x, dy = (pose.y - y) / 2;
+    const row = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 3 : 1) : (dy < 0 ? 2 : 0);
+    const ctx = canvas.getContext('2d');
+    const start = performance.now();
+    const frames = [1,0,1,2,1,1,0,1,2,1];
+    const step = time => {
+      const n = Math.floor(Math.max(0, time - start) / 115);
+      if (!canvas.isConnected || n >= frames.length || reducedMotion.matches) {
+        canvas.style.translate = '';
+        drawNpc(ctx, 'yuna');
+        greeting = null;
+        return;
+      }
+      const offset = Math.min(n, 9 - n) * 1.6;
+      const facing = n < 5 ? row : (row + 2) % 4;
+      canvas.style.translate = [`0 ${offset}px`, `${offset}px 0`, `0 -${offset}px`, `-${offset}px 0`][row];
+      drawNpc(ctx, 'yuna', facing, frames[n]);
+      greeting = requestAnimationFrame(step);
+    };
+    greeting = requestAnimationFrame(step);
+  }
   function points() {
     const stage = $('#scene-stage');
     stage.querySelectorAll('.addon-point').forEach(n => n.remove());
@@ -121,6 +155,11 @@ function drawAvatar(c,dir='down',frame=1,equip=state.equip,who='player',marks){
       const figure = mapFigure(id, place);
       button.innerHTML = figure + `<span class="addon-npc-name">${place.name}</span>` +
         (alert ? '<span class="addon-alert" aria-hidden="true">!</span>' : '');
+      if (id === 'yuna') {
+        const welcome = () => greet(button.querySelector('canvas'));
+        button.addEventListener('pointerenter', welcome);
+        button.addEventListener('focus', welcome);
+      }
       button.onclick = () => visit(id);
       stage.append(button);
     }
@@ -219,10 +258,9 @@ function drawAvatar(c,dir='down',frame=1,equip=state.equip,who='player',marks){
     { id: 'bread', name: '갓 구운 빵', where: '1층 · 조리제빵실' },
     { id: 'poster', name: '초대 포스터', where: '3층 · 송현 선배' }
   ];
-  const talkPortrait = id => `<div class="addon-portrait">${portrait(id)}</div>`;
   // 아름 선배 말풍선: 한 줄씩 말하듯이
   const yunaSays = (lines, compact = false) => `
-    <div class="senior-card is-talk${compact ? ' is-compact' : ''}">${talkPortrait('yuna')}
+    <div class="senior-card is-talk${compact ? ' is-compact' : ''}"><div class="addon-portrait"><img class="songhyeon-portrait" src="img/npcs/portraits/yuna.png" width="104" height="104" alt=""></div>
       <div><strong>아름 선배 · 전교회장</strong>${lines.map(line => `<p>${line}</p>`).join('')}</div>
     </div>`;
   // 준비물 3칸 (찾을 곳 표시는 미션 시작 전 안내에서만)
@@ -641,7 +679,7 @@ function drawAvatar(c,dir='down',frame=1,equip=state.equip,who='player',marks){
         <div class="addon-star-total"><strong>★ ${n}/${progress.maxStars}</strong>
           <span>옷 ${state.wardrobe.unlocked.length}/${rewards.length}</span>
         </div>
-        <progress value="${n}" max="${progress.maxStars || 66}" aria-label="모은 최고 별 ${n}개"></progress>
+        <progress value="${n}" max="${progress.maxStars || 72}" aria-label="모은 최고 별 ${n}개"></progress>
         <p class="addon-next-reward">${next ? `다음 보상까지 <b>★ ${Math.max(0, next.at - n)}</b>` : '모든 옷을 열었어요!'}</p>
         ${state.wardrobe.title ? `<p class="addon-star-title">칭호 · ${rules.TITLE}</p>` : ''}
       </section>

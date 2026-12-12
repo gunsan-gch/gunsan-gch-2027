@@ -28,7 +28,7 @@ function widthAt(data, yStart, yEnd) {
 }
 // --browser 옵션은 독립 브라우저에서 실제 저장·착용·걷기·초기화 경로를 확인한다.
 async function earnLastReward(page) {
-  await page.evaluate(() => window.tourGame.open('bookshop'));
+  await page.evaluate(() => window.tourGame.enter('bookshop', 'test'));
   for (let scene = 0; scene < 3; scene++) {
     const cat = page.locator('.bk-peek');
     await cat.scrollIntoViewIfNeeded();
@@ -36,18 +36,22 @@ async function earnLastReward(page) {
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     await page.locator('.bk-next').click();
   }
-  await page.locator('[data-addon-reward="bouquet"]').waitFor();
+  await page.locator('[data-addon-reward="receiptstars"]').waitFor();
   await page.locator('#addon-reward-try').click();
   await page.getByText('모든 옷을 열었어요!').waitFor();
-  assert.match(await page.locator('#addon-equipped-names').innerText(), /풍선 다발/);
+  assert.match(await page.locator('#addon-equipped-names').innerText(), /영수증 별가루/);
   await page.locator('#addon-games').click();
   await page.locator('#stamps-reset').click();
   await page.locator('#stamps-reset-confirm').click();
 }
 async function checkOldSave(page, key, read) {
+  await page.addInitScript(() => {
+    sessionStorage.setItem('gch-tour-cover-seen', '1');
+    localStorage.setItem('gch-tour-invite-seen', '1');
+  });
   await page.goto(process.env.TOUR_URL || 'http://localhost:8080/tour/');
   await page.evaluate(key => {
-    const stamps = Object.fromEntries(window.tourGame.progress().games.map(game =>
+    const stamps = Object.fromEntries(window.tourGame.progress().games.filter(game => game.id !== "closing").map(game =>
       [game.id, {stars:game.id === 'bookshop' ? 2 : 3, at:'2026-11-20'}]));
     localStorage.setItem('gch-tour-stamps', JSON.stringify(stamps));
     localStorage.setItem(key, JSON.stringify({equip:{head:'ribbon',back:'bag'},
@@ -55,7 +59,7 @@ async function checkOldSave(page, key, read) {
   }, key);
   await page.reload();
   assert.deepEqual((await read()).equip, {head:'ribbon',back:'bag',face:null,trail:null});
-  assert.equal((await read()).wardrobe.unlocked.length, 63);
+  assert.equal((await read()).wardrobe.unlocked.length, 64);
 }
 async function checkFilters(page) {
   await page.locator('#wardrobe-open').click();
@@ -65,7 +69,7 @@ async function checkFilters(page) {
   assert.equal(new Set(boxes.map(box => box.y)).size, 2);
   assert(boxes.every(box => box.width >= 44 && box.height >= 44 && box.x >= 0 && box.right <= 360));
   await page.locator('[data-addon-filter="new"]').click();
-  assert.equal(await page.locator('[data-addon-card]').count(), 26);
+  assert.equal(await page.locator('[data-addon-card]').count(), 28);
   assert.match(await page.locator('.addon-next-reward').innerText(), /★ 1/);
 }
 async function chooseSet(page) {
@@ -133,7 +137,7 @@ async function checkBrowser() {
     assert.deepEqual((await read()).equip, {head:null,back:null,face:null,trail:null});
     assert.equal((await read()).wardrobe.unlocked.length, 0);
     assert.deepEqual(errors, []);
-    console.log('360px 필터·잠금·세트·저장 이관·걷기·동작 줄이기·66별 결과 띠·도장판 초기화 통과');
+    console.log('360px 필터·잠금·세트·저장 이관·걷기·동작 줄이기·69별 결과 띠·도장판 초기화 통과');
   } finally {
     await browser.close();
   }
@@ -143,10 +147,10 @@ async function checkBrowser() {
   const empty = createCanvas(sprite.width, sprite.height);
   const headIds = [null, ...art.items.filter(x => x.slot === 'head').map(x => x.id)];
   const backIds = [null, ...art.items.filter(x => x.slot === 'back').map(x => x.id)];
-  assert.equal(art.items.length, 64);
-  assert.equal(new Set(art.items.map(x => x.id)).size, 64);
-  assert.deepEqual(Array.from(rules.slots, slot => art.collection.filter(i => i.slot === slot).length), [7,8,6,6]);
-  for (const [id, at] of [['planepin',6], ['mailcat',12], ['postmarks',18]]) {
+  assert.equal(art.items.length, 65);
+  assert.equal(new Set(art.items.map(x => x.id)).size, 65);
+  assert.deepEqual(Array.from(rules.slots, slot => art.collection.filter(i => i.slot === slot).length), [7,8,6,7]);
+  for (const [id, at] of [['planepin',6], ['mailcat',12], ['postmarks',18], ['receiptstars',69]]) {
     assert.equal(art.items.find(item => item.id === id).at, at);
   }
   for (const item of art.collection) {
@@ -162,6 +166,11 @@ async function checkBrowser() {
     const wardrobe = rules.wardrobe(old, {stars, count:22}, art.items);
     assert.equal(wardrobe.unlocked.length, stars === 66 ? 64 : 63);
     assert.equal(wardrobe.unlocked.includes('bouquet'), stars === 66);
+  }
+  for (const stars of [68, 69, 72]) {
+    const w = rules.wardrobe(old, {stars, count:24}, art.items);
+    assert.equal(w.unlocked.includes('receiptstars'), stars >= 69);
+    assert.equal(w.unlocked.length, stars >= 69 ? 65 : 64);
   }
   for (const set of art.sets) {
     const outfit = {};
@@ -369,6 +378,6 @@ async function checkBrowser() {
     for(let y=0;y<52;y++)for(let x=0;x<48;x++)for(let k=0;k<4;k++)
       assert.equal(left[(y*48+x)*4+k],right[(y*48+47-x)*4+k],`cape: symmetric side placement ${frame}`);
   }
-  console.log(JSON.stringify({ singleRenders, renders, hairChecks, faceChecks, capeChecks, bobChecks, crownLeaks: 0, edgeClipping: 0, sideProfiles: '22개 × 3프레임', unlocks: '66별 · 64종' }));
+  console.log(JSON.stringify({ singleRenders, renders, hairChecks, faceChecks, capeChecks, bobChecks, crownLeaks: 0, edgeClipping: 0, sideProfiles: '22개 × 3프레임', unlocks: '69별 · 65종' }));
   if (process.argv.includes('--browser')) await checkBrowser();
 })().catch(error => { console.error(error); process.exitCode = 1; });

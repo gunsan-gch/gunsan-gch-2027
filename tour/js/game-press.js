@@ -6,6 +6,11 @@
     { id: 'bakery', duration: 2000, desk: '생활', place: '조리제빵실', title: '오븐에서 갓 나온 빵', tip: '빵이 잠깐 멈칫해. 틀 안에 오면 찰칵!', caption: '학교에 퍼지는 고소한 빵 냄새' },
     { id: 'music', duration: 1600, desk: '문화', place: '음악실', title: '후렴을 여는 첫 음표', tip: '음표가 좌우로 흔들려. 틀에 쏙 들어오면 찰칵!', caption: '무대를 가득 채운 후렴 한 소절' }
   ];
+  const lessons = {
+    gym: ['erp', 'ERP비즈니스과', '대회용 셔틀콕의 재고를 기록해요.'],
+    bakery: ['cafe', '카페비즈과', '빵의 발효와 굽는 시간을 조절해요.'],
+    music: ['marketing', 'AI마케팅과', '공연 장면을 짧은 홍보 영상으로 편집해요.']
+  };
   const steps = 12, passes = 3;
   const subjectWidth = 11; // 사진 너비에 대한 피사체 너비(%)
   const grades = ['흔들린 사진', '현장 스케치', '생생한 포착', '결정적 순간'];
@@ -201,7 +206,18 @@
         const desk = document.createElement('small'), title = document.createElement('strong');
         desk.textContent = (i ? p.scene.desk + '면' : '1면 특종') + ' · ' + p.rating;
         title.textContent = p.caption;
-        caption.append(desk,title); story.append(p.print,caption); paper.append(story);
+        const [dept, name, activity] = lessons[p.scene.id];
+        const link = document.createElement('a');
+        link.className = 'press-lesson';
+        link.href = '../index.html#' + dept;
+        link.textContent = name + ' →';
+        link.setAttribute('aria-label', p.scene.place + ' 사진과 연결된 ' + name + ' 알아보기');
+        link.onclick = () => window.tourTrack?.('tour_game_cta', {
+          game_id: 'press', cta: 'dept', department: dept, source: 'press_photo', transport_type: 'beacon'
+        }, ['TourGame', 'PressDept']);
+        const lesson = document.createElement('small');
+        lesson.textContent = p.scene.place + ' · ' + activity;
+        caption.append(desk,title,lesson,link); story.append(p.print,caption); paper.append(story);
       });
       const total = photos.reduce((sum,p) => sum+p.points,0);
       // 점수: 사진마다 등급 × 200점 + 정중앙에 가까울수록 최대 200점 보너스
@@ -233,5 +249,5 @@
     return () => { playing = false; cancelAnimationFrame(raf); clearTimeout(advanceTimer); controller.abort(); };
   }
   window.TOUR_GAMES.press = { title: '찰칵! 녹원예술제 취재반', icon: 'camera', button: '녹원예술제 취재반', room: '드림스페이스',
-    naver: 'Press', nextGame: 'logistics', maxStars: 3, stamp: '녹원예술제 취재반 도장 획득!', message: '세 곳의 예술제 소식을 담은 나만의 특집호를 발행했어요.', start };
+    naver: 'Press', nextGame: 'logistics', maxStars: 3, maxPoints: scenes.length * 800, stamp: '녹원예술제 취재반 도장 획득!', message: '세 곳의 예술제 소식을 담은 나만의 특집호를 발행했어요.', start };
 })();

@@ -64,7 +64,7 @@ window.TourUI = {
 window.tourGame = (() => {
   const GAMES = window.TOUR_GAMES;
   const STAMP_KEY = 'gch-tour-stamps';
-  const STAMP_ART = new Set(['bakery', 'typing', 'cafe', 'cashier', 'rain', 'ai', 'career', 'phishing', 'interview', 'stairs', 'melody', 'curling', 'target', 'badminton', 'press', 'logistics', 'reconcile', 'bookshop', 'tea', 'booths', 'goods', 'paperplane', 'art']);
+  const STAMP_ART = new Set(['bakery', 'typing', 'cafe', 'cashier', 'rain', 'ai', 'career', 'phishing', 'interview', 'stairs', 'melody', 'curling', 'target', 'badminton', 'press', 'logistics', 'reconcile', 'bookshop', 'tea', 'booths', 'goods', 'paperplane', 'art', 'closing']);
   function stampArt(id, className) {
     const seal = document.createElement('span');
     seal.className = className;
@@ -140,26 +140,29 @@ window.tourGame = (() => {
     storyEl.replaceChildren(tag, ' ' + line);
   }
 
-  function open(id, room = null, from = null) {
+  function open(id, room = null, from = null, source = 'room', direct = false) {
     const game = GAMES[id];
-    if (!game || dialog.open) return false;
+    if (!Object.hasOwn(GAMES, id) || !game || dialog.open || current) return false;
     const roomName = room?.name || game.room || '';
     opener = from;
-    current = { id, game, roomName, cleanup: null, finished: false };
+    current = { id, game, roomName, source, direct, cleanup: null, finished: false, modes: new Set() };
     titleEl.textContent = game.title;
     roomEl.textContent = roomName;
     storyLine(id);
     dialog.classList.remove('is-result');
     body.replaceChildren();
     status.textContent = '';
-    tourTrack('tour_game_start', { game_id: id, room_name: roomName }, ['TourGame', game.naver + 'Start']);
+    body.scrollTop = 0;
+    // 기존 start는 창 열기 추세용으로 유지. 표지·종목 선택과 실제 게임 입력은 구분합니다.
+    tourTrack('tour_game_start', { game_id: id, room_name: roomName, entry_source: source, is_hub: game.isHub ? 1 : 0 }, ['TourGame', game.naver + 'Start']);
     dialog.showModal();
     document.body.classList.add('game-open');
     const session = current;
-    if (wantsCover(id)) {
+    if (!direct && wantsCover(id)) {
       coverSeen.add(id);
       showCover(session, () => launch(session));
     } else {
+      if (direct) coverSeen.add(id);
       launch(session);
     }
     return true;
@@ -169,7 +172,7 @@ window.tourGame = (() => {
   // 커버 그림: img/games/covers/<id>.webp (1200×750, 글자 없는 그림). 새 그림을 넣으면 COVER_ART에 id를 더하고 COVER_V를 올리세요.
   // STAMP_COVERS를 true로 바꾸면 그림이 없는 게임도 도장 그림을 크게 보여 주는 커버로 시작합니다 (커버 그림이 다 모이면 켤 예정).
   const COVER_ART = new Set(['phishing', 'press', 'target', 'bakery', 'art', 'stairs', 'interview', 'curling', 'badminton', 'melody', 'paperplane', 'tea',
-    'cafe', 'ai', 'typing', 'rain', 'cashier', 'bookshop', 'logistics', 'reconcile', 'booths', 'goods', 'career']);
+    'cafe', 'ai', 'typing', 'rain', 'cashier', 'bookshop', 'logistics', 'reconcile', 'booths', 'goods', 'career', 'closing']);
   const STAMP_COVERS = true;   // 그림 없는 새 게임도 도장 그림 커버로 시작
   const COVER_V = '20261127-all';
   const coverSeen = new Set();
@@ -212,7 +215,27 @@ window.tourGame = (() => {
     button.focus({ preventScroll: true });
   }
 
+  function engage(session, mode = 'play') {
+    if (session !== current || !session.launched || session.finished || session.game.isHub || session.modes.has(mode)) return;
+    session.modes.add(mode);
+    tourTrack('tour_game_play', { game_id: session.id, entry_source: session.source, play_mode: mode });
+  }
+
+  // 표지 버튼은 launch 전입니다. 타이핑은 입력, 체육관은 실제 연습·경기 시작에서만 집계합니다.
+  function firstInput(e) {
+    const s = current;
+    if (!s || !s.launched || s.finished || s.game.hub || s.game.isHub) return;
+    if (s.id === 'typing' && (e.type !== 'input' || !e.target.value?.trim())) return;
+    if (e.type === 'click' && !e.target.closest('button:not(:disabled),[role="button"]')) return;
+    if (e.type === 'pointerdown' && !e.target.closest('canvas,[draggable="true"]')) return;
+    if (e.type === 'keydown' && !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key)) return;
+    engage(s);
+  }
+  for (const event of ['click','input','pointerdown','keydown']) body.addEventListener(event, firstInput, true);
+
   function launch(session) {
+    session.launched = true;
+    body.scrollTop = 0;
     const { id, game } = session;
     try {
       if (id === 'goods' || id === 'paperplane') {
@@ -220,6 +243,18 @@ window.tourGame = (() => {
       }
       session.cleanup = game.start(body, {
         cue: session.audio?.cue,
+        source: session.source,
+        direct: session.direct,
+        engage: mode => engage(session, mode),
+        playDept(dept) {
+          if (session !== current || session.transitioning || !session.finished) return;
+          const next = window.TOUR_FESTIVAL?.booths.find(b => b.dept === dept)?.main[0].id;
+          if (!next || !GAMES[next]) return;
+          session.transitioning = true;
+          tourTrack('tour_career_play', { dept, game_id: next, entry_source: session.source });
+          dialog.addEventListener('close', () => enter(next, 'career'), { once: true });
+          dialog.close();
+        },
         bestScore: window.TourStarProgress.pointsOrNull(readStamps()[id]?.bestScore),
         done: result => finish(session, result),
         announce,
@@ -238,7 +273,8 @@ window.tourGame = (() => {
     if (session !== current || session.transitioning || !GAMES[next]) return false;
     session.transitioning = true;
     const from = opener;
-    dialog.addEventListener('close', () => open(next, { name: GAMES[next].room || session.roomName }, from), { once: true });
+    if (session.game.isHub) tourTrack('tour_sport_select', { game_id: next, entry_source: session.source });
+    dialog.addEventListener('close', () => open(next, { name: GAMES[next].room || session.roomName }, from, 'gym'), { once: true });
     dialog.close();
     return true;
   }
@@ -250,7 +286,7 @@ window.tourGame = (() => {
     session.finished = true;
     const { id, game } = session;
     const max = game.maxStars || stars;
-    tourTrack('tour_game_complete', { game_id: id, stars, hints }, ['TourGame', game.naver + 'Done']);
+    tourTrack('tour_game_complete', { game_id: id, stars, hints, entry_source: session.source }, ['TourGame', game.naver + 'Done']);
     const { best, previousScore } = saveStamp(id, stars, max, points);
     renderResult(session, stars, max, best, extra, window.TourStarProgress.pointsOrNull(points), previousScore);
     document.dispatchEvent(new CustomEvent('tour:game-result', { detail: { id, stars, points: window.TourStarProgress.pointsOrNull(points) } }));
@@ -300,13 +336,18 @@ window.tourGame = (() => {
       if (previousScore !== null && points > previousScore) record.classList.add('is-new');
       box.append(record);
     }
+    const firstExtra = extra && ['career','closing','badminton'].includes(id);
+    if (firstExtra) box.append(extra);
     box.append(starRow, score, stamp, message);
     const storyAfter = window.TOUR_FESTIVAL?.lines?.[id]?.[1];
-    const opening = window.TOUR_FESTIVAL && id === window.TOUR_FESTIVAL.finale.id;
+    const story = festivalProgress();
+    const opening = story && id === window.TOUR_FESTIVAL.finale.id;
     if (storyAfter) {
       const news = document.createElement('p');
       news.className = 'game-story-result' + (opening ? ' is-opening' : '');
-      news.textContent = storyAfter + (opening ? ' 현황판에 「예술제 둘러보기」가 열렸어요.' : '');
+      news.textContent = !opening ? storyAfter : story.completed ? '네 학과 배지와 부스 배치까지 완료! 녹원예술제를 완주했어요.'
+        : story.opened ? '녹원예술제 개막! 나머지 학과 배지도 모아 볼까요?'
+        : `개막 미리보기 · 부스 배치를 마쳤어요. 학과 배지 ${2 - story.badges}개를 더 모으면 개막해요.`;
       box.append(news);
     }
     if (best && best.stars > stars) {
@@ -326,7 +367,7 @@ window.tourGame = (() => {
     retry.addEventListener('click', () => {
       const from = opener;
       // close 이벤트는 한 박자 뒤에 오므로, 정리가 끝난 다음에 새로 엽니다
-      dialog.addEventListener('close', () => open(id, { name: session.roomName }, from), { once: true });
+      dialog.addEventListener('close', () => open(id, { name: session.roomName }, from, 'retry'), { once: true });
       dialog.close();
     });
 
@@ -337,8 +378,11 @@ window.tourGame = (() => {
     back.addEventListener('click', () => dialog.close());
 
     actions.append(retry);
-    const story = festivalProgress();
-    const nextStory = story?.next && story.next.id !== id && GAMES[story.next.id] && story.next.id !== game.nextGame ? story.next : null;
+    const ownBooth = story?.booths.find(b => b.main.some(m => m.id === id));
+    const stamps = readStamps();
+    const suggested = ownBooth?.main.find(m => !stamps[m.id]) || story?.next;
+    const nextId = id === 'reconcile' && !stamps.closing ? 'closing' : game.nextGame;
+    const nextStory = id !== 'career' && nextId !== 'closing' && suggested && suggested.id !== id && GAMES[suggested.id] && suggested.id !== nextId ? suggested : null;
     if (nextStory) {
       const go = document.createElement('button');
       go.type = 'button';
@@ -347,19 +391,19 @@ window.tourGame = (() => {
       go.addEventListener('click', () => {
         const from = opener;
         tourTrack('tour_story_next', { game_id: id, next_id: nextStory.id }, ['TourStory', 'Next']);
-        dialog.addEventListener('close', () => practice(nextStory.id, from), { once: true });
+        dialog.addEventListener('close', () => practice(nextStory.id, from, 'story'), { once: true });
         dialog.close();
       });
       actions.append(go);
     }
-    if (game.nextGame && GAMES[game.nextGame]) {
+    if (nextId && GAMES[nextId]) {
       const next = document.createElement('button');
       next.type = 'button';
-      next.className = 'btn';
-      next.textContent = '다음 체험 · ' + GAMES[game.nextGame].title;
+      next.className = 'btn btn-next';
+      next.textContent = '다음 체험 · ' + GAMES[nextId].title;
       next.addEventListener('click', () => {
         const from = opener;
-        dialog.addEventListener('close', () => practice(game.nextGame, from), { once: true });
+        dialog.addEventListener('close', () => practice(nextId, from, 'next'), { once: true });
         dialog.close();
       });
       actions.append(next);
@@ -370,15 +414,39 @@ window.tourGame = (() => {
       choose.addEventListener('click', () => switchGame(session, game.hub));
       actions.append(choose);
     }
+    const visit = { interview: ['취업지원센터','2층 취업지원센터 가기'], stairs: ['꿈다락','꿈다락 실제 사진 보기'] }[id];
+    if (visit && window.tourAddonHost?.room) {
+      const room = document.createElement('button');
+      room.type = 'button';
+      room.className = 'btn btn-primary';
+      room.textContent = visit[1];
+      room.addEventListener('click', () => {
+        const from = opener;
+        dialog.addEventListener('close', () => window.tourAddonHost.room(visit[0], from), { once: true });
+        dialog.close();
+      });
+      actions.prepend(room);
+    }
     if (game.cta) {
       const cta = document.createElement('a');
       cta.className = 'btn btn-primary';
       cta.href = game.cta.href;
       cta.textContent = game.cta.label;
+      // 보이는 결과 링크만 한 번 셉니다. 창을 닫으면 관찰을 중지합니다.
+      if (typeof IntersectionObserver === 'function') {
+        const view = new IntersectionObserver(entries => {
+          if (session === current && entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= .5)) {
+            view.disconnect();
+            tourTrack('tour_game_cta_view', { game_id: id, cta: 'dept', stage: 'result', entry_source: session.source });
+          }
+        }, { root: body, threshold: .5 });
+        view.observe(cta);
+        session.cleanup = () => view.disconnect();
+      }
       // 같은 탭에서 이동하므로 beacon으로 보내 페이지가 바뀌어도 이벤트가 남게 함
       const trackCta = e => {
         if (e.type === 'auxclick' && e.button !== 1) return;
-        tourTrack('tour_game_cta', { game_id: id, cta: 'dept', transport_type: 'beacon' }, ['TourGame', game.naver + 'Dept']);
+        tourTrack('tour_game_cta', { game_id: id, cta: 'dept', stage: 'result', entry_source: session.source, transport_type: 'beacon' }, ['TourGame', game.naver + 'Dept']);
       };
       cta.addEventListener('click', trackCta);
       cta.addEventListener('auxclick', trackCta);
@@ -386,7 +454,7 @@ window.tourGame = (() => {
     }
     actions.append(back);
     box.append(actions);
-    if (extra) box.append(extra);
+    if (extra && !firstExtra) box.append(extra);
     const count = updateStampCount();
     if (board && count.total) {   // 모은 도장 수 + 도장판으로 가는 버튼
       const more = document.createElement('button');
@@ -407,7 +475,7 @@ window.tourGame = (() => {
     checkAllStamps(count);
 
     announce(`끝났어요. 별 ${max}개 중 ${stars}개. ${game.stamp || '도장 획득!'} ${game.message || ''}`);
-    retry.focus({ preventScroll: true });
+    (id === 'career' && extra?.querySelector('.career-play') || retry).focus({ preventScroll: true });
   }
 
   /* ---------- 닫기 (Esc · ✕ · 결과 화면 버튼) — 진행 중에 닫아도 정리만 하고 끝 ---------- */
@@ -433,7 +501,7 @@ window.tourGame = (() => {
     const wanted = new URLSearchParams(location.search).get('game');
     if (!wanted || !GAMES[wanted]) return;
     const rooms = Object.values(window.TOUR_SCENES || {}).flatMap(scene => scene.rooms || []);
-    open(wanted, rooms.find(r => r.game === wanted || r.games?.includes(wanted)) || null, null);
+    open(wanted, rooms.find(r => r.game === wanted || r.games?.includes(wanted)) || null, null, 'link');
   };
   /* ---------- 도장판 (스탬프 투어): 게임이 있는 공간과 모은 도장을 한눈에 ---------- */
 
@@ -453,18 +521,48 @@ window.tourGame = (() => {
         .map(id => ({ room: { ...room, game: id }, sceneId, floor: scenes[sceneId].name, game: GAMES[id] }))));
   }
 
+  // 24번째 체험이 생기기 전에 이미 완주한 기기의 칭호와 사진을 유지합니다.
+  // 최초 실행 때만 판정합니다. 옛 도장을 덮어쓰거나 새 도장을 자동 발급하지 않습니다.
+  const LEGACY = 'gch-tour-rewards-before-closing-v1';
+  const CLASSIC = 'paperplane career cashier logistics typing rain ai art press goods phishing reconcile cafe bakery tea booths curling target badminton melody bookshop stairs interview'.split(' ');
+  function legacyReward() {
+    try {
+      const saved = localStorage.getItem(LEGACY);
+      if (saved !== null) return saved;
+      const records = readStamps();
+      let reward = 'none';
+      if (!records.closing && CLASSIC.every(id => records[id])) {
+        reward = 'loop';
+        let cats = [];
+        try { cats = JSON.parse(localStorage.getItem('gch-tour-cats') || '[]'); } catch {}
+        if (CLASSIC.every(id => records[id].stars === 3) && Array.isArray(cats) &&
+            ['cheese','danpung','kkamang','eunbyeol','bora','hodu','nabi'].every(id => cats.includes(id))) reward = 'master';
+      }
+      try { localStorage.setItem(LEGACY, reward); } catch {}
+      return reward;
+    } catch { return 'none'; }
+  }
+
   /** Highest stars across playable rooms; never accumulates repeat attempts. */
   function progress() {
-    return window.TourStarProgress.summarize(readStamps(), stampRooms().map(item => ({
+    const result = window.TourStarProgress.summarize(readStamps(), stampRooms().map(item => ({
       id: item.room.game, title: item.game.title, room: item.room.name,
       sceneId: item.sceneId, floor: item.floor, maxStars: item.game.maxStars || 3
     })));
+    const old = legacyReward();
+    result.legacyComplete = old === 'loop' || old === 'master';
+    result.legacyMaster = old === 'master';
+    return result;
   }
-  function practice(id, opener = boardButton) {
+  function practice(id, opener = boardButton, source = 'practice', direct = false) {
     const item = stampRooms().find(item => item.room.game === id);
-    if (!item) return;
-    document.querySelector(`.scene-nav [data-scene="${item.sceneId}"][aria-pressed="false"]`)?.click();
-    open(id, item.room, opener);
+    if (!item || dialog.open || current) return false;
+    if (window.tourAddonHost?.atRoom) window.tourAddonHost.atRoom(item.sceneId, item.room.anchor);
+    else document.querySelector(`.scene-nav [data-scene="${item.sceneId}"][aria-pressed="false"]`)?.click();
+    return open(id, item.room, opener, source, direct);
+  }
+  function enter(id, source = 'invite') {
+    return practice(id, boardButton, source, true);
   }
 
   /** 지도 위 도장 버튼의 숫자를 고치고 { got, total }을 돌려줌 */
@@ -496,7 +594,7 @@ window.tourGame = (() => {
   function playFromBoard(item) {
     board.addEventListener('close', () => {
       document.querySelector(`.scene-nav [data-scene="${item.sceneId}"][aria-pressed="false"]`)?.click();
-      open(item.room.game, item.room, boardButton);
+      open(item.room.game, item.room, boardButton, 'board');
     }, { once: true });
     board.close();
   }
@@ -525,11 +623,15 @@ window.tourGame = (() => {
     const main = [...story.prologue, ...booths.flatMap(b => b.main), story.finale].filter(s => GAMES[s.id]);
     const extras = [...story.booths.flatMap(b => b.bonus), ...story.life].filter(s => GAMES[s.id]);
     const badges = story.booths.filter(b => b.main.every(s => stamps[s.id])).length;
-    const opened = !!stamps[story.finale.id];
-    const next = main.find(s => !stamps[s.id]) || null;
-    return { main, extras, badges, opened, next, pick, booths,
+    const preview = !!stamps[story.finale.id];
+    const opened = preview && badges >= 2;
+    const completed = opened && badges === story.booths.length;
+    const next = badges >= 2 && !preview ? story.finale
+      : booths.find(b => b.main.some(m => stamps[m.id]) && b.main.some(m => !stamps[m.id]))?.main.find(m => !stamps[m.id])
+        || main.find(s => !stamps[s.id]) || null;
+    return { main, extras, badges, preview, opened, completed, next, pick, booths,
       got: main.filter(s => stamps[s.id]).length, total: main.length,
-      showExtras: opened || extras.some(s => stamps[s.id]) };
+    };
   }
 
   /** 도장판: 최고 점수 한 줄 (점수가 없으면 빈 요소) */
@@ -578,6 +680,7 @@ window.tourGame = (() => {
   }
 
   function shortRoom(item) {
+    if (item.room.game === 'reconcile') return '예술제 정산실';
     if (item.room.games) return item.game.button.replace(/ 도전$/, '');
     return item.room.name.replace('창업동아리 지원센터', '창업동아리').replace('학생회 회의실', '학생회실');
   }
@@ -668,6 +771,8 @@ window.tourGame = (() => {
       const job = document.createElement('p');
       job.textContent = `${dept.booth} · ${dept.job}`;
       card.append(head, job, grid(booth.main));
+      const work = window.TourFestivalDisplay?.render(booth.dept, stamps);
+      if (work) card.append(work);
       if (done) {
         const link = document.createElement('a');
         link.className = 'stamp-dept-link';
@@ -679,14 +784,18 @@ window.tourGame = (() => {
     }
     boothGroup.append(cards);
 
-    section('3. 개막 준비', story.badges >= 2 || story.opened ? '학생회실에서 네 부스 자리를 정하면 예술제가 열려요.'
-      : '부스 2곳 이상 준비한 뒤 도전하면 좋아요.').append(grid([data.finale]));
+    const status = story.completed ? '완주! 네 학과 배지와 부스 배치를 모두 마쳤어요.'
+      : story.opened ? `개막! 학과 배지 ${4 - story.badges}개를 더 모으면 완주예요.`
+      : story.badges >= 2 ? '5층 학생회 회의실에서 부스 자리를 정하면 개막해요.'
+      : story.preview ? `부스 배치 완료! 배지 ${2 - story.badges}개를 더 모으면 개막해요.`
+      : '학과 배지 2개를 모으고 부스를 배치하면 개막해요. 먼저 배치하면 개막을 미리 볼 수 있어요.';
+    section('3. 개막 준비', status).append(grid([data.finale]));
 
-    if (story.opened && window.TourFestivalEnding) {
+    if (story.preview && window.TourFestivalEnding) {
       const again = document.createElement('button');
       again.type = 'button';
       again.className = 'stamp-invite-again';
-      again.textContent = '개막 장면 다시 보기';
+      again.textContent = story.completed ? '완주 장면 다시 보기' : story.opened ? '개막 장면 다시 보기' : '개막 미리보기';
       again.addEventListener('click', () => {
         board.addEventListener('close', () => window.TourFestivalEnding.open(), { once: true });
         board.close();
@@ -694,11 +803,10 @@ window.tourGame = (() => {
       list.lastElementChild.append(again);
     }
 
-    if (story.showExtras) {
-      const extra = section('예술제 둘러보기', '학과 보너스 미션과 학교생활 체험이에요.', 'stamp-extras');
-      const bonus = data.booths.flatMap(b => b.bonus.map(s => ({ ...s, role: `${data.depts[b.dept].name} · ${s.role}` })));
-      extra.append(grid(bonus), grid(data.life));
-    }
+    // 초대장에서 고른 순서와 관계없이 보너스도 바로 열 수 있습니다.
+    const extra = section('예술제 둘러보기', '학과 보너스 미션과 학교생활 체험이에요.', 'stamp-extras');
+    const bonus = data.booths.flatMap(b => b.bonus.map(s => ({ ...s, role: `${data.depts[b.dept].name} · ${s.role}` })));
+    extra.append(grid(bonus), grid(data.life));
   }
 
   function renderBoard() {
@@ -764,9 +872,9 @@ window.tourGame = (() => {
     meter.max = mTotal || 1;
     meter.value = mGot;
     meter.setAttribute('aria-label', `${story && !story.opened ? '예술제 준비' : '도장'} ${mTotal}개 중 ${mGot}개`);
-    document.getElementById('stamps-done').hidden = !(complete || story?.opened);
+    document.getElementById('stamps-done').hidden = !(complete || story?.opened || score.legacyComplete);
     const reward = document.getElementById('stamps-reward');
-    if (reward) reward.hidden = !complete;   // 해 질 무렵 전경: 전체 도장 완주 보상
+    if (reward) reward.hidden = !(complete || score.legacyComplete);   // 해 질 무렵 전경: 전체 도장 완주 보상
     if (resetButton) resetButton.disabled = got === 0;
     return { got, total };
   }
@@ -807,6 +915,7 @@ window.tourGame = (() => {
       // 도장·별만 초기화. 커리어존 재참여 표시와 브라우저당 1회 완료 집계는 유지합니다.
       try {
         localStorage.removeItem(STAMP_KEY);
+        localStorage.removeItem(LEGACY);
         localStorage.removeItem('gch-tour-story-pick');   // 예술제 추천 부스도 처음부터
         if (localStorage.getItem(STAMP_KEY) !== null) throw new Error('Stamp reset failed');
       } catch (e) {
@@ -823,9 +932,9 @@ window.tourGame = (() => {
     dialog.addEventListener('close', updateStampCount);
   }
 
-  const whenReady = () => { updateStampCount(); openFromAddress(); };
+  const whenReady = () => { legacyReward(); updateStampCount(); openFromAddress(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', whenReady);
   else whenReady();
 
-  return { open, close: () => dialog.close(), stamps: readStamps, openBoard, progress, practice };
+  return { open, enter, festivalProgress, close: () => dialog.close(), stamps: readStamps, openBoard, progress, practice };
 })();

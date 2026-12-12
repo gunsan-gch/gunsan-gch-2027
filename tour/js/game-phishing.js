@@ -79,6 +79,9 @@
   const RUSH_SECONDS = 4;
   const RUSH_CHANCE = 0.15;
   const REWARD = { scam: 3000, real: 1000, fooled: -8000, doubted: -1000, clue: 2000, combo: 1000 };
+  // 사기 5통의 단서까지 적중, 진짜 3통, 3콤보 이상 6번, 사기 문자 한 번 보상 2배.
+  const MAX_POINTS = START_MONEY + (5 + 1) * (REWARD.scam + REWARD.clue)
+    + 3 * REWARD.real + (6 + 1) * REWARD.combo;
   const STAR_RULE = { three: 7, two: 5 };
   const number = n => n.toLocaleString('ko-KR');
   const el = (tag, className, text = '') => {
@@ -112,10 +115,11 @@
       combo: 0, best: 0, rush: false, rushed: false, deadline: 0, seconds: 8 };
     let frame = 0, moneyFrame = 0, timer = 0;
     container.innerHTML = `
-      <div class="phishing-intro">
+      <div class="phishing-intro${api.direct ? ' direct-intro' : ''}">
+        ${api.direct ? '<img class="finance-cover" src="img/games/covers/phishing.webp" width="1200" height="750" alt="">' : ''}
         <img class="phishing-detective" src="img/games/finance/detective.png?v=20261118" width="128" height="128" alt="돋보기를 든 교복 탐정">
         <h3>용돈 30,000원을 지켜라!</h3>
-        <ul><li>8통의 문자를 8초 안에 진짜 / 사기로 가려요.</li>
+        <ul><li>문자 8통을 한 통당 8초 안에 진짜와 사기로 구별해요.</li>
           <li>사기를 찾았다면 수상한 단서도 눌러요.</li>
           <li>3콤보부터 보너스! 연속 도착 문자는 4초, 보상 2배!</li></ul>
         <button type="button" class="btn btn-primary phishing-start">수사 시작</button>
@@ -302,7 +306,7 @@
 
   window.TOUR_GAMES = window.TOUR_GAMES || {};
   window.TOUR_GAMES.phishing = {
-    title: '피싱 탐정', button: '🕵️ 피싱 탐정', room: '금융실습실', naver: 'Phishing', maxStars: 3, scoreUnit: '원',
+    title: '피싱 탐정', button: '🕵️ 피싱 탐정', room: '금융실습실', naver: 'Phishing', maxStars: 3, maxPoints: MAX_POINTS, scoreUnit: '원',
     stamp: '금융실습실 도장 획득!',
     message: 'AI핀테크과에서는 안전한 금융 생활을 데이터로 배워요.', // ※ 학교 확인
     cta: { href: '../index.html#fintech', label: 'AI핀테크과 알아보기 →' },

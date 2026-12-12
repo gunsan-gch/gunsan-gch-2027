@@ -1,0 +1,27 @@
+/* 커리어존 — 동점 학과는 같은 크기의 카드로 나란히 보여 줍니다. */
+.career-choices.career-tie { grid-template-columns: repeat(auto-fit, minmax(min(100%, 202px), 1fr)); }
+.career-booth { justify-content: start; }
+.career-booth .career-picture { flex: none; width: 44px; height: 44px; margin: 0; font-size: 28px; }
+.career-booth small { display: block; margin-top: 2px; font-weight: 400; color: var(--muted); }
+#game .career-choice[aria-pressed="true"]:disabled { opacity: 1; background: var(--green-soft); }
+.career-match { display: flex; justify-content: center; align-items: center; gap: 14px; text-align: left; }
+.career-match .career-picture { flex: none; width: 64px; height: 64px; margin: 0; }
+.career-description { min-width: 0; }
+.career-description .career-progress { margin-bottom: 0; }
+.career-summary .career-activity { max-width: 36em; margin: 10px auto 12px; }
+.career-play { width: min(100%, 320px); min-height: 48px; font-size: 16px; }
+.career-summary .career-count-help { margin-top: 18px; }
+.career-summary .career-bars { max-width: 480px; margin: 8px auto; gap: 5px; }
+.career-bar-row.is-leading { font-weight: 700; color: var(--green); }
+.career-bar-row.is-leading .career-bar-fill { background: var(--green); }
+@media (max-width: 480px) {
+  .career-game { gap: 10px; }
+  .career-title { font-size: 20px; }
+  .career-choice { gap: 8px; padding: 8px 10px; font-size: 15px; }
+  .career-choice-emoji { font-size: 22px; }
+  .career-match { gap: 10px; }
+  .career-match .career-picture { width: 48px; height: 48px; font-size: 32px; }
+  .career-description .career-progress { font-size: 12px; }
+  .career-reply { padding: 10px 12px; font-size: 14px; }
+  .career-bar-row { grid-template-columns: minmax(0, 112px) minmax(0, 1fr) 28px; font-size: 13px; gap: 5px; }
+}

@@ -152,6 +152,7 @@
       $('.bakery-stars').setAttribute('aria-label', `별 3개 중 ${grade.stars}개`);
       $('.bakery-feedback').hidden = false;
       showBread(art);
+      if (state.round === rounds.length - 1) state.loaf = art[0];
       if (!api.reducedMotion) {
         root.classList.add('bakery-picked');
         root.classList.toggle('bakery-miss', miss);
@@ -168,6 +169,7 @@
         return;
       }
       state.phase = 'finished';
+      window.TourFestivalDisplay?.keep('bakery', state.loaf);
       const extra = el('div', 'bakery-summary', '');
       const total = state.results.reduce((sum, result) => sum + result.error, 0);
       extra.append(el('strong', 'bakery-total', `총 오차 ${seconds(total)}초`));
@@ -217,7 +219,7 @@
 
   window.TOUR_GAMES = window.TOUR_GAMES || {};
   window.TOUR_GAMES.bakery = {
-    title: 'n.00초 빵 굽기', button: '🍞 n.00초 빵 굽기', room: '조리제빵실', naver: 'Bakery', maxStars: 3,
+    title: 'n.00초 빵 굽기', button: '🍞 n.00초 빵 굽기', room: '조리제빵실', naver: 'Bakery', maxStars: 3, maxPoints: ROUNDS.length * 1000,
     stamp: STAMP_TEXT,
     message: RESULT_TEXT,
     cta: DEPT_LINK,

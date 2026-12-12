@@ -1,6 +1,12 @@
 ﻿/* 학생회 회의실 · 부스 지도 기억하기 */
 (() => {
   const names = { food: '분식', craft: '공예', photo: '사진', stage: '무대' };
+  const teams = {
+    food: ['cafe', '카페비즈과', '간식 메뉴 개발'],
+    craft: ['erp', 'ERP비즈니스과', '공예 재료 관리'],
+    photo: ['marketing', 'AI마케팅과', '행사 사진 홍보'],
+    stage: ['fintech', 'AI핀테크과', '공연 티켓 정산']
+  };
   const levels = [
     { size: 4, booths: ['food', 'craft', 'photo'] },
     { size: 4, booths: ['food', 'craft', 'photo', 'stage', 'food'] },
@@ -45,7 +51,10 @@
           </div>
         </header>
         <div class="bo-intro">
-          <div class="bo-samples">${Object.keys(names).map(type => `<div>${tag(type)}</div>`).join('')}</div>
+          <div class="bo-samples bo-team-list">${Object.keys(names).map(type => {
+            const [dept, name, role] = teams[type];
+            return `<div data-team="${dept}">${tag(type)}<strong>${name}</strong><small>${role}</small></div>`;
+          }).join('')}</div>
           <button class="btn btn-primary" data-act="start">지도 펼치기</button>
         </div>
         <div class="bo-round" hidden>
@@ -92,6 +101,7 @@
         const type = button.dataset.type;
         button.disabled = !left(type);
         button.setAttribute('aria-pressed', String(selected === type));
+        button.setAttribute('aria-label', names[type] + ' · ' + teams[type][1] + ' · ' + left(type) + '개 남음');
         button.querySelector('span').textContent = `${names[type]} · ${left(type)}`;
       }
       count.textContent = `배치 ${placed.filter(Boolean).length} / ${config().booths.length}`;

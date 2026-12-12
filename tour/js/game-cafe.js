@@ -68,7 +68,7 @@
 
   function start(container, api) {
     const orders = [...ORDERS].sort(() => Math.random() - 0.5).slice(0, ORDERS_PER_GAME);
-    let roundStarted = performance.now(), points = 0;
+    let roundStarted, points = 0;
     const state = { round: 0, cup: null, items: [], penalty: 0, hinted: false, locked: false, stars: [], hints: 0 };
     const timers = new Set();
     const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
@@ -195,6 +195,7 @@
     function pick(item) {
       if (state.locked) return;
       if (item.cup) {
+        roundStarted ??= performance.now();
         if (state.cup === item.id) return say(`${object(item.name)} 이미 골랐어요.`);
         state.cup = item.id;
         render();
@@ -222,6 +223,7 @@
     function showHint() {
       if (state.locked) return;
       const order = orders[state.round];
+      roundStarted ??= performance.now();
       const recipe = order.recipe.map(id => byId[id].name).join(' + ');
       recipeEl.hidden = false;
       recipeEl.textContent = `레시피: ${recipe}`;
@@ -282,6 +284,7 @@
       if (state.round >= orders.length - 1) {
         // 최종 별은 라운드 평균(반올림) — 모든 게임이 최대 3개로 같음
         const sum = state.stars.reduce((a, b) => a + b, 0);
+        window.TourFestivalDisplay?.keep('cafe', orders.map(order => ORDERS.indexOf(order)));
         api.done({ stars: Math.max(1, Math.round(sum / orders.length)), hints: state.hints, points });
         return;
       }
@@ -291,7 +294,8 @@
 
     function startRound() {
       const order = orders[state.round];
-      roundStarted = performance.now();
+      // 초대장에서 바로 온 손님에게는 주문을 읽고 첫 컵을 고를 시간을 줍니다.
+      roundStarted = api.direct && state.round === 0 ? null : performance.now();
       Object.assign(state, { cup: null, items: [], penalty: 0, hinted: false, locked: false });
       customerBox.classList.remove('is-happy');
       cupEl.classList.remove('is-served');
@@ -335,6 +339,11 @@
     room: '카페실습실',
     naver: 'Cafe',
     maxStars: STARS_PER_ROUND,
+    maxPoints: ORDERS_PER_GAME * (STARS_PER_ROUND * 100 + 200),
+    menu(index) {
+      const order = Number.isInteger(index) && ORDERS[index];
+      return order ? { name: order.drink, image: IMG + order.image } : null;
+    },
     stamp: STAMP_TEXT,
     message: RESULT_TEXT,
     cta: DEPT_LINK,

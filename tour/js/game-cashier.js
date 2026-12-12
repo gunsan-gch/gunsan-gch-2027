@@ -74,7 +74,8 @@
       tips: 0, slips: 0, combo: 0, best: 0, tray: [], customer: null, warned: new Set() };
     let frame = 0, timer = 0, ledgerTimer = 0;
     container.innerHTML = `
-      <div class="cashier-intro">
+      <div class="cashier-intro${api.direct ? ' direct-intro' : ''}">
+        ${api.direct ? '<img class="finance-cover" src="img/games/covers/cashier.webp" width="1200" height="750" alt="">' : ''}
         <div class="cashier-intro-art" aria-hidden="true"></div>
         <h3>점심시간 매점!</h3><p>60초 동안 거스름돈을 정확히 건네요.</p>
         <ul><li>돈 버튼으로 잔돈을 담고 [건네기]</li>
@@ -89,7 +90,7 @@
           <div class="cashier-customer"><div class="cashier-person" aria-hidden="true"></div>
             <p class="cashier-line" role="status" aria-atomic="true"></p></div>
           <section class="cashier-receipt" aria-label="손님 영수증"><h3>오늘의 간식 영수증</h3>
-            <ul class="cashier-goods"></ul><p class="cashier-total"></p><strong class="cashier-paid"></strong></section>
+            <ul class="cashier-goods"></ul><p class="cashier-total"></p><strong class="cashier-paid"></strong><span class="cashier-change"></span></section>
         </div>
         <div class="cashier-controls">
           <div class="cashier-tray"><div class="cashier-coins" aria-hidden="true"></div><strong class="cashier-tray-total"></strong></div>
@@ -119,6 +120,7 @@
     function trayTotal() { return state.tray.reduce((sum, value) => sum + value, 0); }
 
     function updateTray() {
+      $('.cashier-change').textContent = `담은 거스름돈 ${number(trayTotal())}원`;
       $('.cashier-tray-total').textContent = `건넬 돈 ${number(trayTotal())}원`;
       $('.cashier-undo').disabled = state.tray.length === 0;
     }
@@ -212,9 +214,11 @@
       const stars = Math.max(1, base - (state.slips >= rule.slipsPenalty ? 1 : 0));
       const extra = el('div', 'cashier-summary');
       extra.append(el('strong', 'cashier-summary-total', `손님 ${state.served}명 · 매출 ${number(state.sales)}원`),
+        el('p', 'cashier-final-receipt', `받은 돈 ${number(state.received)}원 − 거스름돈 ${number(state.change)}원 = 매출 ${number(state.sales)}원`),
         el('p', '', `정정 전표 ${state.slips}장 · 최고 ${state.best}콤보 · 팁 ${number(state.tips)}원`));
       // 점수: 손님 한 명 100점 + 최고 콤보 × 20점 − 정정 전표 한 장 30점
       const points = Math.max(0, state.served * 100 + state.best * 20 - state.slips * 30);
+      window.TourFestivalDisplay?.keep?.('cashier', state.sales);
       api.done({ stars, hints: 0, extra, points });
     }
 

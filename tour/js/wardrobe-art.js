@@ -68,6 +68,7 @@
     {id:'rainbow', name:'작은 무지개', at:62, slot:'back', theme:'하늘 산책'},
     {id:'bubbles', name:'비눗방울', at:64, slot:'trail', theme:'하늘 산책'},
     {id:'bouquet', name:'풍선 다발', at:66, slot:'back', theme:'졸업 축제'},
+    {id:'receiptstars', name:'영수증 별가루', at:69, slot:'trail', theme:'축제 마감반'},
   ];
   items.push(...collection);
   items.sort((a, b) => a.at - b.at);
@@ -207,6 +208,7 @@
     if (!side && id !== 'plaster') stamp(pixel, 11, 17, motif, true);
   }
   const trailArt = {
+    receiptstars: ['ccw.g','twtgy','cwc.g','rwr..','c.c..'],
     postmarks: ['.c.c.','cwdwc','.rrr.','cprwc','.c.c.'],
     petals: ['..pr','.pwp','prp.','.t..'],
     notes: ['.nnn','.nlv','.n..','vv..','nv..'],

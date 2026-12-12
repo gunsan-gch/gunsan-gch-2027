@@ -47,8 +47,14 @@
   <link rel="stylesheet" href="css/goods.css?v=20261121-unify1">
   <link rel="stylesheet" href="css/paperplane.css?v=20261123-airmail">
   <link rel="stylesheet" href="css/art.css?v=20261126-art1">
-  <link rel="stylesheet" href="css/cover.css?v=20261129-sky1">
+  <link rel="stylesheet" href="css/cover.css?v=20261212-festival">
   <link rel="stylesheet" href="css/addons.css?v=20261123-fit">
+  <link rel="stylesheet" href="css/career-choice.css?v=20261212-festival">
+  <link rel="stylesheet" href="css/closing.css?v=20261212-festival">
+  <link rel="stylesheet" href="css/invite.css?v=20261212-festival">
+  <link rel="stylesheet" href="css/game-fixes.css?v=20261212-festival">
+  <link rel="stylesheet" href="css/festival-display.css?v=20261212-festival">
+  <link rel="stylesheet" href="css/tour-update.css?v=20261212-festival">
 </head>
 <body>
   <a class="skip-link" href="#tour-map">지도 바로가기</a>
@@ -73,6 +79,10 @@
         <p class="lead">잔디마당에서 출발해 1층부터 5층까지, <br class="hide-sm">우리 학교 구석구석을 둘러보세요.</p>
       </div>
       <img class="guide" src="img/guide.webp" width="240" height="354" alt="교복을 입고 학교를 안내하는 캐릭터">
+      <nav class="intro-actions" aria-label="축제 체험 바로가기">
+        <button type="button" class="btn btn-primary" id="choose-booth" aria-haspopup="dialog"><img src="img/npcs/portraits/yuna.png" width="28" height="28" alt="">학과 체험 고르기</button>
+        <button type="button" class="btn" id="try-closing" aria-haspopup="dialog"><img src="img/games/stamps/closing.png" width="28" height="28" alt="">축제 마감반</button>
+      </nav>
     </section>
 
     <div class="scene-notice" aria-live="polite">
@@ -215,7 +225,7 @@
           <img class="cover-poster" src="img/campus-3d/cover-pc.webp?v=20261126-v11" width="1920" height="1000" fetchpriority="high" alt="AI로 지은 우리 학교 전경">
         </picture>
         <button type="button" class="cover-cats" aria-live="polite" hidden>고양이 도감 <b>0</b>/7</button>
-        <p class="cover-hint" aria-hidden="true">끌어서 돌리기 · 두 번 눌러 확대 · 숨은 고양이 찾기</p>
+        <p class="cover-hint">학교 전경을 불러오고 있어요</p>
         <button type="button" class="cover-reset" hidden>처음 보기</button>
       </div>
       <button type="button" class="cover-cheese">▶ 치즈 인사 보기</button>
@@ -237,6 +247,7 @@
         <a id="detail-link" class="btn btn-primary detail-link" target="_blank" rel="noopener" hidden></a>
         <!-- 체험 게임이 있는 공간(tour-data.js의 game)에서만 보임 -->
         <button type="button" id="detail-game" class="btn btn-primary detail-link" hidden></button>
+        <button type="button" id="detail-bonus" class="btn detail-link" hidden></button>
       </div>
     </div>
   </dialog>
@@ -252,18 +263,18 @@
     </div>
     <div class="game-body">
       <div class="invite-letter">
-        <img src="img/games/stamps/paperplane.png?v=20261118" alt="" width="56" height="56">
+        <img src="img/npcs/portraits/yuna.png" alt="" width="60" height="60">
         <div>
-          <p class="invite-from">보내는 사람 · 아름 선배(전교회장)</p>
-          <p>내일은 우리 학교 <strong>녹원예술제</strong>야! 그런데 네 학과 부스가 아직 준비 중이라 일손이 모자라.</p>
-          <p>오늘 하루 <strong>일일 도우미</strong>가 되어 줄래? 부스마다 미션 두 개씩만 도와주면 돼.</p>
+          <p class="invite-from">전교회장 아름 선배</p>
+          <p>내일은 녹원예술제야! <strong>어느 부스를 먼저 도와줄래?</strong></p>
         </div>
       </div>
       <ul class="invite-booths" aria-label="도와줄 학과 부스 4곳"></ul>
-      <p class="invite-note">부스 두 곳 이상 도와주면 5층 학생회실에서 예술제를 열 수 있어요. 진행 상황은 지도 위 「예술제 준비」 버튼에서 볼 수 있어요.</p>
+      <p class="invite-note">미션 두 개를 마치면 학과 배지를 받아요. 배지 2개를 모으고 5층 학생회 회의실에서 부스를 배치하면 개막, 배지 4개까지 모으면 완주예요.</p>
       <div class="invite-actions">
-        <button type="button" class="btn btn-primary invite-go">첫 미션: 잔디마당 종이비행기 →</button>
-        <button type="button" class="btn invite-later">지도 먼저 둘러볼게요</button>
+        <button type="button" class="btn btn-primary invite-quick">아직 모르겠어요 · 3문항</button>
+        <button type="button" class="btn invite-later">학교 먼저 보기</button>
+        <button type="button" class="btn invite-go">종이비행기 날리기</button>
       </div>
     </div>
   </dialog>
@@ -279,7 +290,7 @@
     </div>
     <div class="game-body">
       <div class="invite-letter">
-        <img src="img/games/stamps/booths.png?v=20261118" alt="" width="56" height="56">
+        <img src="img/npcs/portraits/yuna.png" alt="" width="56" height="56">
         <div>
           <p class="invite-from">아름 선배(전교회장)</p>
           <p class="ending-thanks"></p>
@@ -326,7 +337,7 @@
         <!-- 도장을 모두 모으면 보이는 완주 보상 그림 (img/campus-3d/dusk.webp, 같은 이름으로 바꾸면 교체) -->
         <figure id="stamps-reward" class="stamp-reward" hidden>
           <img src="img/campus-3d/dusk.webp?v=20261126" width="1760" height="1024" loading="lazy" decoding="async" alt="해 질 무렵 창문에 불이 켜진 군산여상 전경">
-          <figcaption><strong>완주 보상 · 해 질 무렵 우리 학교</strong><span>도장을 모두 모았어요! 오늘 하루 투어를 함께해 줘서 고마워요.</span></figcaption>
+          <figcaption><strong>완주 보상 · 해 질 무렵 우리 학교</strong><span>완주 기념으로 남긴 우리 학교의 저녁 풍경이에요.</span></figcaption>
         </figure>
         <a class="btn btn-primary" href="../index.html#admissions">입학 안내 보기 →</a>
         <a class="btn" href="../index.html#contact">입학 상담</a>
@@ -357,48 +368,50 @@
   <p class="addon-toast" id="addon-toast" role="status" aria-live="polite" hidden></p>
 
   <script src="js/analytics.js"></script>
-  <script src="../assets/js/class-route.js?v=20261028a"></script>
-  <script src="js/tour-data.js?v=20261126-lawnphoto1"></script>
+  <script src="../assets/js/class-route.js?v=20261212-festival"></script>
+  <script src="js/tour-data.js?v=20261212-festival"></script>
   <script src="js/motion.js?v=20261121-campus2"></script>
   <script src="js/camera.js?v=20261126-zoom1"></script>
   <script src="js/labels.js?v=20261121-memory1"></script>
-  <script src="js/tour.js?v=20261121-memory1"></script>
+  <script src="js/tour.js?v=20261212-festival"></script>
   <script src="js/star-progress.js?v=20261122-items1"></script>
-  <script src="js/games.js?v=20261128-medal"></script>
-  <script src="js/game-cafe.js?v=20261127-drinks2"></script>
-  <script src="js/game-ai.js?v=20261126-play1"></script>
-  <script src="js/game-typing.js?v=20261126-play1"></script>
-  <script src="js/game-rain.js?v=20261126-play1"></script>
-  <script src="js/game-bakery.js?v=20261126-play1"></script>
-  <script src="js/game-career.js?v=20261126-fest3"></script>
-  <script src="js/game-phishing.js?v=20261126-play1"></script>
-  <script src="js/game-cashier.js?v=20261126-play1"></script>
+  <script src="js/games.js?v=20261212-festival"></script>
+  <script src="js/game-cafe.js?v=20261212-festival"></script>
+  <script src="js/game-ai.js?v=20261212-festival"></script>
+  <script src="js/game-typing.js?v=20261212-festival"></script>
+  <script src="js/game-rain.js?v=20261212-festival"></script>
+  <script src="js/game-bakery.js?v=20261212-festival"></script>
+  <script src="js/game-career.js?v=20261212-festival"></script>
+  <script src="js/game-phishing.js?v=20261212-festival"></script>
+  <script src="js/game-cashier.js?v=20261212-festival"></script>
   <script src="js/stairs-engine.js?v=20261117-stairs1"></script>
-  <script src="js/game-stairs.js?v=20261126-play1"></script>
+  <script src="js/game-stairs.js?v=20261212-festival"></script>
   <script src="js/melody-engine.js?v=20261117-melody1"></script>
   <script src="js/melody-audio.js?v=20261117-melody1"></script>
   <script src="js/arcade-audio.js?v=20261121-unify1"></script>
-  <script src="js/game-melody.js?v=20261127-fix1"></script>
+  <script src="js/game-melody.js?v=20261212-festival"></script>
   <script src="js/gym-engine.js?v=20261117-curling2"></script>
-  <script src="js/game-gym.js?v=20261126-play1"></script>
+  <script src="js/game-gym.js?v=20261212-festival"></script>
   <script src="js/game-interview.js?v=20261127-fix1"></script>
-  <script src="js/game-press.js?v=20261126-play1"></script>
-  <script src="js/game-logistics.js?v=20261127-fix1"></script>
-  <script src="js/game-reconcile.js?v=20261126-play1"></script>
-  <script src="js/game-bookshop.js?v=20261126-play1"></script>
-  <script src="js/game-tea.js?v=20261126-play1"></script>
-  <script src="js/game-booths.js?v=20261127-fix1"></script>
-  <script src="js/game-goods.js?v=20261121-unify1"></script>
-  <script src="js/game-paperplane.js?v=20261123-airmail"></script>
-  <script src="js/game-art.js?v=20261127-fix1"></script>
-  <script src="js/festival-story.js?v=20261126-fest4"></script>
-  <script src="js/wardrobe-art.js?v=20261127-celadon"></script>
+  <script src="js/game-press.js?v=20261212-festival"></script>
+  <script src="js/game-logistics.js?v=20261212-festival"></script>
+  <script src="js/game-reconcile.js?v=20261212-festival"></script>
+  <script src="js/game-bookshop.js?v=20261212-festival"></script>
+  <script src="js/game-tea.js?v=20261212-festival"></script>
+  <script src="js/game-booths.js?v=20261212-festival"></script>
+  <script src="js/game-goods.js?v=20261212-festival"></script>
+  <script src="js/game-paperplane.js?v=20261212-festival"></script>
+  <script src="js/game-art.js?v=20261212-festival"></script>
+  <script src="js/game-closing.js?v=20261212-festival"></script>
+  <script src="js/festival-display.js?v=20261212-festival"></script>
+  <script src="js/festival-story.js?v=20261212-festival"></script>
+  <script src="js/wardrobe-art.js?v=20261212-festival"></script>
   <script src="js/board-data.js?v=20261122-board2"></script>
-  <script src="js/daily.js?v=20261127-fix1"></script>
-  <script src="js/title-card.js?v=20261129-pc7"></script>
-  <script src="js/tour-addons.js?v=20261123-fit"></script>
+  <script src="js/daily.js?v=20261212-festival"></script>
+  <script src="js/title-card.js?v=20261212-festival"></script>
+  <script src="js/tour-addons.js?v=20261212-festival"></script>
   <script src="js/cover-sky.js?v=20261129-sky1"></script>
-  <script src="js/ai-cover.js?v=20261129-sky1pc7"></script>
+  <script src="js/ai-cover.js?v=20261212-festival"></script>
 <script type="text/javascript" src="//wcs.pstatic.net/wcslog.js"></script>
 <script type="text/javascript">
 if(!wcs_add) var wcs_add = {};

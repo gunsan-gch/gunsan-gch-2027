@@ -1,8 +1,8 @@
-/* 실행 중인 로컬 서버에서 22개 게임의 모바일 공통 UI를 확인한다. */
+/* 실행 중인 로컬 서버에서 24개 체험의 모바일 공통 UI를 확인한다. */
 const { chromium } = require('playwright');
 const fs = require('node:fs');
 const path = require('node:path');
-const ids = ['cafe', 'ai', 'typing', 'rain', 'bakery', 'career', 'cashier', 'phishing', 'interview', 'stairs', 'melody', 'curling', 'target', 'badminton', 'press', 'logistics', 'reconcile', 'bookshop', 'tea', 'booths', 'goods', 'paperplane'];
+const ids = ['cafe', 'ai', 'typing', 'rain', 'bakery', 'career', 'cashier', 'phishing', 'interview', 'stairs', 'melody', 'curling', 'target', 'badminton', 'press', 'logistics', 'reconcile', 'bookshop', 'tea', 'booths', 'goods', 'paperplane', 'art', 'closing'];
 const output = process.env.UI_AUDIT_OUT || path.join(require('node:os').tmpdir(), 'tour-ui-audit');
 fs.mkdirSync(output, { recursive: true });
 
@@ -40,6 +40,11 @@ async function inspect(page, id, phase) {
     page.on('console', message => { if (message.type() === 'error' && !message.text().includes('net::ERR_')) errors.push({ id, message: message.text() }); });
     await page.goto(`http://localhost:8080/tour/?game=${id}`, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#game[open]');
+    const cover = page.locator('#game-body .game-cover-start');
+    if (await cover.isVisible()) {
+      results.push(await inspect(page, id, 'cover'));
+      await cover.click();
+    }
     if (await page.locator('#game-body').innerText() === '게임을 불러오지 못했어요. 창을 닫고 다시 열어 주세요.') {
       errors.push({ id, message: '게임 시작 실패' }); await page.close(); continue;
     }

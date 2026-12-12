@@ -108,7 +108,8 @@
     const product = drawProduct();
     const briefs = shuffle(product.briefs);
     let displayedAds;
-    let previousPick;
+    let previousPick, bestPost;
+    let reading = Boolean(api.direct);
     let frame = 0;
     let focusFrame = 0;
 
@@ -118,6 +119,10 @@
         <section class="ai-product" aria-label="이번 상품"></section>
         <div class="ai-panel">
           <p class="ai-guide"></p>
+          <div class="ai-brief" hidden>
+            <img loading="lazy" src="img/games/covers/ai.webp" width="1200" height="750" alt="">
+            <button type="button" class="btn btn-primary ai-read">광고 후보 보기 · ${SECONDS}초</button>
+          </div>
           <div class="ai-timer" role="timer" aria-label="남은 시간"><span></span><b></b></div>
           <div class="ai-choices" role="group" aria-label="광고 문구 후보"></div>
           <button type="button" class="btn ai-hint" aria-pressed="false"></button>
@@ -128,6 +133,7 @@
 
     const $ = selector => container.querySelector(selector);
     const root = $('.ai');
+    if (api.direct) root.classList.add('is-direct');
     const progress = $('.ai-progress');
     const productBox = $('.ai-product');
     const choicesBox = $('.ai-choices');
@@ -169,7 +175,7 @@
     }
 
     function showHint() {
-      if (state.locked || state.hinted) return;
+      if (reading || state.locked || state.hinted) return;
       state.hinted = true;
       state.hints++;
       hintButton.setAttribute('aria-pressed', 'true');
@@ -198,7 +204,7 @@
     }
 
     function pick(ad) {
-      if (state.locked) return;
+      if (reading || state.locked) return;
       state.locked = true;
       stopClock();
       const brief = briefs[state.round];
@@ -213,6 +219,8 @@
       const stars = Math.max(1, 3 - rank - Number(state.hinted));
       state.stars += stars;
       state.likes += likes;
+      // 학생이 실제로 고른 문구 중 반응이 가장 좋았던 한 줄만 포스터에 싣습니다.
+      if (!timedOut && (!bestPost || likes > bestPost.likes)) bestPost = { ad, likes };
       for (const button of choicesBox.children) button.disabled = true;
       hintButton.disabled = true;
       root.classList.add('is-picked');
@@ -248,6 +256,7 @@
         return;
       }
       const extra = likesRow(state.likes, true);
+      if (bestPost) window.TourFestivalDisplay?.keep('ai', [PRODUCTS.indexOf(product), bestPost.ad]);
       // 최종 별은 라운드 평균(반올림) — 모든 게임이 최대 3개로 같음
       api.done({ stars: Math.max(1, Math.round(state.stars / briefs.length)), hints: state.hints, extra, points: state.likes });
       // games.js가 결과 요소를 문서에 붙인 다음 집계를 시작합니다.
@@ -282,10 +291,25 @@
       api.announce(`${state.round + 1}번째 손님, ${brief.target}. ${product.name}. ${brief.wish} ${GUIDE_TEXT}`);
       // 창이 열린 뒤 첫 후보에 초점. 새 라운드에서는 위쪽으로 스크롤도 돌아갑니다.
       container.scrollTop = 0;
+      if (reading) {
+        root.classList.add('is-reading');
+        $('.ai-brief').hidden = false;
+        $('.ai-read').focus({ preventScroll: true });
+      } else startChoices();
+    }
+
+    function startChoices() {
       focusFrame = requestAnimationFrame(() => choicesBox.firstElementChild.focus({ preventScroll: true }));
       runClock();
     }
 
+    $('.ai-read').addEventListener('click', () => {
+      if (!reading) return;
+      reading = false;
+      root.classList.remove('is-reading');
+      $('.ai-brief').hidden = true;
+      startChoices();
+    });
     hintButton.addEventListener('click', showHint);
     nextButton.addEventListener('click', nextRound);
     startRound();
@@ -299,6 +323,12 @@
     room: 'AI비즈니스실',
     naver: 'Ai',
     maxStars: 3,
+    maxPoints: 3 * LIKES[0] * (1 + SPEED_BONUS) + 3 * COMBO_BONUS,
+    poster(value) {
+      if (!Array.isArray(value) || !Number.isInteger(value[0]) || !Number.isInteger(value[1])) return null;
+      const product = PRODUCTS[value[0]], line = product?.ads[value[1]];
+      return line ? { name: product.name, line, image: IMG + product.image } : null;
+    },
     scoreUnit: ' 좋아요',
     stamp: STAMP_TEXT,
     message: RESULT_TEXT,

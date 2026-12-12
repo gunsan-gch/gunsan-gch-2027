@@ -162,13 +162,14 @@
     });
     $('.art-done').addEventListener('click', () => {
       const score = render();
-      scores.push({ name: target().name, score });
+      scores.push({ name: target().name, score, color: mix(counts()) });
       if (++round < ROUNDS) {
         openRound();
         $('.art-advice').textContent = `${scores.at(-1).name} ${score}% 완성! 다음 색으로 가요.`;
         return;
       }
       const average = Math.round(scores.reduce((s, x) => s + x.score, 0) / scores.length);
+      window.TourFestivalDisplay?.keep('art', scores.map(s => s.color));
       const extra = document.createElement('ul');
       extra.className = 'art-summary';
       for (const s of scores) {

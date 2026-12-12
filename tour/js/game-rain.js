@@ -39,7 +39,8 @@
     // 수업·검증용 규칙 변경은 다음 시작부터 적용합니다.
     const rules = { ...RULES };
     // 휴대폰 화면 자판은 느리고 화면을 가리므로 낱말이 조금 천천히 떨어집니다 (별 기준은 같음).
-    if (window.matchMedia?.('(pointer: coarse)').matches) rules.fallSeconds = 9;
+    const touch = window.matchMedia?.('(pointer: coarse)').matches;
+    if (touch) rules.fallSeconds = 9;
     const state = { active: false, ended: false, score: 0, lives: rules.lives, items: 0,
       spawned: 0, began: 0, elapsed: 0, last: 0, nextSpawn: rules.spawnEveryMs,
       iceUntil: 0, slowUntil: 0, words: [], painted: -Infinity };
@@ -56,7 +57,7 @@
       <div class="rain-intro">
         <ul class="rain-rules">
           <li>낱말을 치고 스페이스나 Enter를 눌러요.</li>
-          <li>바닥에 닿으면 생명이 하나 줄어요.</li>
+          <li>낱말을 하나 이상 맞히면 도장을 받아요. 바닥에 닿은 낱말마다 생명이 하나 줄어요.</li>
           <li>아이템 낱말을 치면 특별한 효과가 생겨요.</li>
         </ul>
         <div class="rain-items"></div>
@@ -89,6 +90,30 @@
       $('.rain-items').append(row);
     });
 
+    // 화면 자판이 펼쳐진 동안 실제로 보이는 영역 안에서 상태·낱말·입력 행을 함께 배치한다.
+    const viewport = window.visualViewport;
+    const dialog = container.closest?.('dialog');
+    function fitKeyboard() {
+      if (!dialog || !touch || !state.active) return;
+      const height = Math.floor(viewport?.height || window.innerHeight);
+      if (!height) return;
+      const compact = height < window.innerHeight - 64 || height < 560;
+      dialog.classList.toggle('is-rain-keyboard', compact);
+      if (!compact) return;
+      dialog.style.setProperty('--rain-height', height + 'px');
+      dialog.style.setProperty('--rain-top', Math.max(0, viewport?.offsetTop || 0) + 'px');
+      container.scrollTop = 0;
+    }
+    function releaseKeyboard() {
+      if (!touch || !dialog) return;
+      viewport?.removeEventListener('resize', fitKeyboard);
+      viewport?.removeEventListener('scroll', fitKeyboard);
+      window.removeEventListener('resize', fitKeyboard);
+      dialog.classList.remove('is-rain-keyboard');
+      dialog.style.removeProperty('--rain-height');
+      dialog.style.removeProperty('--rain-top');
+    }
+
     function shake(node) {
       if (api.reducedMotion) return;
       node.classList.remove('rain-shake');
@@ -119,6 +144,7 @@
     function finish() {
       if (!state.active) return;
       state.active = false; state.ended = true;
+      releaseKeyboard();
       cancelAnimationFrame(frame);
       clearTimeout(commitTimer);
       input.disabled = true;
@@ -129,6 +155,16 @@
       const extra = el('div', 'rain-summary');
       extra.append(el('strong', 'rain-total', `맞힌 낱말 ${state.score}개`));
       extra.append(el('p', 'rain-detail', `남은 생명 ${state.lives} · 아이템 ${state.items}개 사용 · ${seconds}초`));
+      if (state.score === 0) {
+        const note = '이번 판은 연습이에요. 다음에는 짧은 낱말부터 하나 맞혀서 도장을 받아 보세요.';
+        const retry = el('button', 'btn-primary rain-start', '다시 연습하기');
+        retry.type = 'button';
+        retry.addEventListener('click', () => api.switchGame('rain'));
+        extra.append(el('p', 'rain-practice', note), retry);
+        container.replaceChildren(extra);
+        retry.focus(); api.announce(note);
+        return;
+      }
       say('끝났어요. 결과를 확인해 보세요.');
       // 점수: 맞힌 낱말 × 100점 + 남은 생명 × 50점
       const points = state.score * 100 + state.lives * 50;
@@ -247,9 +283,13 @@
       state.active = true;
       state.began = performance.now();
       updateStatus();
+      if (touch && dialog) {
+        viewport?.addEventListener('resize', fitKeyboard);
+        viewport?.addEventListener('scroll', fitKeyboard);
+        window.addEventListener('resize', fitKeyboard);
+        fitKeyboard();
+      }
       input.focus({ preventScroll: true });
-      // 휴대폰: 자판이 올라와도 입력칸과 하늘이 보이도록 게임판 맨 위로 맞춤
-      if (window.matchMedia?.('(pointer: coarse)').matches) setTimeout(() => $('.rain').scrollIntoView({ block: 'start' }), 350);
       frame = requestAnimationFrame(tick);
     }
 
@@ -274,6 +314,7 @@
     $('.rain-start').focus({ preventScroll: true });
     return () => {
       state.active = false; state.ended = true;
+      releaseKeyboard();
       cancelAnimationFrame(frame);
       clearTimeout(commitTimer);
       timers.forEach(clearTimeout);

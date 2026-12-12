@@ -21,9 +21,9 @@
     const map = rows.join(''), start = map.indexOf('W'), DONE = 3 ** goods.length - 1;
     // 물품 상태: 0 창고 · 1 카트 · 2 배달 완료 (3진수로 묶음)
     const digit = (code, i) => Math.floor(code / 3 ** i) % 3;
-    const seen = new Map(), queue = [[start, 0, 0]];
+    const parent = new Map(), queue = [[start, 0]];
     const key = (p, c) => p * 100 + c;
-    seen.set(key(start, 0), 0);
+    parent.set(key(start, 0), null);
     const loads = code => {   // 창고에서 싣기·내리기 (이동 0칸): 카트에는 두 개까지
       const out = [];
       const free = [...Array(goods.length).keys()].filter(i => digit(code, i) !== 2);
@@ -37,8 +37,12 @@
       return out;
     };
     for (let q = 0; q < queue.length; q++) {
-      const [p, code, d] = queue[q];
-      if (code === DONE) return d;
+      const [p, code] = queue[q];
+      if (code === DONE) {
+        const path = [];
+        for (let k = key(p, code); k !== null; k = parent.get(k)) path.push(Math.floor(k / 100));
+        return path.reverse();
+      }
       for (const c of map[p] === 'W' ? loads(code) : [code]) {
         for (const [dy, dx] of [[-1,0],[1,0],[0,-1],[0,1]]) {
           const y = Math.floor(p / 5) + dy, x = p % 5 + dx;
@@ -46,16 +50,44 @@
           const np = y * 5 + x;
           let nc = c;
           for (let i = 0; i < goods.length; i++) if (digit(c, i) === 1 && destinations[i] === map[np]) nc += 3 ** i;
-          if (!seen.has(key(np, nc))) { seen.set(key(np, nc), d + 1); queue.push([np, nc, d + 1]); }
+          if (!parent.has(key(np, nc))) {
+            parent.set(key(np, nc), key(p, code));
+            queue.push([np, nc]);
+          }
         }
       }
     }
-    return Infinity;
+    throw new Error('배달 경로를 찾을 수 없어요.');
+  }
+
+  // 중복 이동은 한 번만 그린다. 오래 플레이해도 한 지도에 저장하는 길은 40개 이하다.
+  const xOf = n => 16 + (n % 5) * 32, yOf = n => 16 + Math.floor(n / 5) * 32;
+  const xy = n => xOf(n) + ',' + yOf(n);
+  const segment = (a, b) => 'M' + xy(Math.min(a, b)) + 'L' + xy(Math.max(a, b));
+  function compareRoutes(map, optimal, walked, steps) {
+    const cells = Array.from(map, (tile, i) =>
+      `<rect x="${xOf(i)-15}" y="${yOf(i)-15}" width="30" height="30" rx="3" fill="${tile === '#' ? '#8b98ad' : '#edf3fa'}"/>`).join('');
+    const stops = ['W', 'A', 'B'].map(tile => {
+      const i = map.indexOf(tile);
+      return `<g transform="translate(${xy(i)})"><circle r="10" fill="#14285a"/><text y="4" font-size="12" text-anchor="middle" fill="white">${tile}</text></g>`;
+    }).join('');
+    const gap = steps - optimal.length + 1;
+    return `<figure class="log-comparison">
+      <svg viewBox="0 0 160 160" role="img" aria-label="배달 경로 비교. 창고 W에서 출발해 A, B 부스를 방문했어요.">
+        ${cells}<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="${optimal.map(xy).join(' ')}" stroke="#167863" stroke-width="9"/>
+        <path d="${[...walked].join('')}" stroke="#892448" stroke-width="3" stroke-dasharray="4 4"/></g>${stops}
+      </svg>
+      <figcaption><b>창고 W에서 출발</b><span>최단 경로 예시</span><span>내가 지나간 길</span>
+        <strong>${gap ? gap + '칸 줄일 수 있어요.' : '최단 거리로 배달했어요!'}</strong>
+        ${gap ? '같은 부스의 물품을 함께 실어 보세요.' : '다른 지도에도 도전해 보세요.'}
+      </figcaption></figure>`;
   }
   const icon = id => '<img src="' + art + id + '.png" alt="" draggable="false">';
 
   function start(container, api) {
     let plan, map, pos, steps, items, selectedPlan = 0, finished = false;
+    const walked = new Set();
     const $ = selector => container.querySelector(selector);
     container.innerHTML = `<section class="log-game" aria-label="예술제 물류반">
       <div class="senior-card"><img src="img/npcs/portraits/dayeong.png" alt=""><div><strong>다영 선배 · 물류반</strong><p>창고에서 물품을 눌러 실어 줘! 주문한 부스에 도착하면 물품을 건네줄게.</p></div></div>
@@ -75,7 +107,9 @@
       let rows = [...base.rows];
       if (Math.random() < 0.5) rows = rows.map(r => [...r].reverse().join(''));
       if (Math.random() < 0.5) rows = rows.reverse();
-      plan = { ...base, rows, destinations, best: shortest(rows, destinations) };
+      const optimal = shortest(rows, destinations);
+      plan = { ...base, rows, destinations, optimal, best: optimal.length - 1 };
+      walked.clear();
       plans.forEach((_,i) => $('[data-plan="'+i+'"]').setAttribute('aria-pressed', String(i === selectedPlan)));
       map = plan.rows.join('');
       pos = map.indexOf('W');
@@ -111,6 +145,7 @@
         $('.log-notice').textContent = '이쪽은 막혀 있어. 다른 방향으로 가 보자!';
         return;
       }
+      walked.add(segment(pos, y*5+x));
       pos = y*5+x;
       steps++;
       const delivered = [];
@@ -127,10 +162,12 @@
       draw(note);
       if (items.every(s => s === 'done')) {
         finished = true;
-        const extra = document.createElement('p');
+        const extra = document.createElement('div');
         extra.textContent = `${plan.name} · 세 물품 배달 완료! 이동 ${steps}칸 / 최단 ${plan.best}칸`;
+        extra.insertAdjacentHTML?.('beforeend', compareRoutes(map, plan.optimal, walked, steps));
         // 점수: 최단 거리면 1000점, 한 칸 더 갈 때마다 60점씩 깎임 (최소 100점)
         const points = Math.max(100, 1000 - (steps - plan.best) * 60);
+        window.TourFestivalDisplay?.keep?.('logistics', plan.destinations);
         api.done({stars: steps <= plan.best ? 3 : steps <= plan.best+4 ? 2 : 1, extra, points});
       }
     }

@@ -133,3 +133,32 @@
 .cover-stage.is-intro .cover-precip { visibility: hidden; }
 .cover-stage[data-sky="dusk"] .cover-nap img { filter: sepia(.3) saturate(1.2) brightness(.9); }
 .cover-stage[data-sky="night"] .cover-nap img { filter: brightness(.45) saturate(.7) hue-rotate(15deg); }
+/* 3D를 불러오는 동안에는 정지한 전경만, 2D에서는 포스터 위에 고양이 찾기를 제공합니다. */
+.cover-stage.is-intro .cover-spot { visibility: hidden; }
+.cover-stage:not(.is-3d) model-viewer { opacity: 0; pointer-events: none; }
+.cover-spot {
+  position: absolute; left: var(--pc-x); top: var(--pc-y); z-index: 1;
+  transform: translate(-50%, -50%); display: grid; place-items: center;
+  width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  cursor: pointer; background: transparent; touch-action: manipulation;
+}
+.cover-spot img { width: clamp(18px, 3vw, 27px); height: auto; image-rendering: pixelated; filter: drop-shadow(0 1px 1px #14285a55); }
+.cover-spot .spot-mobile { display: none; }
+.cover-spot span {
+  position: absolute; left: 50%; bottom: calc(50% + 12px); transform: translateX(-50%);
+  color: #743f0d; background: #fff3d6; padding: 1px 6px; border-radius: 12px;
+  font-size: 11px; font-weight: 700; white-space: nowrap;
+  box-shadow: 0 1px 3px #14285a55; pointer-events: none;
+}
+.cover-spot[data-cat="eunbyeol"] img { filter: grayscale(1) brightness(1.25); }
+.cover-spot[data-cat="bora"] img { filter: hue-rotate(225deg) saturate(.55); }
+.cover-stage .cover-hint { z-index: 2; }
+@media (max-width: 480px) {
+  .cover-stage { max-height: none; width: min(100%, max(242px, calc((100dvh - 300px) * 4 / 5))); }
+  .cover-spot { left: var(--mobile-x); top: var(--mobile-y); }
+  .cover-spot .spot-mobile { display: block; width: clamp(21px, 7vw, 33px); }
+  .cover-spot .spot-pc { display: none; }
+  .cover-spot[data-cat="cheese"] { height: 18%; width: 17%; min-width: 44px; }
+  .cover-spot[data-cat="cheese"] span { bottom: 100%; }
+  .cover-stage .cover-hint { max-width: calc(100% - 10px); padding: 4px 6px; white-space: normal; line-height: 1.4; }
+}

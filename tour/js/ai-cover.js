@@ -2,8 +2,8 @@
    3D 모델(img/campus-3d/campus.glb)을 손가락·마우스로 돌려 보고, 「픽셀투어 떠나기」로 투어에 들어갑니다.
    - 모델 교체: 새 .glb를 img/campus-3d/campus.glb 이름으로 덮어쓰고, 아래 MODEL의 ?v= 값만 바꾸면 됩니다.
      첫 장면 각도는 CAMERA_ORBIT(가로각 세로각 거리)로 맞춥니다.
-   - 3D 화면 도구는 vendor/model-viewer (첫 화면을 띄울 때만 불러옴, 약 0.9MB). 불러오기 전·실패 시엔 poster.webp 그림이 그대로 보입니다.
-   - ?game= · ?room= 링크나 #floor-n 으로 들어오면 첫 화면 없이 바로 투어로 갑니다.
+   - 3D 화면 도구는 vendor/model-viewer (첫 화면을 띄울 때만 불러옴, 약 0.9MB). 3D가 늦거나 열리지 않으면 전경 그림에서 고양이 7마리를 찾습니다. ?view=2d로도 확인할 수 있습니다.
+   - ?game= · ?room= · ?invite=1 링크나 #floor-n 으로 들어오면 첫 화면을 건너뜁니다.
    - 첫 그림(3D 불러오기 전): PC는 img/campus-3d/cover-pc.webp(1920×1000), 휴대폰(480px 이하)은 cover-mobile.webp(1000×1400).
      index.html <picture>에 있으며 같은 이름으로 덮어쓰고 ?v= 값만 바꾸면 됩니다.
    - 숨은 고양이 찾기: 3D 모형의 고양이(모델 재질 이름이 'cats'로 시작)를 누르면 CATS의 카드가 열리고, 「고양이 도감」에서 모아 봅니다.
@@ -55,10 +55,14 @@
   const params = new URLSearchParams(location.search);
   let seen = false;
   try { seen = sessionStorage.getItem(SEEN) === '1'; } catch (e) { /* 저장 막힘 */ }
-  if (params.has('game') || params.has('room') || /^#floor-/.test(location.hash) || seen) return;
+  if (params.has('game') || params.has('room') || params.get('invite') === '1' || /^#floor-/.test(location.hash)) return;
+  if (seen && params.get('view') !== '2d') return;
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const stage = dialog.querySelector('.cover-stage');
+  const hint = dialog.querySelector('.cover-hint');
+  hint.textContent = '학교 전경을 불러오고 있어요';
+  const reset = dialog.querySelector('.cover-reset');
   // 군산 시각·날씨에 맞춘 하늘 (js/cover-sky.js). 없거나 실패해도 3D는 그대로
   const sky = window.TourCoverSky?.start(stage, { reduced }) || null;
 
@@ -97,19 +101,30 @@
 
   // 숨은 고양이 찾기
   let found = [];
-  try { found = JSON.parse(localStorage.getItem(CAT_KEY) || '[]').filter(id => CATS.some(c => c.id === id)); } catch (e) { found = []; }
+  try { found = [...new Set(JSON.parse(localStorage.getItem(CAT_KEY) || '[]').filter(id => CATS.some(c => c.id === id)))]; } catch (e) { found = []; }
   const counter = dialog.querySelector('.cover-cats');
   const showCount = () => { counter.querySelector('b').textContent = found.length; counter.classList.toggle('is-done', found.length === CATS.length); };
   showCount();
   // 카드·도감은 첫 화면 위에 띄우는 판 하나(.cover-card)를 같이 씀
   const inner = dialog.querySelector('.cover-inner');
   let card = null;
-  function closeCard() { card?.remove(); card = null; }
+  let returnTo = null;
+  function closeCard() {
+    if (!card) return;
+    card.remove(); card = null;
+    for (const item of inner.children) item.inert = false;
+    if (dialog.open && returnTo?.isConnected) returnTo.focus({ preventScroll: true });
+    returnTo = null;
+  }
   function sheet(label) {
-    closeCard();
+    if (!card) {
+      returnTo = document.activeElement;
+      for (const item of inner.children) item.inert = true;
+    }
+    card?.remove();
     card = document.createElement('div');
     card.className = 'cover-card'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', label);
-    card.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeCard(); counter.focus(); } });
+    card.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeCard(); } });
     inner.append(card);
     return card;
   }
@@ -128,8 +143,8 @@
     const text = document.createElement('p'); text.className = 'cover-card-text';
     text.innerHTML = '<strong></strong> · <span></span>';
     text.querySelector('strong').textContent = cat.name; text.querySelector('span').textContent = cat.line;
-    const keep = button(all ? '닫기' : `계속 찾기 (${found.length}/${CATS.length})`, closeCard, true);
-    box.append(head, img, text, all ? actions(button('도감 보기', openDex), button('완주 포토카드 받기', openPostcards, true))
+    const keep = button(all ? '닫기' : `계속 찾기 (${found.length}/${CATS.length})`, closeCard, !all);
+    box.append(head, img, text, all ? actions(button('도감 보기', openDex), button('완주 포토카드 받기', openPostcards, true), keep)
       : actions(button('도감 보기', openDex), keep));
     if (all) { box.querySelector('.is-primary').focus(); return; }
     keep.focus();
@@ -151,7 +166,8 @@
       grid.append(cell);
     }
     const note = document.createElement('p'); note.className = 'cover-card-text';
-    note.textContent = found.length === CATS.length ? '모든 고양이를 찾았어요. 픽셀투어도 떠나 볼까요?' : '3D 학교를 돌려 보며 숨은 고양이를 눌러 보세요.';
+    note.classList.add('cover-dex-note');
+    note.textContent = dexHelp();
     const close = button('닫기', closeCard, found.length !== CATS.length);
     box.append(head, grid, note, found.length === CATS.length ? actions(close, button('완주 포토카드 받기', openPostcards, true)) : actions(close));
     close.focus();
@@ -189,8 +205,8 @@
       found.push(cat.id);
       try { localStorage.setItem(CAT_KEY, JSON.stringify(found)); } catch (e) { /* 저장 막힘 */ }
       showCount();
-      addCatTag(viewer, cat);
-      if (window.tourTrack) window.tourTrack('tour_cover_cat', { cat: cat.id, found: found.length }, ['TourCover', 'Cat']);
+      if (viewer) addCatTag(viewer, cat);
+      if (window.tourTrack) window.tourTrack('tour_cover_cat', { cat: cat.id, found: found.length, view_mode: viewer ? '3d' : '2d' }, ['TourCover', 'Cat']);
     }
     openCard(cat, isNew);
   }
@@ -218,8 +234,75 @@
     return bestD < 4 ? best : null;
   }
 
-  import('../vendor/model-viewer/model-viewer.min.js').then(() => {
-    if (!dialog.open) return;
+  // PC 전경의 고양이 4마리와 휴대폰 정문의 치즈는 이미 그림에 있습니다.
+  // 나머지 자리는 도서실과 첫 화면의 작은 그림으로 채웁니다. [가로%, 세로%, 그림]
+  const spots = {
+    cheese:   [[65.3, 59],          [50, 65]],
+    danpung:  [[83.5, 36.5],       [88, 27, 'peek-2']],
+    kkamang:  [[47, 23, 'peek-1'], [38, 27, 'peek-1']],
+    eunbyeol: [[59, 38],           [13, 27, 'cat-0']],
+    bora:     [[39, 44.5],         [13, 75, 'sleep-0']],
+    hodu:     [[71, 16, 'sprite'], [86, 54, 'sprite']],
+    nabi:     [[87, 70, 'sprite'], [86, 78, 'sprite']]
+  };
+  const dexHelp = () => found.length === CATS.length
+    ? '모든 고양이를 찾았어요. 픽셀투어도 떠나 볼까요?'
+    : stage.classList.contains('is-3d') ? '3D 학교를 돌려 보며 숨은 고양이를 눌러 보세요.'
+    : '학교 그림 속 고양이를 찾아 눌러 보세요.';
+  let viewerTimer = 0;
+  function usePoster() {
+    clearTimeout(viewerTimer);
+    if (!dialog.open || stage.classList.contains('is-2d')) return;
+    stage.querySelector('model-viewer')?.remove();
+    stage.classList.remove('is-3d');
+    stage.classList.add('is-2d');
+    reset.hidden = true;
+    counter.hidden = false;
+    hint.textContent = '그림 속 고양이 7마리를 찾아 눌러 보세요';
+    const note = card?.querySelector('.cover-dex-note');
+    if (note) note.textContent = dexHelp();
+    for (const cat of CATS) {
+      const spot = document.createElement('button');
+      spot.type = 'button';
+      spot.className = 'cover-spot';
+      spot.dataset.cat = cat.id;
+      for (const [i, [x, y, art]] of spots[cat.id].entries()) {
+        const mode = i ? 'mobile' : 'pc';
+        spot.style.setProperty(`--${mode}-x`, x + '%');
+        spot.style.setProperty(`--${mode}-y`, y + '%');
+        if (!art) continue;
+        const img = new Image();
+        img.alt = '';
+        img.className = 'spot-' + mode;
+        img.src = art === 'sprite' ? CAT_IMG(cat.id + '-sprite') : `img/games/bookshop/${art}.png`;
+        spot.append(img);
+      }
+      const tag = document.createElement('span');
+      tag.hidden = !found.includes(cat.id);
+      tag.textContent = cat.name;
+      spot.setAttribute('aria-label', tag.hidden ? '숨은 고양이 찾기' : cat.name + ' 카드 보기');
+      spot.append(tag);
+      spot.addEventListener('click', () => {
+        tag.hidden = false;
+        spot.setAttribute('aria-label', cat.name + ' 카드 보기');
+        markFound(null, cat);
+      });
+      stage.append(spot);
+    }
+  }
+
+  function loadViewer() {
+    if (params.get('view') === '2d' || typeof WebGL2RenderingContext === 'undefined') {
+      usePoster();
+      return;
+    }
+    // 모듈·모델을 불러오다 멈춘 상황도 지원합니다. 2D로 전환한 뒤에는 늦은 응답을 무시합니다.
+    viewerTimer = setTimeout(usePoster, 12000);
+    import('../vendor/model-viewer/model-viewer.min.js').then(mountViewer).catch(usePoster);
+  }
+
+  function mountViewer() {
+    if (!dialog.open || stage.classList.contains('is-2d')) return;
     const viewer = document.createElement('model-viewer');
     Object.entries({
       src: MODEL, poster: dialog.querySelector('.cover-poster')?.currentSrc || POSTER_PC, alt: 'AI로 지은 우리 학교 3D 모형. 끌어서 돌려 볼 수 있어요.',
@@ -249,10 +332,16 @@
       nap.addEventListener('click', e => { e.stopPropagation(); markFound(viewer, cat); });
       viewer.append(nap);
     }
-    viewer.addEventListener('load', () => { sky?.applyTo(viewer); stage.classList.add('is-3d'); counter.hidden = false; }, { once: true });
-    viewer.addEventListener('error', () => viewer.remove(), { once: true });
+    viewer.addEventListener('load', () => {
+      if (!dialog.open || stage.classList.contains('is-2d')) return;
+      clearTimeout(viewerTimer);
+      stage.classList.add('is-3d');
+      counter.hidden = false;
+      hint.textContent = '끌어서 돌리기 · 두 번 눌러 확대 · 숨은 고양이 찾기';
+      sky?.applyTo(viewer);
+    }, { once: true });
+    viewer.addEventListener('error', usePoster, { once: true });
     // 두 번 누르면(더블클릭·더블탭) 그 자리를 가운데로 당겨 확대. 두 손가락·오른쪽 버튼 끌기로 옮기기도 됨
-    const reset = dialog.querySelector('.cover-reset');
     let lastTap = 0, lastXY = [0, 0];
     const zoomTo = (x, y) => {
       const hit = viewer.positionAndNormalFromPoint(x, y);
@@ -282,15 +371,16 @@
       viewer.cameraTarget = 'auto auto auto'; viewer.cameraOrbit = CAMERA_ORBIT;
       if (!reduced) viewer.setAttribute('auto-rotate', '');
       reset.hidden = true;
-    });   // 3D를 못 그리면 그림만 보여 줌
+    });
     stage.prepend(viewer);
-  }).catch(() => { /* 오래된 브라우저: 그림만 */ });
+  }
 
   dialog.querySelector('.cover-start').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
     try { sessionStorage.setItem(SEEN, '1'); } catch (e) { /* 저장 막힘 */ }
     document.body.classList.remove('cover-open');
     endIntro(); closeCard();
+    clearTimeout(viewerTimer);
     sky?.stop();
     stage.querySelector('model-viewer')?.remove();   // 투어 중에는 3D를 멈춰 배터리 아끼기
     if (window.tourTrack) window.tourTrack('tour_cover_start', {}, ['TourCover', 'Start']);
@@ -298,5 +388,6 @@
   });
   document.body.classList.add('cover-open');
   dialog.showModal();
+  loadViewer();
   dialog.querySelector('.cover-start').focus();
 })();

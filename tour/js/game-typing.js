@@ -15,8 +15,17 @@
   ];
   // 휴대폰·태블릿 화면 자판은 PC 자판보다 느려서 별 기준을 따로 둡니다.
   const TOUCH = window.matchMedia?.('(pointer: coarse)').matches;
+  const MOBILE_PASSAGES = [
+    '오늘은 친구와 함께 축제 안내문을 만들어요.',
+    '매점에서 팔린 간식의 수량을 표에 적어요.',
+    '파일 이름에 날짜와 제목을 함께 넣어요.',
+    '표에 정리한 숫자를 그래프로 바꿔 볼까요?',
+    '문서를 보내기 전에 오타를 다시 살펴봐요.',
+    '창고에 남은 물건을 세고 주문서를 써요.'
+  ];
+  const passages = TOUCH ? MOBILE_PASSAGES : PASSAGES;
   const STAR_RULE = TOUCH ? { three: 200, two: 120, accuracyFloor: 90 } : { three: 300, two: 180, accuracyFloor: 90 };
-  const GUIDE_TEXT = '문장을 그대로 따라 쳐 보세요. 첫 글자를 치면 시간이 시작돼요.';
+  const GUIDE_TEXT = '첫 글자부터 시간을 재요. 문장을 끝까지 입력하면 도장을 받아요.';
   const SUMMARY_TEXT = (accuracy, seconds, count) => `정확도 ${accuracy}% · ${seconds}초 · 글자 ${count}개`;
   let previous = -1;
 
@@ -56,6 +65,7 @@
         <textarea class="typing-input" rows="2" aria-label="문장 입력" aria-describedby="typing-target"
           autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea>
         <div class="typing-stats" aria-hidden="true"></div>
+        <p class="typing-notice" role="status" aria-live="polite" hidden></p>
         <div class="typing-actions">
           <button type="button" class="btn typing-another">다른 문장</button>
           <button type="button" class="btn typing-reset">처음부터</button>
@@ -65,6 +75,7 @@
     const input = $('.typing-input');
     const passage = $('.typing-target');
     const stats = $('.typing-stats');
+    const notice = $('.typing-notice');
     $('.typing-guide p').textContent = GUIDE_TEXT;
     const img = document.createElement('img');
     img.alt = ''; img.width = 48; img.height = 48;
@@ -96,6 +107,19 @@
 
     function finish() {
       if (finished || composing) return;
+      // Enter와 화면 자판의 완료 입력을 동일하게 처리한다. 연습 값은 화면에만 남긴다.
+      const nonBlank = value.filter(ch => ch.trim()).length;
+      const filled = value.length === target.length && nonBlank >= target.filter(ch => ch.trim()).length;
+      const matched = value.some((ch, i) => ch.trim() && target[i] === ch);
+      if (!filled || !matched || began === null) {
+        const m = measure();
+        notice.textContent = !nonBlank ? '위 문장의 첫 글자부터 입력해 보세요.'
+          : '연습 중 · ' + m.speed + '타/분 · 정확도 ' + m.accuracy + '% · ' +
+            (value.length < target.length ? '남은 ' + (target.length - value.length) + '자를 이어서 쳐 보세요.'
+              : '빈칸과 틀린 글자를 확인해 주세요.');
+        notice.hidden = false;
+        return;
+      }
       finished = true;
       clearInterval(interval);
       const m = measure();
@@ -120,13 +144,14 @@
       clearInterval(interval);
       clearTimeout(commitTimer);
       if (other) {
-        const choices = PASSAGES.map((_, i) => i).filter(i => i !== previous);
+        const choices = passages.map((_, i) => i).filter(i => i !== previous);
         previous = choices[Math.floor(Math.random() * choices.length)];
-        target = Array.from(PASSAGES[previous]);
+        target = Array.from(passages[previous]);
+        input.maxLength = target.length;
         passage.replaceChildren(...target.map(ch => el('span', '', ch)));
       }
       value = []; began = null; composing = false; finished = false;
-      input.value = '';
+      input.value = ''; notice.hidden = true;
       render();
       input.focus({ preventScroll: true });
     }
@@ -135,8 +160,9 @@
     input.addEventListener('input', e => {
       if (finished) return;
       value = Array.from(input.value);
+      notice.hidden = true;
       composing = composing || e.isComposing;
-      if (began === null) {
+      if (began === null && input.value.trim()) {
         began = performance.now();
         interval = setInterval(render, 250);
       }
@@ -171,7 +197,7 @@
     stamp: '정보처리실 도장 획득!',
     message: '모든 학과가 1학년부터 워드·컴활·ITQ 자격증을 준비해요.', // ※ 학교 확인
     cta: { href: '../index.html#departments', label: '4개 학과 알아보기 →' },
-    passages: PASSAGES,
+    passages,
     start
   };
 })();

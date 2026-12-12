@@ -69,7 +69,17 @@
       cue.className = activeNote < 0 ? 'melody-float-note' : `melody-float-note melody-pad-${activeNote}`;
       cue.textContent = activeNote >= 0 ? R.NOTES[activeNote].name : '';
       $('.melody-stage').classList.toggle('is-playing', activeNote >= 0 && !api.reducedMotion);
-      [...$('.melody-sequence').children].forEach((cell, i) => cell.classList.toggle('is-current', i === activeSlot));
+      [...$('.melody-sequence').children].forEach((cell, i) => {
+        const lit = i === activeSlot && activeNote >= 0;
+        cell.classList.toggle('is-current', lit);
+        if (lit) {
+          cell.dataset.listening = '1';
+          cell.textContent = R.NOTES[activeNote].name;
+        } else if (cell.dataset.listening) {
+          delete cell.dataset.listening;
+          cell.textContent = String(i + 1);
+        }
+      });
     }
     function slots() {
       const s = engine.state, pattern = engine.pattern();

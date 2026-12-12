@@ -44,7 +44,13 @@ window.TourDaily = (() => {
   function current() {
     const state = read();
     const day = today();
-    if (state.day === day && GAMES[state.id] && !unreachable(state)) return state;
+    if (state.day === day && GAMES[state.id]) {
+      if (!unreachable(state)) return state;
+      // 신규 게임이 늘어도 오늘 이미 안내한 종목과 연속 기록은 그대로 둔다.
+      const corrected = { ...state, kind: 'stars', target: 3 };
+      write(corrected);
+      return corrected;
+    }
     const ids = pool();
     if (!ids.length) return null;
     const id = ids[(((dayNumber() * 7) % ids.length) + ids.length) % ids.length];

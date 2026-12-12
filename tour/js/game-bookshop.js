@@ -1,6 +1,14 @@
 /* 도서실 종이 고양이 책갈피 찾기 */
 (() => {
   const art = name => 'img/games/bookshop/' + name + '.png?v=20261118c';
+  // 도감에서 실제로 발견한 고양이만 책갈피의 길잡이로 등장합니다.
+  const names = { cheese:'치즈', danpung:'단풍', kkamang:'까망', eunbyeol:'은별', bora:'보라', hodu:'호두', nabi:'나비' };
+  function guides() {
+    try {
+      const ids = JSON.parse(localStorage.getItem('gch-tour-cats') || '[]');
+      return Array.isArray(ids) ? Object.keys(names).filter(id => ids.includes(id)).map(id => names[id]) : [];
+    } catch { return []; }
+  }
   const scenes = [
     { name: '책장', image: 'shelf', cat: '첫째', spots: [
       [19,31,'왼쪽 위 책등','위쪽','제목들이 나란히 선 곳'], [64,56,'가운데 칸의 책 더미','가운데 높이','책들이 낮은 계단처럼 포개진 곳'],
@@ -66,7 +74,9 @@
       scene.setAttribute('aria-label', s.name + ' 풍경. 글 단서로 찾기를 열어 장소를 선택할 수 있어요.');
       peek.src = art('peek-'+stage); peek.style.left = x+'%'; peek.style.top = y+'%'; peek.hidden = false;
       hint.disabled = false; hint.textContent = '힌트 보기'; region.hidden = next.hidden = true;
-      $('.bk-clue').textContent = '책갈피의 메모 “내가 숨은 높이는 ' + height + '. 내 옆을 묘사하면? ' + object + '!”';
+      const cats = guides();
+      const from = cats.length ? '교정 고양이 ' + cats[stage % cats.length] + '의 힌트' : '책갈피의 메모';
+      $('.bk-clue').textContent = from + ' “' + height + '부터 살펴봐. ' + object + ' 근처에 귀가 보여!”';
       $('.bk-choices').innerHTML = s.spots.map((p,i) => `<button class="btn" type="button" data-spot="${i}">${p[2]}</button>`).join('');
       $('.bk-status').textContent = '고양이 귀 찾기 · 두 손가락으로 확대';
       setZoom(1); renderTray(stage); container.scrollTop = 0;
@@ -154,5 +164,5 @@
     render();
     return () => { ended = true; events.abort(); };
   }
-  window.TOUR_GAMES.bookshop = { title:'책장 속에 누가 숨어 있지?', button:'고양이 책갈피 찾기', room:'도서실', naver:'Bookshop', maxStars:3, stamp:'도서실 도장 획득!', message:'재희 선배와 도서실의 고양이 책갈피를 모두 찾았어요.', start };
+  window.TOUR_GAMES.bookshop = { title:'책장 속에 누가 숨어 있지?', button:'고양이 책갈피 찾기', room:'도서실', naver:'Bookshop', maxStars:3, maxPoints:scenes.length * 1000, stamp:'도서실 도장 획득!', message:'재희 선배와 도서실의 고양이 책갈피를 모두 찾았어요.', start };
 })();

@@ -170,5 +170,5 @@
     render();
     return () => { phase = 'done'; owner = null; cancelAnimationFrame(frame); events.abort(); };
   }
-  window.TOUR_GAMES.tea = { title:'찻잔에 봄을 따라요', button:'찻잔에 봄을 따라요', room:'5층 예절실', naver:'Tea', maxStars:3, stamp:'예절실 도장 획득!', message:'손님의 잔을 살피는 작은 마음이 차 한 잔에 담겼어요.', start };
+  window.TOUR_GAMES.tea = { title:'찻잔에 봄을 따라요', button:'찻잔에 봄을 따라요', room:'5층 예절실', naver:'Tea', maxStars:3, maxPoints:ROUNDS.length * 300, stamp:'예절실 도장 획득!', message:'손님의 잔을 살피는 작은 마음이 차 한 잔에 담겼어요.', start };
 })();

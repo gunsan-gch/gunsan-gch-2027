@@ -428,6 +428,13 @@
       if (game.icon) window.TourUI.label(gameButton, game.icon, game.button || game.title);
     }
 
+    // 체육관은 종목 선택창을 사용하고 정산실은 두 개의 독립 게임을 제공합니다.
+    const bonus = $('#detail-bonus');
+    const second = room.games?.includes(room.game) && room.games.find(id => id !== room.game);
+    const activity = second && window.TOUR_GAMES?.[second];
+    bonus.hidden = !activity;
+    bonus.dataset.game = activity ? second : '';
+    if (activity) window.TourUI.label(bonus, activity.icon || 'stamp', activity.button || activity.title);
     const preview = $('#detail-image');
     preview.replaceChildren();
     const img = document.createElement('img');
@@ -827,14 +834,16 @@
 
   /* ---------- 공간 상세의 체험 게임 버튼 → 상세 창을 닫고 게임 창 열기 (games.js) ---------- */
 
-  $('#detail-game').addEventListener('click', () => {
+  function startRoomGame(id) {
     const room = detailRoom;
-    if (!room?.game || !window.tourGame) return;
+    if (!room?.game || !id || !window.tourGame || (id !== room.game && !room.games?.includes(id))) return;
     const from = opener;   // 게임을 닫으면 상세 창을 열었던 이름표·카드로 초점을 되돌림
     // close 이벤트는 한 박자 뒤에 오므로, 상세 창 정리가 끝난 다음에 게임 창을 엽니다
-    dialog.addEventListener('close', () => window.tourGame.open(room.game, room, from), { once: true });
+    dialog.addEventListener('close', () => window.tourGame.open(id, room, from), { once: true });
     dialog.close();
-  });
+  }
+  $('#detail-game').addEventListener('click', () => startRoomGame(detailRoom?.game));
+  $('#detail-bonus').addEventListener('click', e => startRoomGame(e.currentTarget.dataset.game));
 
   /* ---------- 입학 안내로 돌아가는 링크 (방문 분석) ---------- */
 
@@ -849,6 +858,7 @@
   // Add-on adapter: reuses the original movement, camera, scenes and room flow.
   window.tourAddonHost = {
     scene: () => scene?.id,
+    atRoom: (sceneId, anchor) => switchScene(sceneId, { spawn: anchor, quiet: true, via: 'room_link' }),
     position: () => ({x:motion.x,y:motion.y,facing:motion.facing,frame:motion.frame,moving:motion.moving}),
     stop: () => { walkRequest++; pressedKeys.clear(); motion.cancel(); motion.paint(false); },
     room: (name, from) => { const room=allRooms.find(r=>r.name===name); if(room) return openRoom(room,from); },

@@ -166,7 +166,7 @@
   }
   function start(container, api) {
     container.innerHTML = `<section class="pp-game">
-      <div class="senior-card"><img src="img/npcs/portraits/yunhee.png" alt=""><div><strong>윤희 선배 · 종이비행기</strong><p>오늘은 네가 하늘 우체부야! 흰 조준점에 우편함이 들어오면 편지를 톡 보내 줘.</p></div></div>
+      <div class="senior-card"><img src="img/npcs/portraits/yunhee.png" alt=""><div><strong>윤희 선배 · 종이비행기</strong><p>첫 우편함까지는 바람이 없어. 오른쪽 별고리를 따라가다 흰 조준점에 우편함이 오면 편지를 보내 줘!</p></div></div>
       <div class="pp-hud"><strong class="pp-round"></strong><span class="pp-distance"></span><span class="pp-rings"></span><span class="pp-mail-count"></span><span class="pp-wind"></span></div>
       <div class="pp-field"><canvas width="360" height="400" tabindex="0" aria-label="잔디마당 비행 코스. 좌우 방향키 또는 드래그로 조종"></canvas><span class="pp-cue" role="status" hidden></span><div class="pp-overlay" hidden><strong>잠시 멈춤</strong><button class="btn pp-resume btn-primary" type="button">비행 계속하기</button></div></div>
       <div class="pp-energy"><label>남은 활공 거리 <meter min="0" max="350" value="236"></meter></label><span></span></div>
@@ -354,7 +354,7 @@
       $('.pp-mail-count').textContent = '✉ '+f.delivered+'/3';
       $('.pp-distance').textContent = Math.floor(f.distance)+'m';
       $('.pp-rings').textContent = score(f)+'점';
-      $('.pp-wind').textContent = f.boost > 0 ? '가속 중' : f.chain ? f.chain+'연속' : '바람 '+(Math.abs(f.wind)<5 ? '잔잔' : f.wind > 0 ? '→' : '←');
+      $('.pp-wind').textContent = zone === 0 ? '바람 없음' : f.boost > 0 ? '가속 중' : f.chain ? f.chain+'연속' : '바람 '+(Math.abs(f.wind)<5 ? '잔잔' : f.wind > 0 ? '→' : '←');
       $('meter').value = f.energy;
       $('.pp-energy span').textContent = Math.ceil(f.energy)+'m';
     }
@@ -415,7 +415,7 @@
       $('output').textContent = slider.value + '%';
       $('.pp-next').hidden = true; $('.pp-deck').hidden = false;
       const best = Number.isSafeInteger(api.bestScore) && api.bestScore >= 0 ? '내 최고 '+api.bestScore+'점 · ' : '';
-      $('.pp-note').textContent = best+'위로 쓸어 올리거나 힘을 고른 뒤 비행기를 날려요.';
+      $('.pp-note').textContent = best+'첫 배달은 바람 없이 연습해요. 위로 쓸어 올리거나 ‘비행기 날리기’를 눌러요.';
       draw();
     }
     function pause() {
@@ -507,6 +507,6 @@
   }
   window.TOUR_GAMES.paperplane = {
     title:'종이비행기 하늘우체국', button:'종이비행기 하늘우체국', room:'야외 잔디마당', naver:'Paperplane',
-    maxStars:3, stamp:'잔디마당 비행 도장 획득!', message:'윤희 선배와 함께한 잔디마당 비행을 마쳤어요.', start
+    maxStars:3, maxPoints:9 * 18 + 8 * 5 + 4 * 15 + 3 * 22 + 18 + 30, stamp:'잔디마당 비행 도장 획득!', message:'윤희 선배와 함께한 잔디마당 비행을 마쳤어요.', start
   };
 })();

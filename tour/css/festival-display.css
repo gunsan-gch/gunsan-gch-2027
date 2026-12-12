@@ -1,0 +1,64 @@
+/* 부스별 진열대. 작은 화면에서도 문구와 사진을 함께 읽을 수 있게 합니다. */
+.festival-display {
+  display: grid; gap: 6px; width: 100%; min-width: 0; margin: 2px auto;
+  color: var(--navy, #14285a); line-height: 1.45; font-size: 14px;
+  overflow-wrap: anywhere; word-break: keep-all; text-align: left;
+}
+.game-result .festival-display { max-width: 430px; }
+.festival-display * { box-sizing: border-box; min-width: 0; }
+.festival-display small { display: block; font-size: 12px; color: #42556a; }
+.festival-display .festival-pixel { display: block; object-fit: contain; image-rendering: pixelated; flex: none; }
+.festival-words { display: grid; align-content: center; gap: 1px; }
+.festival-line, .festival-poster {
+  display: flex; align-items: center; gap: 9px; padding: 6px 8px;
+  border: 1px solid #bdd0df; background: #f5faff;
+}
+.festival-seal { margin-left: auto; color: #a33339; border: 2px solid currentColor; padding: 2px 4px; font-size: 13px; transform: rotate(-6deg); white-space: nowrap; flex: none; }
+.festival-inventory, .festival-shelf, .festival-menu {
+  border: 1px solid #b8c8da; background: #fff; text-align: center; padding: 6px 7px 8px;
+}
+.festival-inventory, .festival-shelf {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: start; gap: 6px;
+}
+.festival-inventory > strong, .festival-shelf > strong {
+  flex: 1 1 100%; border-bottom: 1px dashed currentColor; padding-bottom: 4px; font-size: 13px;
+}
+.festival-inventory > span, .festival-shelf > span { flex: 1 1 54px; display: grid; justify-items: center; font-size: 12px; }
+.festival-inventory img { width: 26px; height: 26px; }
+.festival-shelf { background: #fff9ef; border-color: #dac3a0; border-bottom: 5px double #a5774a; color: #713f1d; }
+.festival-shelf > span { flex: 0 1 64px; }
+.festival-poster {
+  --paint0: #f4bcce; --paint1: #ffc54e; --paint2: #7ad9bc;
+  padding: 13px 9px; border: 2px solid #252349;
+  background: linear-gradient(to right, var(--paint0) 33%, var(--paint1) 33% 66%, var(--paint2) 66%) top / 100% 8px no-repeat,
+    linear-gradient(to left, var(--paint0) 33%, var(--paint1) 33% 66%, var(--paint2) 66%) bottom / 100% 6px no-repeat, #fffdf3;
+}
+.festival-poster strong { font-family: var(--font-title); font-size: 15px; line-height: 1.35; margin: 4px 0; }
+.festival-poster .festival-pixel { width: clamp(44px, 10vw, 68px); height: auto; aspect-ratio: 1; background: var(--paint0); box-shadow: 3px 3px var(--paint2); border: 2px solid #252349; }
+.festival-menu { display: grid; gap: 5px; background: #fff7e7; border: 3px double #9e653b; color: #603915; }
+.festival-menu > span { font-size: 13px; }
+.festival-tray { display: flex; gap: 3px; align-items: center; justify-content: center; }
+.festival-tray img.festival-pixel { flex-shrink: 1; width: min(20%, 54px); height: auto; aspect-ratio: 1; }
+.ai-brief { display: grid; gap: 9px; }
+.ai-brief[hidden], .ai.is-reading .ai-choices, .ai.is-reading .ai-timer, .ai.is-reading .ai-hint { display: none; }
+.ai-brief img { display: block; width: 100%; height: auto; max-height: 190px; object-fit: cover; border: 2px solid var(--navy); }
+.ai-read { min-height: 48px; }
+.bo-team-list { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); padding: 6px; }
+.bo-team-list > div { text-align: center; background: #fffdf3; border: 1px solid #b5c6a8; gap: 4px; padding: 8px 2px; }
+.bo-team-list small { font-size: 12px; color: var(--green); }
+.bo-team-list strong { font-size: 13px; }
+.bo-team-list [data-team="cafe"] strong { color: #8a4f1d; }
+.bo-team-list [data-team="marketing"] strong { color: #9b2f5f; }
+.bo-team-list [data-team="fintech"] strong { color: #1f5f8b; }
+.press-lesson { display: inline-flex; min-height: 44px; align-items: center; color: #0b5449; font-size: 13px; font-weight: 700; text-decoration: underline; }
+@media (max-width: 480px) {
+  .ai-brief img { max-height: 116px; }
+  .ai.is-direct .ai-product { padding: 8px; }
+  .ai.is-direct .ai-product img { width: 64px; height: 64px; }
+  .ai.is-direct .ai-name { margin: 4px 0; font-size: 17px; }
+  .ai.is-direct .ai-tags { margin-top: 4px; }
+  .ai.is-direct .ai-description { font-size: 13px; }
+  .ai.is-direct .ai-choices, .ai.is-direct .ai-panel { gap: 6px; }
+  .ai.is-direct .ai-choice { padding: 8px; min-height: 46px; font-size: 14px; }
+  .press-paper figure:first-of-type { grid-template-columns: minmax(0, 1fr); }
+}

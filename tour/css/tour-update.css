@@ -1,0 +1,33 @@
+/* 첫 방문 이후에도 초대장과 새 체험을 지도에서 바로 다시 열 수 있습니다. */
+.intro .intro-actions {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  align-items: stretch; margin-left: auto; flex-shrink: 0;
+}
+.intro-actions .btn {
+  display: inline-flex; justify-content: center; align-items: center;
+  min-height: 44px; font-weight: 700; gap: 6px; font-size: 14px;
+  white-space: nowrap; padding: 6px 12px; border-radius: 6px;
+}
+.intro-actions img { width: 28px; height: 28px; image-rendering: pixelated; }
+.intro-actions .btn:first-child img { image-rendering: auto; }
+.gym-rally-best {
+  display: inline-block; margin: 5px auto; padding: 5px 12px; font-size: 16px;
+  background: #fff0bb; border: 2px solid var(--navy); color: var(--navy); border-radius: 6px;
+}
+#detail-bonus { border-color: var(--green); background: #e4f6ec; color: #12513b; }
+#detail-bonus:hover { background: #c9eddd; }
+#story-ending .invite-letter > img { image-rendering: auto; }
+#game-body .game-result-actions > .btn { white-space: normal; overflow-wrap: anywhere; }
+#game-body .game-result-actions > .btn-next { border-color: #146245; color: #124937; background: #e1f7ea; }
+#game-body .game-result .game-result-text:empty { display: none; }
+@media (max-width: 1110px) {
+  .intro .lead { max-width: 28em; word-break: keep-all; }
+}
+@media (max-width: 760px) {
+  main#main > .intro { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .intro .eyebrow { display: none; }
+  .intro .guide { grid-column: 2; grid-row: 1; width: 42px; }
+  .intro .intro-actions { grid-column: 1/-1; margin: 0; display: grid; grid-template-columns: 1fr 1fr; }
+  .intro-actions .btn { padding: 5px 4px; font-size: 13px; gap: 4px; }
+  .intro-actions img { width: 24px; height: 24px; }
+}

@@ -171,5 +171,5 @@
     paint(performance.now());$('.stairs-start').focus({preventScroll:true});
     return ()=>{disposed=true;cancelAnimationFrame(raf);container.removeEventListener('click',onClick);container.removeEventListener('keydown',onKey);document.removeEventListener('visibilitychange',onHidden);window.removeEventListener('blur',pause);sprite.onload=null;Object.values(images).forEach(im=>im.onload=null);};
   }
-  window.TOUR_GAMES.stairs={title:'꿈다락까지 올라라!',button:'↗ 꿈다락까지 올라라!',room:'꿈다락',naver:'Stairs',maxStars:3,stamp:'꿈다락 도장 획득!',message:'꿈다락은 친구들과 쉬고 함께 공부하는 공간이에요.',start};
+  window.TOUR_GAMES.stairs={title:'꿈다락까지 올라라!',button:'↗ 꿈다락까지 올라라!',room:'꿈다락',naver:'Stairs',maxStars:3,maxPoints:R.GOAL * 10 + R.CAPACITY * 100,stamp:'꿈다락 도장 획득!',message:'꿈다락은 친구들과 쉬고 함께 공부하는 공간이에요.',start};
 })();

@@ -27,15 +27,16 @@
   const art = name => '<img alt="" src="img/games/reconcile/' + name + '.png">';
   function start(container, api) {
     let round = 0, misses = 0;
-    const began = performance.now();   // 점수: 3000점에서 다시 대조 한 번 300점, 1초에 10점씩 깎임 (최소 300점)
+    let began = null;   // 점수: 3000점에서 다시 대조 한 번 300점, 1초에 10점씩 깎임 (최소 300점)
     container.innerHTML = '<section class="reconcile"><div class="senior-card"><img src="img/npcs/portraits/eunryeong.png" alt="">' +
       '<div><b>은령 선배 · 정산실</b><p>예술제 장부마다 전표가 한 장씩 비었어. 짝을 맞춰 어떤 결제인지 찾아 줄래?</p></div></div>' +
       '<p>모의 결제와 전표에서 시각·부스·금액이 모두 같은 두 장을 고르세요. 장부 3권을 마치면 정산 완료!</p>' +
-      '<p class="rc-rule">다시 대조한 횟수 · 0회 ★★★ / 1~2회 ★★ / 3회 이상 ★</p>' +
+      '<p class="rc-rule">첫 장부를 열면 시간 측정을 시작해요.<br>다시 대조한 횟수 · 0회 ★★★ / 1~2회 ★★ / 3회 이상 ★</p>' +
       '<button class="btn btn-primary" type="button">첫 장부 열기</button></section>';
     const panel = container.firstElementChild;
     panel.querySelector('button').onclick = openLedger;
     function openLedger() {
+      if (began === null) began = performance.now();
       const { entries, missing, name } = ledgers[round];
       let selected = null, matched = 0, reported = false;
       panel.innerHTML = '<div class="senior-card is-compact"><img src="img/npcs/portraits/eunryeong.png" alt=""><div><strong>은령 선배 · 정산실</strong><p>같은 두 장을 찾아줘!</p></div></div>' +
@@ -105,7 +106,7 @@
   }
   window.TOUR_GAMES.reconcile = {
     title: '사라진 한 건! 예술제 정산실', icon: 'receipt', button: '사라진 한 건! 예술제 정산실',
-    room: '4층 전산회계3실', naver: 'Reconcile', maxStars: 3, stamp: '예술제 정산실 도장 획득!',
+    room: '4층 전산회계3실', naver: 'Reconcile', maxStars: 3, maxPoints: 3000, stamp: '예술제 정산실 도장 획득!',
     message: '결제 내역과 영수증을 대조했어요. AI핀테크과에서 배우는 디지털 금융도 만나 보세요.',
     cta: { href: '../index.html#fintech', label: 'AI핀테크과 알아보기 →' }, start
   };
