@@ -56,15 +56,21 @@ function drawAvatar(c,dir='down',frame=1,equip=state.equip,who='player',marks){
   window.TourCostumes.draw(c,sprite,dir,frame,outfit,marks);
 }
 
-  // 선배 캐릭터: 32×40 걷기 시트 (아름은 tools/make_closing_art.mjs). 로딩 중에는 리본을 단 기본 캐릭터를 사용합니다.
-  const npcSheets={yuna:'img/npcs/sheets/yuna.png?v=20261212-areum2',songhyeon:'img/npcs/sheets/songhyeon.png?v=20261118'};
+  // 지도용 걷기 시트는 3열 × 4행입니다. 아름은 64×80, 송현은 32×40입니다.
+  const npcSheets={yuna:'img/npcs/sheets/yuna.png?v=20261212-areum3',songhyeon:'img/npcs/sheets/songhyeon.png?v=20261118'};
   const npcImages=Object.fromEntries(Object.entries(npcSheets).map(([id,src])=>{const im=new Image();im.onload=()=>paint();im.src=src;return [id,im];}));
   function drawNpc(c, id, row = 0, frame = 1) {
     const im = npcImages[id];
     if (im?.complete && im.naturalWidth) {
-      c.clearRect(0, 0, 32, 40);
+      // 지도 버튼의 표시 크기와 발 위치는 유지하고, 캔버스만 원화 해상도에 맞춥니다.
+      const width = im.naturalWidth / 3, height = im.naturalHeight / 4;
+      if (c.canvas.width !== width || c.canvas.height !== height) {
+        c.canvas.width = width;
+        c.canvas.height = height;
+      }
+      c.clearRect(0, 0, width, height);
       c.imageSmoothingEnabled = false;
-      c.drawImage(im, frame * 32, row * 40, 32, 40, 0, 0, 32, 40);
+      c.drawImage(im, frame * width, row * height, width, height, 0, 0, width, height);
     } else if (spriteReady) drawAvatar(c, 'down', 1, {}, id);
   }
   function paint(root=document){root.querySelectorAll('[data-addon-art]').forEach(c=>art(c.getContext('2d'),c.dataset.addonArt));root.querySelectorAll('[data-addon-npc]').forEach(c=>drawNpc(c.getContext('2d'),c.dataset.addonNpc));}
@@ -260,7 +266,7 @@ function drawAvatar(c,dir='down',frame=1,equip=state.equip,who='player',marks){
   ];
   // 아름 선배 말풍선: 한 줄씩 말하듯이
   const yunaSays = (lines, compact = false) => `
-    <div class="senior-card is-talk${compact ? ' is-compact' : ''}"><div class="addon-portrait"><img class="songhyeon-portrait" src="img/npcs/portraits/yuna.png?v=20261212-areum2" width="104" height="104" alt=""></div>
+    <div class="senior-card is-talk${compact ? ' is-compact' : ''}"><div class="addon-portrait"><img class="songhyeon-portrait" src="img/npcs/portraits/yuna.png" width="104" height="104" alt=""></div>
       <div><strong>아름 선배 · 전교회장</strong>${lines.map(line => `<p>${line}</p>`).join('')}</div>
     </div>`;
   // 준비물 3칸 (찾을 곳 표시는 미션 시작 전 안내에서만)
