@@ -14,7 +14,7 @@
 (() => {
   'use strict';
   const MODEL = 'img/campus-3d/campus.glb?v=20261126-v11';   // 군산여상_전경_v11_돌계단_검토.glb (고양이 2.5배)
-  const INTRO = 'img/campus-3d/intro.mp4?v=20261126-v6';   // 군산여상_치즈의_정문인사_v6.mp4
+  const INTRO = 'img/campus-3d/intro.mp4?v=20261212-cheese7';   // 정문에서 손을 흔드는 치즈, 24 fps
   const POSTER_PC = 'img/campus-3d/cover-pc.webp?v=20261126-v11';   // 3D 불러오기 전 그림 (휴대폰은 index.html picture가 고름)
   const SLEEPER_AT = [9, 9.7, -22];   // 호두 자리: 후관 옥상 뒤쪽 (모델을 바꾸면 다시 맞추기)
   const NAPPER_AT = [20.4, 1, 20.6];   // 나비 자리: 운동장 오른쪽 앞 모서리 나무 아래
@@ -72,29 +72,35 @@
   const endIntro = () => {
     if (!video) return;
     const v = video; video = null;
+    const restoreFocus = dialog.open && document.activeElement === stage.querySelector('.cover-skip');
+    v.pause();
     stage.classList.remove('is-intro');
     v.classList.add('is-gone');
     setTimeout(() => v.remove(), 450);
     stage.querySelector('.cover-skip')?.remove();
     cheeseButton.disabled = false;
+    if (restoreFocus) cheeseButton.focus({ preventScroll: true });
   };
   cheeseButton.addEventListener('click', () => {
     if (video) return;
     closeCard();
     video = document.createElement('video');
-    Object.assign(video, { muted: true, playsInline: true, preload: 'auto', className: 'cover-intro', poster: 'img/campus-3d/intro-poster.webp' });
+    Object.assign(video, { muted: true, playsInline: true, preload: 'auto', className: 'cover-intro', poster: 'img/campus-3d/intro-poster.webp?v=20261212-cheese7' });
     video.setAttribute('muted', ''); video.setAttribute('playsinline', '');
     video.src = INTRO;
-    video.setAttribute('aria-label', '치즈 인사 영상: 고양이 치즈가 정문에서 인사하고 학교 전경으로 넘어가요');
-    video.addEventListener('ended', endIntro);
-    video.addEventListener('error', endIntro);
+    video.setAttribute('aria-label', '치즈 인사 영상: 정문에서 치즈가 천천히 눈을 감았다 뜨고 앞발을 흔들면 학교 전경이 펼쳐져요');
+    // 직전에 닫은 영상의 늦은 이벤트가 다시 연 영상을 닫지 않도록 구분합니다.
+    const current = video;
+    const finish = () => { if (video === current) endIntro(); };
+    video.addEventListener('ended', finish);
+    video.addEventListener('error', finish);
     const close = document.createElement('button');
     close.type = 'button'; close.className = 'cover-skip'; close.textContent = '닫기';
-    close.addEventListener('click', endIntro);
+    close.addEventListener('click', finish);
     stage.classList.add('is-intro');
     stage.append(video, close);
     cheeseButton.disabled = true;
-    video.play().catch(endIntro);
+    video.play().catch(finish);
     close.focus();
     if (window.tourTrack) window.tourTrack('tour_cover_cheese', {}, ['TourCover', 'Cheese']);
   });

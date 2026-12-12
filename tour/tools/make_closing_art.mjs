@@ -1,90 +1,98 @@
 // node tour/tools/make_closing_art.mjs  ·  Node 22.2 이상
-// 아름 선배는 굿즈 인형의 단발과 분홍 리본을 살리고 왼팔에 축제 수첩을 든다.
-// 한 칸 32×40. 아래·오른쪽·위·왼쪽 차례로 각 세 프레임, 가운데가 기본 자세.
+// 아름 선배의 단발, 분홍 리본, 왼팔에 든 축제 수첩은 지도와 초상에 공통으로 씁니다.
+// 지도는 한 칸 32×40. 아래·오른쪽·위·왼쪽 차례로 각 세 프레임, 가운데가 기본 자세.
 import { fileURLToPath } from 'node:url';
 import { canvas, put, scale, save } from './pixel.mjs';
 const folder = path => fileURLToPath(new URL('../img/' + path, import.meta.url));
 
 const ink = {
-  k:'#211e2e', d:'#392b37', b:'#533939', c:'#744f48', h:'#98695a', l:'#d69779',
-  e:'#261c27', f:'#ffdab8', a:'#efad8c', p:'#f58b84', w:'#fff7e8',
-  n:'#1c2544', u:'#293a67', v:'#44588b', g:'#123f49', t:'#086158', m:'#138472',
-  r:'#b23864', i:'#ef7292', j:'#ffadbb', o:'#ffa747', y:'#ffe380', s:'#987074'
+  k:'#231c31', d:'#402435', b:'#62313f', c:'#8b4550', h:'#b46153', l:'#e89770', q:'#ffcca0',
+  e:'#25182c', f:'#ffdebc', a:'#f4b18e', x:'#d97572', p:'#ff8b89', w:'#fff8eb', z:'#b5c4de',
+  n:'#1c284a', u:'#324676', v:'#586fa2', g:'#13374b', t:'#0a685e', m:'#2ea888',
+  R:'#821c4a', r:'#c63360', i:'#f96c8c', j:'#ffa7ad', o:'#ef8b43', y:'#ffe07c', s:'#806278'
 };
 const sheet = canvas(96,160);
+// 22 × 19. 눈의 하이라이트와 홍채, 볼과 웃는 입은 서로 다른 명도로 분리합니다.
 const head = [
   '.......kkkkkkkk.......',
-  '.....kkbccccccckk.....',
-  '...kkbcchhhccbcbbkk...',
-  '..kbcccccchcbcccccbk..',
-  '..kbchllhccbccchhhbk..',
-  '.kbchhhcchccchcchccbk.',
-  '.kbcccccccbcccbccccbk.',
-  '.kbcbbccbbbcbbacbcbbk.',
-  'kdbcbcbaffabcaffacbbdk',
-  'kdbcbbaffffaaafffabbck',
-  'kdbcbafefffffffefabbck',
-  'kdbbafwefffffffewfaabk',
-  'kdbbafbefffffffebfabdk',
-  'kdbbaappfffffffppaabdk',
-  '.kbdbaaaffeefffaaabdk.',
+  '.....kkbccchccckk.....',
+  '....kbchhhhchhhcbk....',
+  '...kbchhhchhhhhccbk...',
+  '..kbhhhchhhhchhhccbk..',
+  '..kchllhhchhllhhccbk..',
+  '.kchllqlhchhqlhlhccbk.',
+  '.kbchhchhchhhchhcccbk.',
+  '.kbccbccbhccbbccbccdk.',
+  'kdccbcbafcbbaaacbbcbdk',
+  'kbccdaakkfacfkkaaadcbk',
+  'kbcbaekwkffffkwkeabcbk',
+  'kbdcafbekffffbekfacbdk',
+  'kbdcafbhbffffbhbfacbdk',
+  'kdbcapppffffffpppacbdk',
+  'kdbcbafffRffRfffabcbdk',
+  '.kdbbdafffRRfffadbbdk.',
   '..kdddbbaaaaaabbdddk..',
-  '...kkkkkkddddkkkkkk...'
+  '...kkkdkkkkkkkkdkkk...'
 ];
 const back = [
   '.......kkkkkkkk.......',
-  '.....kkbccccccckk.....',
-  '...kkbcchhhccccbbkk...',
-  '..kbccccchccccccccbk..',
-  '..kbchllhccchchhhcbk..',
-  '.kbchhhhchhhchchhccbk.',
-  '.kbccccccccccccccccbk.',
-  '.kbcbbcccccbccccbcbbk.',
-  'kdbcbcbbcccbcccbcbbbdk',
-  'kdbcbbbcccbcccbcbbcbdk',
-  'kdbcbbbcccbcccbcbbcbdk',
-  'kdbbbdbbccbccbbdbbcbdk',
-  'kdbbbdbbccbbbbbdcbbbdk',
-  'kddbbdbbbdbbbbdcbbbddk',
-  '.kddbdbbbdddbbdbbbddk.',
-  '..kkddbbddbbbdbbddkk..',
-  '....kkkkkkkkkkkkkk....'
+  '.....kkbccchccckk.....',
+  '....kbchhhhchhhcbk....',
+  '...kchhhhchhhhhhcbk...',
+  '..kbhhhhhchhhchhhcbk..',
+  '..kchlllhhhhhllhccbk..',
+  '.kchllqlhhhlqllhlccbk.',
+  '.kbchhhchhhhhchhcccbk.',
+  '.kbccccccchccccccccdk.',
+  'kdccccccccccccccccccdk',
+  'kbccbcccbccccbcccbccbk',
+  'kbccbcccbccccbcccbccbk',
+  'kbcbcccbccccbcccbcbbbk',
+  'kbcbcccbccccbcccbcbbbk',
+  'kdbcbcbcbcccbccbcbbbdk',
+  'kdbbbbdbbcbcbdbbbbbbdk',
+  '.kdbbdbbbbbbbdbbbbbdk.',
+  '..kddbddbbddbddbdddk..',
+  '...kkdkkkkddkkkkdkk...'
 ];
 const profile = [
   '......kkkkkkk......',
-  '....kkbcccccbkk....',
-  '...kbcchcchccbbk...',
-  '..kbcccchcccccbck..',
-  '.kbcchhhlhchcccbk..',
-  '.kbcchhhchhcbbccbk.',
-  'kdbccccccccbbcbbbk.',
-  'kdbcccbcccbbaacbbk.',
-  'kdbccbbccbbfffaabk.',
-  'kdbbcbbcbbafffffak.',
-  'kdbbcbbbaaffffefak.',
-  'kdbbcbbafaffffefak.',
-  'kdbbcbbbaaffffefak.',
-  'kdbbdcbbafffpfffak.',
-  '.kdbdbbbbaaffffak..',
-  '..kdddbbbaaaaaak...',
-  '...kkkkkkkkkkkk....'
+  '....kkbccchcbkk....',
+  '...kbchhhhchhcbk...',
+  '..kbchhchhhchhcbk..',
+  '.kbchhchhhchhhcbk..',
+  '.kchlllhhlhllhccbk.',
+  'kbhllqlhhlqlhlhcbk.',
+  'kbchhchhchhhcchcbk.',
+  'kbccbcccbcccbcbbdk.',
+  'kbccbcccbccbaacfdk.',
+  'kbcbcccbccbaafxfak.',
+  'kbcbcccbcbafekkfak.',
+  'kbcbccbcbafafwekfk.',
+  'kbcbccbbcafafblbfak',
+  'kdbbcccbdaapppfffak',
+  'kdbbbccbdbaafffRRk.',
+  '.kddbbbdbaaffffak..',
+  '..kkdddddbaaaaak...',
+  '....kkkkkkkkkkk....'
 ];
 const bow = [
   '......kkk.',
-  '.kkk.kjjik',
-  'krjjrijjik',
-  'kriijjrirk',
-  '.krrirkkk.',
-  '..kkjriiik',
-  '..kjikrrk.',
-  '..krk.....'
+  '.kk..kjjik',
+  'kjjkkjiirk',
+  'kijijirrk.',
+  '.krriirikk',
+  '.kkrijriik',
+  '..kijkkrk.',
+  '.kirrk....',
+  '.kkk......'
 ];
 const journal = [
   '.kkkkkkk.',
-  'kwwwwwwwk',
+  'kzwwwwwzk',
   'kygmmmmmk',
   'kwgttytgk',
-  'kygtywygk',
+  'kygtyyygk',
   'kwgtytygk',
   'kygttttgk',
   'kgggggggk',
@@ -95,6 +103,7 @@ function pose(row, step) {
   const x0 = (step + 1) * 32, y0 = row * 40;
   const side = row % 2, facingLeft = row === 3;
   const draw = (x,y,rows,mirror=false) => rows.forEach((line,j) => {
+    if (line.length !== rows[0].length) throw new Error('Row width: '+line);
     [...line].forEach((k,i) => {
       if (k === '.') return;
       if (!ink[k]) throw new Error('Missing palette entry ' + k);
@@ -106,7 +115,7 @@ function pose(row, step) {
   const bob = step ? -1 : 0;
   const foot = (x,lift,dir,far=false) => {
     const y = 27 - lift;
-    draw(x,y, far ? ['knnk','kaak','kaak','knnk','kuuk','knnk','kddkk','ksbbk','kkkkk'] : ['knnk','kaak','kffk','knnk','kvvk','kuuk','kbbkk','kshbk','kkkkk'], !dir);
+    draw(x,y, far ? ['knnk.','kaak.','kaak.','knnk.','kuuk.','knnk.','kddkk','ksbbk','kkkkk'] : ['knnk.','kaak.','kffk.','knnk.','kvvk.','kuuk.','kbbkk','kshbk','kkkkk'], !dir);
   };
   if (side) {
     foot(14+step*3,step===-1 ? 2 : 0, true, true);
@@ -118,8 +127,8 @@ function pose(row, step) {
       '.kuvvuwjk..',
       '.kuuuunrk..',
       '.knuuuunuk.',
-      '.knnuuunok.',
-      '.knnuuuunk.',
+      '.knuuuunok.',
+      '.knuuuuunk.',
       '.knggggggk.',
       '.kgtmtgtmtk',
       'kttmtgtgttk',
@@ -131,13 +140,13 @@ function pose(row, step) {
     if (facingLeft) {
       draw(13+swing,20+bob,['.kkk.','kuvuk','kuvuk','kuuuk','knuuk','kwwnk','kaafk','.kfk.','..k..']);
     } else {
-      draw(13+step,21+bob,['.kkk...','kuvuk..','kuvuk..','kuvukkkk.','kuuuwfafk','knnuwfaak','.kkkkkkk.']);
+      draw(13+step,21+bob,['.kkk.....','kuvuk....','kuvuk....','kuvukkkk.','kuuuwfafk','knnuwfaak','.kkkkkkk.']);
     }
-    draw(6,4+bob,profile);
-    if (!facingLeft) draw(9,5+bob,bow);
-    else draw(20,6+bob,['.kkk','kijk','kirk','.kk.']);
+    draw(6,2+bob,profile);
+    if (!facingLeft) draw(9,3+bob,bow);
+    else draw(20,4+bob,['.kkk','kijk','kirk','.kk.']);
   } else {
-    foot(11,step===1?2:0,false); foot(17,step===-1?2:0,true);
+    foot(10,step===1?2:0,false); foot(17,step===-1?2:0,true);
     const rear = row===2;
     const reach = Math.abs(step);
     if (rear) draw(4,21+bob,journal,true);
@@ -148,7 +157,7 @@ function pose(row, step) {
       'kvnuvunnuvunvk',
       'kunkuuuuuuknuk',
       'knnkuuuuuuknnk',
-      '.knknuuuunknk.',
+      '.knknuuuuunk..',
       '...kggggggk...',
       '..kttgttgttk..',
       '..ktmgmtgmtk..',
@@ -157,7 +166,7 @@ function pose(row, step) {
       '..kkkkkkkkkk..'
     ]);
     if (!rear) {
-      draw(12,20+bob,['nvwwwwvn','nwviivwn','unriirnu','uuuyunuu','uuuuuuyu','uuuyuuuu']);
+      draw(12,20+bob,['nvwwwwvn','nwjiijwn','unriirnu','uvnyunvu','uuuuuuyu','uuuyuuuu']);
       draw(19,21+bob,journal);
     }
     draw(8-reach,22+step+bob,['.knuk','kuvuk','kuuuk','knnnk','kwwk.','kafk.','kafk.','.kk..']);
@@ -166,12 +175,83 @@ function pose(row, step) {
     } else {
       draw(25,24+bob, ['..kk.', '..kuk', '.kaak', 'kffak', 'kwwuk', '.knk.']);
     }
-    draw(5,4+bob,rear ? back : head);
-    draw(rear?3:19,5+bob,bow,rear);
+    draw(5,2+bob,rear ? back : head);
+    draw(rear?3:19,3+bob,bow,rear);
   }
 }
 for (let row=0; row<4; row++) for (const step of [-1,0,1]) pose(row,step);
 save(folder('npcs/sheets/'),'yuna.png',sheet);
+
+// 56×56 초상화는 초대장과 대화창을 위한 도트 원화입니다.
+// 각 행의 점은 투명색이고 문자는 위의 공통 팔레트와 대응합니다.
+const portrait = canvas(56,56);
+const portraitRows = [
+  '........................................................',
+  '........................................................',
+  '........................kkk....kkk......................',
+  '....................kkkbbbbkkkkbbbkkkk..................',
+  '..................kkbbbbcccbbbbcccbbbkkk.........kkk....',
+  '................kkbbbcccccccccccbbbbbbbkk......kkjjik...',
+  '..............kkkbbccchhhhbcccccccbbbbbkkk....kjjjiik...',
+  '............kkkbbcchhhhhbbchchcchhhhhbkjjjkk.kjjiiriik..',
+  '...........kkbbcchhhhhbbchhhhhccchhhhkjjjjiikkjiirriik..',
+  '..........kkbbcchhhhhbchhhhhhhccchhhhkjiijiirrriirrrik..',
+  '..........kkbcllhhhlhchhhhllhhccbchllkiiiirijjiirrriirk.',
+  '.........kklllqllhlllhhhhllqllcbbbhhhlkiirrijjiriiiirrk.',
+  '.........kllqqllhllllhlhhhllhlcbbbbhhlkrriirriirrrrRkk..',
+  '........kklqlhllhllhhhlhhhcchhcbabbchhkiijirrRRkkkkk....',
+  '.......kkkllhhlhhhhhcbbhcccchhcbabbbchhkiirRkkrriirk....',
+  '.......kkcchhhchhhccbbbbcchcbchcbabbbchkrrkiiiiiiiikk...',
+  '......kkkchhhcchhccbbbcchbcbbchbbaabbbcckkriiiriiiiik...',
+  '......kkblhhcccccbbbcchccbbcbcbbaabbcccbkriiiikriiiirk..',
+  '......kklhhbcccccbbccbbcbbbcbcbbaaabbccckiiiirkkiiriik..',
+  '......kkchhbcccccbbbbbabbbafaafaaaabbbccrrriikckrirkrrk.',
+  '......kchhbbccbcbbbaaaabbaafaaabbbbaaabbkkrirkcckrrkkkk.',
+  '.....kkchcbcccbbbbaaaaabaffafffaaaffaaabbckrkbccbkrk.kkk',
+  '.....kkccbbcccbbbbddddfffffffffffddddbfbbbkkkbccckkk....',
+  '.....kkccbbcccbkdeeeeeekffffffffkeeeeeedkbckcbbccbkk....',
+  '.....kkccbbcccbfkkeekkeekffffffkeekkeekkbbcccbbccbkk....',
+  '.....kkccbcccbbffzkwwkeewffffffwewwkeekzfbccccbccbk.....',
+  '.....kbchbcccbbffwkwwkeewffffffwewwkeekwfbbccchccbk.....',
+  '.....kbchbcccbbffwkbeebwwffffffwkbeebkwwfbbccchbcck.....',
+  '.....kbchbcccbbffwbchcbwwffffffwbchcbkwwfbbcchhbccbk....',
+  '.....kbchccccbbpppclllhcfffffffffclllhcppbbcchhbccbk....',
+  '....kkbchccccbbppppbbbfffffaffffffdbbppppbbchhhbccbk....',
+  '....kkbchhcccbbjjpjpffffffffafffffffppjpbbbchhhbccbk....',
+  '....kbbchhcccbbpppppfffffffffffffffffpppbbbchhccccbk....',
+  '....kbbcchhcccbbfffffffffbbbbbbfffffffffbbbchhcccbbk....',
+  '....kbbbcchcccbbffffffffbwwwwwwbffffffffbbcchccccbbk....',
+  '.....kbbbbbcccccbbfffffffRrrrrRffffffffbbbcccccccbbk....',
+  '.....bbffbbbbbcbbaafffffffrjjrfffffffabbbccccbccbbk.....',
+  '....bffbffbbffbcbbaaaffffffrrfffffffabbbbcccbccbbkk.....',
+  '....bffbffbbffbcbbbbaaafffffffffffaabbbbccbbbcbbkk......',
+  '....bffaffafffbbbbbbbbbaafffffffaabdbbbbbbbbbbdkk.......',
+  '...bbffaffafffbdbbbdkkbbbaaaaaaabbkbbbbbdbbbdkkk........',
+  '..bffafaffafffbbbkkkkwwwbbbbbbbbwwwkkkkdbbkkkkkkk.......',
+  '..bffwaffffaffbffbnnwwwwwwaaaawwwwwwknnnkkkkkkwwwkk.....',
+  '...bffaffffffbfffbnvnwwwwwwaawwwwwwkkzzwwwwwwwwwwwk.....',
+  '...bffffffffafffbvnvvRRRwwwwwwwwRRRkkwwwwwwwwwtmmmk.....',
+  '....bfffffffaffbvnvvRjiirRwwwwRriijkwwwwtmmmmmmmmtk.....',
+  '.....bafffffffbunnvvRjiijrRRRRrjiijktmmmmmmmmmtttgkk....',
+  '......bafffffbuuuunnRiiirjjjiiriiiiktmmmmttytttttgtk....',
+  '......kkbaaaabkunnvvRirrrriiiirrrirRttmttttytttttgtk....',
+  '......kwwbbbbwkuunnvRrrirRRrrRRiirrRktmtttyyyttttgtk....',
+  '.....kkzwwwwwzkuuuunnRRRrriRRirrrRRubbbbyyyyyyyttggk....',
+  '.....kuukzzzzkkuuuuuunvRijrkkrijRuubafffbbyyyytttggk....',
+  '....kuvuukkkkuukuuuuuuRiirRkkRrirRbwffafffbyyttttggkk...',
+  '....kuvvuuuuuunkuuuuuuRrRRnkkkRRrRbfffffaffbyyttgggtk...',
+  '...kuyyuununnnnkuuuuuuuuuunkkuuuuuubaaaffffbgygggggtk...',
+  '...kuyounununnnkuuuuuuuuuuuknuuuuuuubfffaffbgtttttttk...'
+];
+if (portraitRows.length !== portrait.h) throw Error('Portrait height');
+portraitRows.forEach((row,y) => {
+  if (row.length !== portrait.w) throw Error('Portrait row '+y);
+  [...row].forEach((c,x) => {
+    if (c !== '.' && !ink[c]) throw Error('Unknown portrait color '+c);
+    put(portrait,x,y,ink[c]);
+  });
+});
+save(folder('npcs/portraits/'),'yuna.png',scale(portrait,4));
 
 // 24×24 원화에 기존 도장의 황금 테두리와 청록 장부, 확인 도장을 그린다.
 const colors = {

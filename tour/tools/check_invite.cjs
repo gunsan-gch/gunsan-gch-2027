@@ -88,6 +88,49 @@ function environment(search = '', hash = '') {
   return { ctx, stage, inner, counter, window, document, lookup, storage, plays, events, progress, stamps, flush };
 }
 
+// 치즈 인사는 클릭 후에만 로드합니다. 닫기 직후 재생해도 이전 영상의 이벤트를 무시합니다.
+{
+  const env = environment('?view=2d');
+  const { ctx, inner, stage, document, flush } = env;
+  const create = document.createElement;
+  const clips = [];
+  document.createElement = tag => {
+    const el = create(tag);
+    if (tag === 'video') {
+      clips.push(el);
+      el.play = () => ({ catch(fn) { el.rejectPlay = fn; } });
+      el.pause = () => { el.paused = true; };
+    }
+    return el;
+  };
+  vm.runInNewContext(cover, ctx);
+  assert.equal(clips.length, 0);
+  const button = inner.querySelector('.cover-cheese');
+  button.click();
+  const first = clips[0];
+  assert.equal(first.playsInline, true);
+  assert.ok(first.src.includes('intro.mp4?v='));
+  assert.ok(first.poster.includes('intro-poster.webp?v='));
+  assert.ok(button.disabled);
+  document.activeElement = stage.querySelector('.cover-skip');
+  document.activeElement.click();
+  assert.ok(first.paused && button.focused && !button.disabled);
+  button.click();
+  first.rejectPlay();
+  first.fire('ended');
+  first.fire('error');
+  assert.ok(button.disabled && stage.classList.contains('is-intro'));
+  clips[1].fire('ended');
+  flush();
+  assert.equal(stage.querySelector('video'), null);
+  assert.equal(stage.querySelector('.cover-skip'), null);
+  assert.ok(!button.disabled);
+  button.click();
+  clips[2].fire('error');
+  flush();
+  assert.ok(!stage.classList.contains('is-intro'));
+}
+
 for (const [query,hash] of [['?game=cafe',''],['?room=도서실',''],['','#floor-3'],['?invite=1&game=cafe',''],['?invite=1','#floor-1']]) {
   const env = environment(query,hash);
   vm.runInNewContext(festival,env.ctx); vm.runInNewContext(cover,env.ctx); env.flush();

@@ -29,7 +29,7 @@
 모델은 `img/campus-3d/campus.glb`(같은 이름으로 덮어쓰고 `ai-cover.js`의 `MODEL` ?v= 값을 바꾸면 교체). 3D 화면은 `vendor/model-viewer`(첫 화면에서만 불러옴).
 3D가 뜨기 전 첫 그림은 PC `img/campus-3d/cover-pc.webp`(1920×1000), 휴대폰 `cover-mobile.webp`(1000×1400, 화면 칸은 4:5). 같은 이름으로 덮어쓰고 index.html의 ?v= 값을 바꾸세요.
 교정 고양이 도감: 3D 또는 2D에서 고양이를 누르면 카드가 열리고 「고양이 도감」에서 모아 봅니다(7마리, 이 기기에만 저장). 이름·소개는 `ai-cover.js`의 `CATS`, 카드 그림은 `img/campus-3d/cats/<id>.webp`(864×1080; cheese·danpung·kkamang·eunbyeol·bora·hodu·nabi, 못 찾은 칸 locked).
-치즈 인사 영상 `img/campus-3d/intro.mp4`(소리 없음, H.264)는 「치즈 인사 보기」를 눌렀을 때만 재생합니다. 바꿀 때는 같은 이름으로 덮어쓰고 `INTRO`의 ?v= 값을 바꾸세요.
+치즈 인사 영상 `img/campus-3d/intro.mp4`(소리 없음, H.264)는 「치즈 인사 보기」를 눌렀을 때만 재생합니다. 치즈가 정문에서 앞발을 흔드는 장면은 블렌더로 연출한 봄날의 교정이며, 마지막 전경은 투어와 같은 학교 3D 모형을 사용합니다. 원본은 1152×768이며 투어에서는 5.5초, 960×640, 24fps 영상을 재생합니다. 교체할 때는 첫 프레임 `intro-poster.webp`도 함께 바꾸세요. `js/ai-cover.js`에서 영상과 포스터의 버전, `index.html`에서 이 스크립트의 버전을 갱신하세요.
 도장판 완주 보상: 도장을 모두 모으면 도장판 아래에 해 질 무렵 전경 `img/campus-3d/dusk.webp`(1760×1024)이 나타납니다(index.html `#stamps-reward`).
 시간대·날씨(`js/cover-sky.js`): 군산 시각으로 아침·낮·노을·밤, Open-Meteo 군산 현재 날씨로 맑음·흐림·비·눈을 골라 3D 색·하늘·비/눈을 바꿉니다(날씨 실패 시 시간대만). 미리보기는 `?sky=night&weather=snow`.
 `?game=`·`?room=` 링크나 `#floor-n`으로 들어오면, 또는 같은 탭에서 이미 닫았으면 건너뜁니다. 「떠나기」를 누르면 GA4 `tour_cover_start` / 네이버 `TourCover`(Start)를 보냅니다.
@@ -59,7 +59,7 @@ tour/
   js/game-career.js        커리어존 「내 취향 찾기」 (3문항·7문항·답변·학과 활동은 파일 맨 위에서 수정)
   js/game-closing.js       축제 마감반 — 가상 원자료, 증가율, 환불 후 순매출
   js/festival-display.js   도장판과 결과 화면의 학과별 진열대
-  tools/make_closing_art.mjs 아름 선배 지도 시트와 마감반 도장 생성
+  tools/make_closing_art.mjs 아름 선배의 지도 시트(32×40, 4방향 3장씩), 초상(56×56 원화 4배)과 마감반 도장 생성
   js/game-phishing.js      금융실습실 「피싱 탐정」 (문자 16통·보상·별 기준은 파일 맨 위에서 수정)
   js/game-cashier.js       전산회계1실 「매점 계산왕」 (물건·손님 대사·규칙은 파일 맨 위에서 수정)
   js/stairs-engine.js      꿈다락 계단 생성·입력·시간·별 규칙 (DOM과 분리)
