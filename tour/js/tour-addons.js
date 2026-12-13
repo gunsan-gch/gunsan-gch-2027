@@ -686,7 +686,7 @@ function drawAvatar(c,dir='down',frame=1,equip=state.equip,who='player',marks){
         <div class="addon-star-total"><strong>★ ${n}/${progress.maxStars}</strong>
           <span>옷 ${state.wardrobe.unlocked.length}/${rewards.length}</span>
         </div>
-        <progress value="${n}" max="${progress.maxStars || 72}" aria-label="모은 최고 별 ${n}개"></progress>
+        <progress value="${n}" max="${progress.maxStars || 78}" aria-label="모은 최고 별 ${n}개"></progress>
         <p class="addon-next-reward">${next ? `다음 보상까지 <b>★ ${Math.max(0, next.at - n)}</b>` : '모든 옷을 열었어요!'}</p>
         ${state.wardrobe.title ? `<p class="addon-star-title">칭호 · ${rules.TITLE}</p>` : ''}
       </section>

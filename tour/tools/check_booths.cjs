@@ -54,6 +54,8 @@ async function play(browser, mode, width) {
     const action = key => page.locator(`.bo-game [data-act="${key}"]`);
     const cell = i => page.locator(`.bo-grid [data-cell="${i}"]`);
     const card = type => page.locator(`.bo-tray [data-type="${type}"]`);
+    const cover = page.locator('#game .game-cover-start');
+    if (await cover.isVisible()) await cover.tap();
     await action('start').waitFor();
     await page.clock.install({ time: new Date('2030-01-01T00:00:00Z') });
     await page.clock.pauseAt(new Date('2030-01-01T00:01:00Z'));

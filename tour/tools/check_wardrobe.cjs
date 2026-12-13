@@ -51,7 +51,7 @@ async function checkOldSave(page, key, read) {
   });
   await page.goto(process.env.TOUR_URL || 'http://localhost:8080/tour/');
   await page.evaluate(key => {
-    const stamps = Object.fromEntries(window.tourGame.progress().games.filter(game => game.id !== "closing").map(game =>
+    const stamps = Object.fromEntries(window.tourGame.progress().games.filter(game => !["closing","rush","stack"].includes(game.id)).map(game =>
       [game.id, {stars:game.id === 'bookshop' ? 2 : 3, at:'2026-11-20'}]));
     localStorage.setItem('gch-tour-stamps', JSON.stringify(stamps));
     localStorage.setItem(key, JSON.stringify({equip:{head:'ribbon',back:'bag'},
@@ -75,6 +75,8 @@ async function checkFilters(page) {
 async function chooseSet(page) {
   const card = id => page.locator('[data-addon-card="' + id + '"]');
   await card('bouquet').click();
+  assert(await page.locator('#addon-apply-outfit').isVisible(), '풍선 다발은 별 66개로 열림');
+  await card('receiptstars').click(); // 영수증 별가루는 별 69개부터 적용할 수 있습니다.
   assert(await page.locator('#addon-apply-outfit').isHidden());
   await page.locator('#addon-show-equipped').click();
   await page.getByText('세트 보기', {exact:true}).click();

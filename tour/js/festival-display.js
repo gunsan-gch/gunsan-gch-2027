@@ -127,7 +127,7 @@ window.TourFestivalDisplay = (() => {
     const tray = el('div', 'festival-tray');
     for (const drink of drinks) tray.append(image(drink.image));
     if (set) tray.append(el('b', '', '+'));
-    if (loaf) tray.append(image('img/games/bakery/' + loaf + '.png'));
+    if (loaf) tray.append(image('img/games/bakery/' + loaf + '.png?v=20261214-break1'));
     if (!tray.childElementCount) tray.append(image('img/games/departments/cafe.png'));
     card.append(tray);
     if (drinks.length) card.append(el('span', '', drinks.map(d => d.name).join(' · ')));

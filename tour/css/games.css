@@ -136,7 +136,7 @@ body.game-open { overflow: hidden; }
 .cafe-stage {
   grid-area: stage; position: relative; height: 230px;
   display: flex; align-items: flex-end; justify-content: center; padding-bottom: 22px;
-  background: #f6e7d2 url("../img/games/cafe/counter-bg.webp") center / cover no-repeat;
+  background: #f6e7d2 url("../img/games/cafe/counter-bg.webp?v=20261214-break1") center / cover no-repeat;
   border: 2px solid var(--navy); image-rendering: pixelated;
 }
 .cafe-cup {
@@ -284,95 +284,6 @@ body.game-open { overflow: hidden; }
   .cafe-layer.is-new, .cafe-cup.is-shake, .cafe-cup.is-served, .cafe-customer.is-happy img, .game-stamp-seal { animation: none !important; }
 }
 
-/* ---------- AI 광고 문구 고르기 ---------- */
-
-.ai {
-  display: grid; gap: 12px;
-  grid-template-areas: "progress" "product" "panel" "reaction" "next";
-  color: var(--navy);
-}
-.ai > * { min-width: 0; }
-.ai-progress { grid-area: progress; margin: 0; font-size: 13px; font-weight: 700; color: var(--green); }
-.ai-product {
-  grid-area: product; padding: 14px; text-align: center;
-  background: var(--cream); border: 2px solid var(--navy); box-shadow: var(--pixel-shadow);
-}
-.ai-product img, .ai-post img { display: block; width: 128px; height: 128px; margin: 0 auto; image-rendering: pixelated; }
-.ai-emoji { display: grid; place-items: center; width: 128px; height: 128px; margin: 0 auto; font-size: 72px; }
-.ai-name { margin: 8px 0 4px; font-family: var(--font-title); font-size: 21px; }
-.ai-description { margin: 0; font-size: 14px; }
-.ai-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; }
-.ai-tag { padding: 3px 8px; background: var(--paper); border: 1px solid var(--line-strong); font-size: 12px; color: var(--green); }
-.ai-panel { grid-area: panel; display: flex; flex-direction: column; gap: 10px; }
-.ai-guide { margin: 0; font-size: 14px; font-weight: 700; }
-.ai-choices { display: grid; gap: 8px; }
-.ai-choice {
-  width: 100%; min-height: 56px; padding: 12px 14px;
-  font-family: var(--font); font-size: 15px; font-weight: 700; line-height: 1.5; text-align: left;
-  overflow-wrap: anywhere;
-}
-.ai-choice.is-dim { border-style: dashed; }
-.ai-hint-note { display: block; margin-top: 6px; color: var(--orange); font-size: 12px; }
-.ai-hint { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; }
-.ai-hint img, .ai-hint .ai-emoji { width: 32px; height: 32px; margin: 0; image-rendering: pixelated; font-size: 24px; }
-.ai-hint[aria-pressed="true"] { border-color: var(--orange); color: var(--orange); background: var(--cream); }
-.ai-reaction { grid-area: reaction; min-width: 0; }
-.ai-post { padding: 12px 16px; background: var(--paper); border: 2px solid var(--navy); box-shadow: var(--pixel-shadow); }
-.ai-post-head { margin: 0 0 6px; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--green); }
-.ai-caption { margin: 8px 0; font-size: 15px; font-weight: 700; }
-.ai-likes { margin: 8px 0 0; font-size: 20px; font-weight: 700; }
-.ai-heart { display: inline-block; color: #e85d75; animation: ai-heart-pop .6s ease-in-out 2; }
-@keyframes ai-heart-pop { 50% { transform: scale(1.15); } }
-.ai-count { font-variant-numeric: tabular-nums; }
-.ai-feedback { margin: 12px 0 6px; font-size: 14px; color: var(--green); font-weight: 700; }
-.ai-stars { margin: 0; font-size: 26px; letter-spacing: 2px; color: var(--orange); }
-.ai-next { grid-area: next; width: 100%; min-height: 44px; align-self: end; }
-.ai-total { margin: 0; font-family: var(--font-title); font-size: clamp(22px, 5vw, 30px); color: var(--navy); }
-.ai.is-picked .ai-panel { display: none; }
-
-/* PC: 왼쪽 상품이 반응 화면으로 바뀌고 오른쪽에는 고른 후보가 남습니다. */
-@media (min-width: 761px) {
-  .ai {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 18px;
-    grid-template-areas: "progress progress" "product panel";
-    align-items: start;
-  }
-  .ai-product { padding: 24px 16px; }
-  .ai-product img, .ai-product .ai-emoji { width: 128px; height: 128px; }   /* 원본 128px 그대로 */
-  .ai.is-picked { grid-template-areas: "progress progress" "reaction panel" "reaction next"; }
-  .ai.is-picked .ai-product { display: none; }
-  .ai.is-picked .ai-panel { display: flex; }
-}
-
-/* 휴대폰 가로: 두 열, 버튼은 최소 44px 유지 */
-@media (max-height: 500px) and (orientation: landscape) {
-  .ai {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 12px;
-    grid-template-areas: "progress panel" "product panel";
-    align-items: start;
-  }
-  .ai-product { padding: 8px; }
-  .ai-product img, .ai-post img, .ai-product .ai-emoji, .ai-post .ai-emoji { width: 80px; height: 80px; font-size: 50px; }
-  .ai-name { margin: 4px 0; font-size: 17px; }
-  .ai-description, .ai-guide, .ai-caption, .ai-feedback { font-size: 12px; }
-  .ai-tags { margin-top: 6px; gap: 4px; }
-  .ai-tag { padding: 2px 5px; font-size: 12px; }
-  .ai-panel, .ai-choices { gap: 6px; }
-  .ai-choice { min-height: 44px; padding: 6px 10px; font-size: 12px; }
-  .ai-hint { padding: 4px 10px; font-size: 13px; }
-  .ai-post { padding: 8px 12px; }
-  .ai-post-head { margin-bottom: 4px; padding-bottom: 4px; font-size: 12px; }
-  .ai-caption, .ai-feedback, .ai-likes { margin: 4px 0; }
-  .ai-stars { font-size: 20px; }
-  .ai.is-picked { grid-template-areas: "progress panel" "reaction panel" "reaction next"; }
-  .ai.is-picked .ai-product { display: none; }
-  .ai.is-picked .ai-panel { display: flex; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ai-heart { animation: none; }
-}
-
 /* ---------- 정보처리실: 타자 속도 재기 ---------- */
 .typing { display: grid; gap: 12px; max-width: 720px; margin: 0 auto; color: var(--navy); }
 .typing > * { min-width: 0; }
@@ -461,66 +372,6 @@ body.game-open { overflow: hidden; }
   .rain-burst, .rain-shake { animation: none; }
 }
 
-/* ---------- 조리제빵실: n.00초 빵 굽기 ---------- */
-.bakery-game {
-  display: grid; gap: 10px; color: var(--navy); text-align: center;
-  grid-template-areas: "progress" "target" "tip" "clock" "bread" "feedback" "button";
-}
-.bakery-game > * { min-width: 0; }
-.bakery-progress { grid-area: progress; margin: 0; font-size: 14px; font-weight: 700; color: var(--green); }
-.bakery-target { grid-area: target; margin: 0; font-family: var(--font-title); font-size: 28px; }
-.bakery-tip { grid-area: tip; margin: 0; font-size: 14px; color: var(--muted); }
-.bakery-clock { grid-area: clock; align-self: center; }
-.bakery-time {
-  margin: 0; font-family: var(--font-title); font-size: 48px; line-height: 1.2;
-  font-variant-numeric: tabular-nums;
-}
-.bakery-time.bakery-hidden { color: var(--muted); }
-.bakery-guide { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
-.bakery-hidden-event .bakery-guide { color: var(--orange); font-weight: 700; }
-.bakery-bread { grid-area: bread; justify-self: center; align-self: center; width: 128px; height: 128px; image-rendering: pixelated; }
-.bakery-feedback { grid-area: feedback; }
-.bakery-error, .bakery-grade { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
-.bakery-stars { margin: 0; font-size: 26px; line-height: 1.2; letter-spacing: 2px; color: #e0a21e; }
-.bakery-button { grid-area: button; width: 100%; min-height: 72px; font-size: 20px; touch-action: manipulation; }
-.bakery-summary { max-width: 100%; color: var(--navy); }
-.bakery-total { display: block; font-family: var(--font-title); font-size: clamp(24px, 5vw, 34px); }
-.bakery-detail { margin: 4px 0 0; font-size: 14px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.bakery-picked .bakery-bread { animation: bakery-rise .3s ease-out; }
-.bakery-miss .bakery-button { animation: bakery-shake .25s ease-in-out; }
-@keyframes bakery-rise { from { transform: translateY(6px); opacity: .5; } }
-@keyframes bakery-shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
-
-/* PC: 왼쪽 빵, 오른쪽 숫자와 버튼 */
-@media (min-width: 761px) {
-  .bakery-game {
-    grid-template-columns: minmax(160px, 1fr) minmax(0, 1.5fr); gap: 12px 24px;
-    grid-template-areas: "progress progress" "target target" "tip tip" "bread clock" "bread feedback" "bread button";
-  }
-  .bakery-bread { width: 128px; height: 128px; }   /* 원본 128px 그대로 (1.25배는 픽셀 굵기가 들쭉날쭉) */
-  .bakery-time { font-size: 64px; }
-}
-
-/* 휴대폰 가로: 두 열로 눌러 담고 팁을 숨깁니다. */
-@media (max-height: 500px) and (orientation: landscape) {
-  .bakery-game {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 6px 16px;
-    grid-template-areas: "progress clock" "target clock" "bread feedback" "bread button";
-  }
-  .bakery-tip { display: none; }
-  .bakery-target { font-size: 24px; }
-  .bakery-time { font-size: 40px; }
-  .bakery-bread { width: 112px; height: 112px; }
-  .bakery-guide { margin-top: 4px; font-size: 12px; }
-  .bakery-button { min-height: 56px; font-size: 18px; }
-  .bakery-error, .bakery-grade { margin-bottom: 2px; font-size: 13px; }
-  .bakery-stars { font-size: 22px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bakery-picked .bakery-bread, .bakery-miss .bakery-button { animation: none; }
-}
-
 /* ---------- 커리어존: 내 취향 찾기 ---------- */
 .career-game, .career-summary { width: 100%; max-width: 720px; margin: 0 auto; color: var(--navy); overflow-wrap: anywhere; }
 .career-game { display: grid; gap: 14px; }
@@ -534,7 +385,6 @@ body.game-open { overflow: hidden; }
   display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 12px 14px;
   font: 700 16px/1.5 var(--font); text-align: left; overflow-wrap: anywhere; touch-action: manipulation;
 }
-.career-choice-emoji { flex-shrink: 0; font-size: 26px; }
 .career-choice-text { min-width: 0; }
 .career-reply { padding: 14px 18px; background: var(--green-soft); border-left: 5px solid var(--green); color: var(--ink); }
 .career-reply-other { background: #fff4e0; border-left-color: var(--orange); }
@@ -564,156 +414,11 @@ body.game-open { overflow: hidden; }
   .career-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .career-title { font-size: 20px; }
   .career-choice { padding: 8px 10px; font-size: 14px; gap: 8px; }
-  .career-choice-emoji { font-size: 22px; }
   .career-reply { padding: 10px 14px; font-size: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .career-reply-animate { animation: none; }
-}
-
-/* ---------- 금융실습실: 피싱 탐정 ---------- */
-.phishing-intro, .cashier-intro { max-width: 640px; margin: 0 auto; text-align: center; color: var(--navy); }
-.phishing-intro h3, .cashier-intro h3 { font: 24px/1.4 var(--font-title); margin: 8px 0; }
-.phishing-intro ul, .cashier-intro ul { text-align: left; padding-left: 24px; font-size: 15px; }
-.phishing-start, .cashier-start { width: 100%; min-height: 56px; }
-.phishing-detective { display: block; width: 128px; height: 128px; margin: auto; image-rendering: pixelated; font-size: 80px; }
-.phishing-game { display: grid; gap: 14px; grid-template-areas: "stats" "phone" "panel"; color: var(--navy); }
-.phishing-game > *, .cashier-game > * { min-width: 0; }
-.phishing-stats { grid-area: stats; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; font-variant-numeric: tabular-nums; }
-.phishing-wallet { font: 24px/1.4 var(--font-title); }
-.phishing-negative { color: #c8402e; }
-.phishing-progress, .phishing-combo { font-size: 14px; font-weight: 700; }
-.phishing-phone { grid-area: phone; width: 100%; max-width: 360px; justify-self: center; min-height: 250px; padding: 14px; border: 6px solid var(--navy); border-radius: 26px; background: #eaf7ff; box-shadow: var(--pixel-shadow); }
-.phishing-phone-head { display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid #aebfe3; font-size: 13px; font-weight: 700; }
-.phishing-phone-head span { font-size: 9px; }
-.phishing-from { font-size: 13px; font-weight: 700; margin: 10px 0; }
-.phishing-timer { height: 8px; border-radius: 4px; overflow: hidden; background: #cfe8f7; }
-.phishing-timer div { height: 100%; width: 100%; background: var(--green); }
-.phishing-timer .phishing-urgent { background: #c8402e; }
-.phishing-bubble { margin: 14px 0 4px; padding: 14px; background: #fff; border: 1px solid #aebfe3; border-radius: 14px 14px 14px 2px; overflow-wrap: anywhere; font-size: 16px; }
-.phishing-panel { grid-area: panel; display: flex; flex-direction: column; gap: 10px; }
-.phishing-event, .cashier-event { margin: 0; padding: 8px 12px; background: #fff4e0; color: var(--orange); font-size: 14px; font-weight: 700; border-left: 4px solid var(--orange); }
-.phishing-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.phishing-choices .btn { display: flex; flex-direction: column; gap: 2px; min-height: 64px; font-size: 20px; padding: 10px 6px; }
-.phishing-real { background: var(--green-soft); border-color: var(--green); }
-.phishing-scam { background: #fff4e0; border-color: var(--orange); }
-.phishing-key, .cashier-key { font: 12px/1.2 var(--font); color: var(--muted); }
-.phishing-feedback { font-size: 15px; }
-.phishing-feedback p { margin: 4px 0 0; }
-.phishing-feedback:empty, .phishing-clue-result:empty { display: none; }
-.phishing-clues { display: grid; gap: 6px; }
-.phishing-clue { min-width: 44px; min-height: 44px; padding: 8px 12px; text-align: left; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
-.phishing-found { border-color: var(--green); background: var(--green-soft); font-weight: 700; }
-.phishing-found::before { content: ""; display: inline-block; width: 20px; height: 20px; vertical-align: middle; background: url("../img/ui/magnifier.png") center / contain no-repeat; image-rendering: pixelated; }
-.phishing-clue-result { margin: 0; font-size: 14px; color: var(--green); }
-.phishing-next, .phishing-open { min-height: 48px; width: 100%; }
-.phishing-summary, .cashier-summary { color: var(--navy); overflow-wrap: anywhere; }
-.phishing-total, .cashier-summary-total { display: block; font: clamp(24px, 5vw, 34px)/1.4 var(--font-title); }
-.phishing-summary p, .cashier-summary p { margin: 6px 0; font-size: 14px; }
-.phishing-rank { color: var(--green); font-weight: 700; }
-.phishing-arrive { animation: phishing-arrive .2s ease-out; }
-.phishing-shake { animation: phishing-shake .25s ease-in-out; }
-.phishing-gain { animation: phishing-gain .4s ease-out; }
-.phishing-loss { animation: phishing-loss .4s ease-out; }
-@keyframes phishing-arrive { from { transform: translateY(10px); opacity: 0; } }
-@keyframes phishing-shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
-@keyframes phishing-gain { 0%, 75% { color: var(--green); background: var(--green-soft); } }
-@keyframes phishing-loss { 0%, 75% { color: #c8402e; background: #fde8e6; } }
-
-/* ---------- 전산회계1실: 매점 계산왕 ---------- */
-.cashier-intro-art { display: flex; justify-content: center; gap: 12px; margin: 20px 0; }
-.cashier-intro-art img, .cashier-game img { image-rendering: pixelated; object-fit: contain; }
-.cashier-game { display: grid; gap: 12px; color: var(--navy); }
-.cashier-stats { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
-.cashier-time { font: 32px/1.2 var(--font-title); }
-.cashier-urgent { color: #c8402e; }
-.cashier-sales { color: var(--green); }
-.cashier-counter { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: center; }
-.cashier-customer { display: flex; align-items: center; gap: 12px; }
-.cashier-person { flex-shrink: 0; width: 80px; height: 80px; display: grid; place-items: center; }
-.cashier-person img { width: 100%; height: 100%; }
-.cashier-emoji { display: inline-grid; place-items: center; font-size: 30px; }
-.cashier-person .cashier-emoji { font-size: 60px; }
-.cashier-line { margin: 0; padding: 10px 12px; border: 2px solid var(--navy); background: #fff; box-shadow: var(--pixel-shadow); font-size: 14px; }
-.cashier-receipt { min-width: 0; padding: 12px; border: 2px dashed var(--line-strong); background: var(--paper); }
-.cashier-receipt h3 { margin: 0 0 8px; font-size: 15px; text-align: center; }
-.cashier-goods { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.cashier-good { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: 14px; }
-.cashier-good img { width: 36px; height: 36px; }
-.cashier-total { margin: 8px 0 4px; padding-top: 8px; border-top: 1px dashed var(--line-strong); font-weight: 700; }
-.cashier-paid { display: block; font-size: 18px; }
-.cashier-controls { display: grid; gap: 10px; }
-.cashier-tray { padding: 8px 12px; border: 2px solid var(--navy); border-radius: 8px; background: #eaf7ff; }
-.cashier-coins { display: flex; flex-wrap: wrap; align-content: start; height: 46px; overflow-y: auto; overflow-x: hidden; gap: 0 2px; }
-.cashier-coins img { flex-shrink: 0; width: 40px; height: 40px; }
-.cashier-tray-total { display: block; text-align: right; font-variant-numeric: tabular-nums; }
-.cashier-money { display: flex; gap: 6px; }
-.cashier-money-button { flex: 1; min-width: 44px; min-height: 76px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 6px 2px; font-size: 14px; font-weight: 700; touch-action: manipulation; }
-.cashier-money-button img { width: 40px; height: 32px; }
-.cashier-actions { display: flex; gap: 8px; }
-.cashier-actions .btn { flex: 1; min-height: 48px; min-width: 44px; }
-.cashier-feedback { min-height: 24px; margin: 0; font-size: 14px; font-weight: 700; }
-.cashier-ledger { max-width: 600px; margin: auto; color: var(--navy); }
-.cashier-ledger h3 { text-align: center; font: 26px/1.4 var(--font-title); }
-.cashier-ledger-table { width: 100%; border-collapse: collapse; font-size: 15px; background: var(--paper); }
-.cashier-ledger-table th, .cashier-ledger-table td { padding: 10px; border-bottom: 1px solid var(--line); }
-.cashier-ledger-table th { text-align: left; }
-.cashier-ledger-table td { text-align: right; font-variant-numeric: tabular-nums; }
-.cashier-ledger-note { font-weight: 700; color: var(--green); }
-.cashier-result { width: 100%; min-height: 48px; }
-.cashier-drop { animation: cashier-drop .2s ease-out; }
-.cashier-arrive { animation: cashier-arrive .2s ease-out; }
-.cashier-shake { animation: cashier-shake .25s ease-in-out; }
-@keyframes cashier-drop { from { transform: translateY(-12px); opacity: 0; } }
-@keyframes cashier-arrive { from { transform: translateX(-14px); opacity: 0; } }
-@keyframes cashier-shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
-
-/* PC: 휴대폰 오른쪽에 상태와 조작, 매점은 손님과 영수증 두 열 */
-@media (min-width: 761px) {
-  .phishing-game { grid-template-columns: 360px minmax(0, 1fr); grid-template-areas: "phone stats" "phone panel"; gap: 14px 24px; align-items: start; max-width: 840px; margin: auto; }
-  .phishing-phone { min-height: 390px; }
-  .phishing-stats { align-self: end; }
-  .cashier-counter { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
-  .cashier-customer { flex-direction: column; }
-  .cashier-person { width: 128px; height: 128px; }
-  .cashier-controls { max-width: 720px; width: 100%; margin: auto; }
-}
-
-/* 휴대폰 가로: 두 열로 담고 세로 스크롤은 허용합니다. */
-@media (max-height: 500px) and (orientation: landscape) {
-  .phishing-game { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "phone stats" "phone panel"; gap: 8px 14px; }
-  .phishing-phone { min-height: 220px; padding: 10px; border-width: 4px; border-radius: 18px; }
-  .phishing-bubble { font-size: 14px; padding: 10px; margin-top: 8px; }
-  .phishing-wallet { font-size: 20px; }
-  .phishing-choices .btn { min-height: 48px; font-size: 16px; padding: 6px; }
-  .phishing-panel { gap: 6px; }
-  .phishing-event, .cashier-event, .phishing-feedback { font-size: 12px; }
-  .phishing-detective { width: 80px; height: 80px; }
-  .cashier-game { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 14px; }
-  .cashier-stats, .cashier-event { grid-column: 1 / -1; }
-  .cashier-counter { grid-template-columns: minmax(0, 1fr); gap: 6px; align-content: start; }
-  .cashier-customer { flex-direction: row; gap: 6px; }
-  .cashier-person { width: 48px; height: 48px; }
-  .cashier-line { font-size: 12px; padding: 6px; }
-  .cashier-receipt { padding: 8px; }
-  .cashier-receipt h3 { font-size: 13px; margin-bottom: 4px; }
-  .cashier-good { font-size: 12px; grid-template-columns: 24px minmax(0, 1fr) auto; }
-  .cashier-good img { width: 24px; height: 24px; }
-  .cashier-total { margin-top: 4px; padding-top: 4px; font-size: 13px; }
-  .cashier-paid { font-size: 15px; }
-  .cashier-controls { gap: 6px; align-content: start; }
-  .cashier-money-button { min-height: 60px; font-size: 12px; }
-  .cashier-money-button img { height: 24px; }
-  .cashier-feedback { font-size: 12px; }
-}
-
-@media (pointer: coarse) {
-  .phishing-key, .cashier-key { display: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .phishing-arrive, .phishing-shake, .phishing-gain, .phishing-loss,
-  .cashier-drop, .cashier-arrive, .cashier-shake { animation: none; }
 }
 
 /* ---------- 도장판 (스탬프 투어) ---------- */
@@ -923,12 +628,6 @@ span.interview-robot { display: grid; place-items: center; font-size: 64px; }
 .game-result-best { font-size: 14px; font-weight: 700; color: var(--navy); }
 .game-result-best.is-new { display: inline-block; padding: 4px 10px; color: #fff; background: var(--orange); }
 .stamp-best { display: block; font-size: 11px; line-height: 1.3; color: var(--muted); font-variant-numeric: tabular-nums; }
-.ai-timer { position: relative; height: 22px; margin: 6px 0 10px; border: 2px solid var(--navy); background: #fff; }
-.ai-timer span { position: absolute; inset: 0 auto 0 0; background: var(--green); }
-.ai-timer.is-low span { background: #d9534f; }
-.ai-timer b { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); padding: 0 6px; font-size: 12px; line-height: 16px; color: var(--navy); background: #fff; }
-.ai-bonus { margin: 6px 0 0; font-weight: 700; color: var(--orange); }
-.ai.is-picked .ai-timer { visibility: hidden; }
 
 /* 게임 첫 그림 (js/games.js COVERS) */
 .game-cover { display: flex; flex-direction: column; align-items: center; gap: 14px; }

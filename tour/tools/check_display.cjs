@@ -145,7 +145,7 @@ assert.doesNotMatch(render('fintech', {phishing:{}}).text(), /40만 원/);
 
 for (const dept of ['erp','marketing','cafe','fintech']) {
   const board = render(dept, {ai:{},art:{},goods:{},cafe:{},bakery:{},phishing:{},reconcile:{},cashier:{},logistics:{}});
-  for (const img of board.all().filter(n => n.tag === 'img')) assert.ok(fs.existsSync(path.join(root, img.src)), img.src);
+  for (const img of board.all().filter(n => n.tag === 'img')) assert.ok(fs.existsSync(path.join(root, img.src.split('?')[0])), img.src);
 }
 document.listeners['tour:stamps-reset']();
 assert.equal(store.size, 0);

@@ -48,8 +48,20 @@ const depts = ['erp', 'marketing', 'fintech', 'cafe'];
 const key = 'gch-tour-story-pick';
 const bases = [4, 4, 4, 4, 4, 3, 5];
 const choicesByQuestion = new Map();
+const art = new Set();
 
-function run(mode, n, { blocked = false, viaMenu = false } = {}) {
+function checkPicture(img, id) {
+  assert.equal(img.src, 'img/games/career/' + id + '.png');
+  assert.equal(img.alt, '');
+  if (art.has(id)) return;
+  const png = fs.readFileSync(path.join(__dirname, '..', img.src));
+  assert.equal(png.toString('ascii', 1, 4), 'PNG');
+  assert.equal(png.readUInt32BE(16), img.width);
+  assert.equal(png.readUInt32BE(20), img.height);
+  art.add(id);
+}
+
+function run(mode, n, { blocked = false, viaMenu = false, directSource = 'invite_quick' } = {}) {
   events.length = 0;
   store.clear();
   store.set(key, 'prior');
@@ -57,7 +69,7 @@ function run(mode, n, { blocked = false, viaMenu = false } = {}) {
   let result, played;
   const direct = mode === 'quick' && !viaMenu;
   const end = game.start(root, {
-    source: direct ? 'invite_quick' : 'map',
+    source: direct ? directSource : 'map',
     done: v => { assert(!result); result = v; },
     playDept: dept => { played = dept; }
   });
@@ -72,13 +84,17 @@ function run(mode, n, { blocked = false, viaMenu = false } = {}) {
     const buttons = find('choices').children;
     assert.equal(buttons.length, bases[i]);
     assert(find('next').hidden);
-    buttons[cursor % bases[i]].click();
+    const chosen = buttons[cursor % bases[i]];
+    chosen.click();
     cursor = Math.floor(cursor / bases[i]);
     const pick = events.at(-1);
     assert.equal(pick.id, 'tour_career_pick');
     assert.equal(pick.question_id, id);
     assert.equal(pick.mode, mode);
     assert.equal(pick.quiz_version, 'v2');
+    checkPicture(chosen.querySelector('.career-drawing').firstElementChild, pick.choice_id);
+    assert.equal(chosen['aria-pressed'], 'true');
+    assert.equal(buttons.filter(b => b['aria-pressed'] === 'true').length, 1);
     if (!choicesByQuestion.has(id)) choicesByQuestion.set(id, new Map());
     choicesByQuestion.get(id).set(pick.choice_id, pick.dept);
     if (i < 5) {
@@ -99,6 +115,7 @@ function run(mode, n, { blocked = false, viaMenu = false } = {}) {
     assert.equal(events.length, questionIds.length);
     const cards = find('choices').children;
     assert.deepEqual(cards.map(c => path.basename(c.firstElementChild.src, '.png')), leaders);
+    cards.forEach((card, i) => checkPicture(card.firstElementChild, leaders[i]));
     cards[n % leaders.length].click();
     cards[(n + 1) % leaders.length].click(); // a second click must not submit twice
   }
@@ -109,6 +126,7 @@ function run(mode, n, { blocked = false, viaMenu = false } = {}) {
   assert.equal(events.at(-1).id, 'tour_career_result');
   assert.equal(events.at(-1).dept, dept);
   assert.equal(events.at(-1).leader_count, leaders.length);
+  assert.equal(result.extra.dataset.dept, dept);
   const bars = result.extra.querySelector('.career-bars').children;
   assert.deepEqual(bars.map(b => parseInt(b.children[2].textContent, 10)), Object.values(counts));
   end();
@@ -127,6 +145,8 @@ for (const [id, choices] of choicesByQuestion) {
   if (id === 'q6' || id === 'q7') continue;
   assert.deepEqual([...choices.values()].sort(), [...depts].sort());
 }
+assert.equal(art.size, 28 + depts.length);
+assert.equal(run('quick', 0, { directSource: 'link_quick' }), 'erp');
 ctx.localStorage = { getItem() { throw Error('blocked'); }, setItem() { throw Error('blocked'); } };
 run('quick', 0, { blocked: true, viaMenu: true });
 run('full', 0, { blocked: true });

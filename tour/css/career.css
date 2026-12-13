@@ -1,0 +1,230 @@
+/* 커리어존 — 축제 부스와 활동을 직접 고르는 그림 카드 */
+#game-body:has(.career-game) {
+  background-image: linear-gradient(#25436309 1px, transparent 1px), linear-gradient(90deg, #25436309 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.career-game { max-width: 860px; gap: 16px; }
+.career-game, .career-summary { word-break: keep-all; }
+.career-game .career-choice, .career-summary, .career-bar-row {
+  --scene: #f1edff;
+  --accent: #645490;
+}
+:is(.career-game, .career-summary) [data-dept="erp"], .career-summary[data-dept="erp"] { --scene: #e3f2ff; --accent: #275fbc; }
+:is(.career-game, .career-summary) [data-dept="marketing"], .career-summary[data-dept="marketing"] { --scene: #ffe6ed; --accent: #b03758; }
+:is(.career-game, .career-summary) [data-dept="fintech"], .career-summary[data-dept="fintech"] { --scene: #d9f7ed; --accent: #177363; }
+:is(.career-game, .career-summary) [data-dept="cafe"], .career-summary[data-dept="cafe"] { --scene: #ffedc9; --accent: #904711; }
+
+.career-intro { padding: 6px 0; }
+.career-festival {
+  display: block; width: min(100%, 480px); height: auto; margin: 0 auto 20px;
+  border: 2px solid var(--navy); border-radius: 8px; box-shadow: var(--pixel-shadow);
+}
+.career-intro p { margin: 9px 0 18px; font-size: 15px; }
+#game .career-intro .career-start {
+  width: min(100%, 430px); padding: 12px 16px; display: flex; align-items: center;
+  justify-content: space-between; gap: 10px; margin: 12px auto 0; font-size: 16px;
+}
+.career-start span { font-size: 13px; font-weight: 500; }
+.career-question .career-progress {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 0 0 6px; line-height: 1.5;
+}
+.career-steps { display: flex; justify-content: flex-end; gap: 4px; }
+.career-steps i {
+  height: 9px; width: clamp(8px, 2.8vw, 25px); border-radius: 2px;
+  border: 1px solid #8da198; background: #fff;
+}
+.career-steps .is-done { border-color: var(--green); background: #2e8866; }
+
+.career-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+#game .career-choice {
+  position: relative; display: flex; flex-direction: column; justify-content: flex-start;
+  padding: 0; gap: 0; overflow: hidden; text-align: center; color: var(--navy);
+  line-height: 1.36; border-radius: 8px; font-size: 16px;
+}
+.career-drawing {
+  display: grid; place-items: center; width: 100%; height: clamp(80px, min(34vw, 17vh), 144px);
+  background: var(--scene); border-bottom: 1px solid #14285a19; flex: none;
+}
+.career-drawing .career-picture {
+  width: 100%; height: 100%; min-height: 0; max-height: 140px;
+  margin: 0; padding: 5px; object-fit: contain; image-rendering: auto;
+}
+.career-drawing .career-emoji { line-height: 1; font-size: 40px; }
+.career-choices[data-picked="yes"] .career-drawing .career-emoji { font-size: 23px; padding: 0; }
+.career-choice-text {
+  flex: 1; display: grid; align-content: center; white-space: pre-line; width: 100%;
+  padding: 11px 5px; color: var(--navy);
+}
+.career-certificate { font-weight: 500; margin-top: 3px; color: var(--ink); }
+#game .career-choice:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+#game .career-choice:disabled { opacity: .73; }
+#game .career-choice[aria-pressed="true"]:disabled {
+  opacity: 1; border-color: var(--accent); outline: none;
+  box-shadow: 0 0 0 1px var(--accent); background: #fff;
+}
+#game .career-choice[aria-pressed="true"]::after {
+  content: ""; position: absolute; top: 6px; right: 6px; width: 22px; height: 22px;
+  border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px #fff;
+}
+#game .career-choice[aria-pressed="true"]::before {
+  content: ""; position: absolute; z-index: 1; top: 11px; right: 10px;
+  width: 12px; height: 7px; border: solid white; border-width: 0 0 3px 3px; transform: rotate(-45deg);
+}
+.career-choices[data-picked="yes"] .career-drawing { height: clamp(54px, min(27vw, 13vh), 116px); }
+@media (prefers-reduced-motion: no-preference) {
+  #game .career-choice[aria-pressed="true"]::after { animation: career-check .2s ease-out; }
+  @keyframes career-check { 0% { scale: .6; } 65% { scale: 1.12; } }
+}
+@media (hover: hover) {
+  #game .career-choice:hover:enabled { background: #fff; border-color: var(--accent); box-shadow: 3px 3px 0 var(--accent); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .career-choice .career-picture { transition: transform .16s ease; }
+  .career-choice:enabled:hover .career-picture { transform: translateY(-2px) scale(1.04); }
+}
+.career-reply { border-radius: 5px; padding: 12px 16px 4px; font-size: 15px; line-height: 1.55; }
+.career-reply[data-dept]:not([data-dept=""]) { border-color: var(--accent); background: var(--scene); }
+.career-reply-text:only-child { padding-bottom: 8px; }
+.career-link { font-weight: 700; margin: 0; text-underline-offset: 3px; }
+.career-next { font-size: 16px; }
+
+/* 안내용 세 보기와 다섯 번째 보기는 가로로 놓아 화면 높이에 맞춥니다. */
+#game .career-choices[data-question="q6"] .career-choice,
+#game .career-choices[data-question="q7"] .career-choice:last-child {
+  grid-column: 1 / -1; flex-direction: row; text-align: left; align-items: stretch;
+}
+.career-choices[data-question="q6"] .career-drawing,
+.career-choices[data-question="q7"] .career-choice:last-child .career-drawing {
+  width: clamp(80px, 24vw, 116px); height: 72px; border: 0;
+}
+.career-choices[data-question="q6"] .career-choice-text,
+.career-choices[data-question="q7"] .career-choice:last-child .career-choice-text { padding-inline: 14px 34px; }
+.career-choices[data-question="q7"] .career-choice:last-child .career-drawing { height: 50px; }
+
+/* 점수가 같은 부스는 색과 그림만 다르고 같은 크기로 보입니다. */
+#game .career-booth { flex-direction: row; align-items: center; background: #fff; text-align: left; }
+.career-booth .career-picture {
+  width: 34%; height: 84px; background: var(--scene); image-rendering: auto;
+}
+.career-booth .career-choice-text { padding-inline: 12px; }
+.career-booth small { font-size: 14px; }
+
+/* 결과의 학과 링크는 공통 결과창에서 만들어 주는 링크를 그대로 사용합니다. */
+.career-summary {
+  display: grid; gap: 10px; background: #fff; border: 2px solid var(--navy); border-radius: 10px;
+  padding: 18px; text-align: center; box-shadow: var(--pixel-shadow);
+}
+.career-match .career-picture {
+  width: 112px; height: 76px; border-radius: 6px; color: var(--accent);
+  background: var(--scene); image-rendering: auto;
+}
+.career-summary .career-progress { color: var(--accent); font-size: 13px; }
+.career-summary .career-activity { margin: 0 auto 4px; font-size: 15px; line-height: 1.55; text-wrap: balance; }
+.career-summary .career-play, #game .career-summary .career-details { width: 100%; min-height: 48px; font-size: 15px; padding: 8px; }
+.career-summary .career-play::before {
+  content: ""; margin-right: 9px; border: 6px solid transparent; border-left: 9px solid #ffdc52; border-right: 0;
+}
+#game .career-summary .career-details { background: #fff; color: var(--navy); }
+#game .career-summary .career-details:hover { background: var(--scene); }
+.career-summary .career-count-help { margin: 8px 0 0; font-size: 13px; }
+.career-summary .career-bars { width: 100%; margin: 0 auto; }
+.career-bar-row .career-bar-track { height: 11px; background: #e9edf5; border-radius: 2px; overflow: hidden; }
+.career-bar-row .career-bar-fill, .career-bar-row.is-leading .career-bar-fill { background: var(--accent); }
+.career-bar-row.is-leading { color: var(--accent); }
+
+@media (min-width: 680px), (max-height: 520px) and (orientation: landscape) {
+  .career-game { grid-template-columns: minmax(0, 1fr) 150px; gap: 18px; }
+  .career-intro, .career-question, .career-choices { grid-column: 1 / -1; }
+  .career-choices { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .career-choices[data-question="q6"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #game .career-choices[data-question="q6"] .career-choice { grid-column: auto; flex-direction: column; text-align: center; }
+  .career-choices[data-question="q6"] .career-drawing { width: 100%; height: 110px; }
+  .career-choices[data-question="q6"] .career-choice-text { padding-inline: 10px; }
+  .career-choices[data-question="q7"] .career-choice:last-child .career-drawing { width: 100px; }
+  .career-choices.career-tie { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  #game .career-booth { flex-direction: column; text-align: center; }
+  .career-booth .career-picture { width: 100%; height: 110px; }
+  .career-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .career-summary > :not(.btn) { grid-column: 1 / -1; }
+}
+@media (min-width: 680px) and (max-width: 824px) {
+  #game .career-choice { font-size: 14px; }
+}
+@media (max-width: 760px) and (min-height: 660px) {
+  #game-body:has(.career-game) { display: flex; flex-direction: column; }
+  .career-game { margin-block: auto; flex: none; }
+}
+@media (max-width: 760px) and (min-height: 780px) {
+  #game-body:has(.career-question:not([hidden]))::before {
+    content: ""; display: block; flex: none; height: 40px; margin: -16px -14px 6px;
+    background: url(../img/games/career/flags.png) center top / 480px auto repeat-x;
+  }
+}
+@media (max-width: 679px) {
+  .career-game { gap: 12px; }
+  .career-title { font-size: 20px; }
+  #game .career-choice { font-size: clamp(14px, 4vw, 16px); }
+  .career-summary { gap: 8px; padding: 12px; }
+  .career-match .career-picture { width: 86px; height: 64px; }
+  .career-summary .career-activity { font-size: 14px; }
+  .career-summary .career-progress { font-size: 12px; }
+}
+@media (max-width: 679px) and (orientation: portrait) {
+  .career-choices.career-tie { grid-template-columns: 1fr; }
+}
+@media (max-width: 679px) and (min-height: 701px) {
+  .career-choices[data-question="q7"][data-picked="yes"] .career-choice:not(:last-child) .career-drawing { height: min(11vh, 95px); }
+}
+@media (max-width: 370px) {
+  #game .career-intro .career-start { padding: 10px; gap: 4px; font-size: 14px; }
+  .career-start span, .career-question .career-progress { font-size: 12px; }
+  .career-choices { gap: 9px; }
+  .career-title { font-size: 18px; }
+  .career-choice-text { padding: 8px 3px; }
+  .career-reply { font-size: 14px; }
+}
+@media (max-height: 700px) {
+  .career-festival { max-width: 420px; margin-bottom: 12px; }
+  .career-game { gap: 10px; }
+  .career-choices[data-picked="yes"] .career-drawing { height: 52px; }
+  .career-choices[data-picked="yes"] .career-choice-text { padding-block: 6px; }
+  .career-reply { padding: 8px 10px 2px; font-size: 14px; }
+  .career-choices[data-question="q7"] .career-choice:last-child .career-drawing { height: 44px; }
+}
+@media (max-height: 620px) and (orientation: portrait) {
+  .career-game { gap: 7px; }
+  .career-choices[data-picked="yes"] .career-drawing { height: 40px; }
+  .career-choices[data-question="q7"][data-picked="yes"] .career-drawing { height: 32px; }
+  .career-choices[data-picked="yes"] .career-choice-text { padding-block: 4px; }
+  .career-next { padding-block: 6px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .career-game { grid-template-columns: minmax(0, 1fr) 116px; gap: 8px; }
+  .career-next { font-size: 14px; padding: 4px; }
+  .career-intro { padding: 0; }
+  .career-festival { display: none; }
+  .career-choices { gap: 8px; }
+  .career-title { font-size: 18px; }
+  .career-choice-text { font-size: 13px; padding: 4px; }
+  .career-drawing, .career-choices[data-question="q6"] .career-drawing { height: 64px; }
+  .career-choices[data-picked="yes"] .career-drawing { height: 40px; }
+  .career-reply { font-size: 13px; }
+  .career-choices[data-question="q7"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  #game .career-choices[data-question="q7"] .career-choice:last-child {
+    grid-column: auto; flex-direction: column; align-items: center; text-align: center;
+  }
+  .career-choices[data-question="q7"] .career-choice:last-child .career-drawing { width: 100%; height: 64px; }
+  .career-choices[data-question="q7"][data-picked="yes"] .career-choice:last-child .career-drawing { height: 40px; }
+  .career-choices[data-question="q7"] .career-choice:last-child .career-choice-text { padding-inline: 4px; }
+}
+
+/* 큰 화면은 추천과 도장·다시 하기 버튼을 나란히 놓습니다. */
+@media (min-width: 840px) {
+  .game-result:has(> .career-summary) {
+    display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    justify-items: center; align-content: center; gap: 6px 24px; padding: 4px 0;
+  }
+  .game-result:has(> .career-summary) > :not(.career-summary) { grid-column: 2; min-width: 0; }
+  .game-result > .career-summary { grid-column: 1; grid-row: 1 / span 7; grid-template-columns: 1fr; gap: 8px; }
+}

@@ -1,32 +1,238 @@
-/* 5층 미술실 「물감 섞기 미션」 (js/game-art.js) */
-.art-game { color-scheme: only light; width: min(100%, 560px); margin: 0 auto; display: grid; gap: 10px; color: #2f3a33; font-size: 14px; }
-.art-game p { margin: 0; }
-.art-intro { line-height: 1.5; }
-.art-rule, .art-round { font-size: 12px; font-weight: 700; color: #4d5c52; }
-.art-board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.art-swatch { margin: 0; display: grid; gap: 6px; padding: 10px; background: #f6f1e4; border: 2px solid #344958; }
-.art-chip { display: block; height: 96px; border: 2px solid #344958; box-shadow: inset 0 0 0 4px #fffdf6; background: #fff; transition: background .25s ease; }
-.art-swatch figcaption { display: grid; gap: 2px; }
-.art-swatch small { font-size: 12px; color: #5b6a60; }
-.art-swatch b { font-size: 15px; }
-.art-mix.is-drop { animation: art-drop .3s ease; }
-@keyframes art-drop { 40% { transform: scale(.96); } }
-.art-drops { font-size: 13px; color: #44524a; }
-.art-paints { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.art-paint { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 6px; font: inherit; font-weight: 700; cursor: pointer; }
-.art-dot { width: 18px; height: 18px; border: 2px solid #2f3a33; border-radius: 50%; flex: none; }
-.art-dot-r { background: #e8402f; } .art-dot-y { background: #f6cf2c; } .art-dot-b { background: #2f6ec8; } .art-dot-w { background: #fff; }
-.art-advice { padding: 8px 10px; background: #e6eee9; border-left: 4px solid #3c7366; font-weight: 650; line-height: 1.5; min-height: 2.6em; }
-.art-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-.art-actions .btn { min-height: 44px; font: inherit; font-weight: 700; cursor: pointer; }
-.art-actions .art-done { margin-left: auto; }
-.art-game button:disabled { opacity: .5; cursor: not-allowed; }
-.art-game button:focus-visible { outline: 3px solid #7141a8; outline-offset: 2px; }
-.art-summary { margin: 0 0 8px; padding: 0; list-style: none; display: grid; gap: 2px; font-size: 14px; }
-.art-summary li:last-child { font-weight: 700; }
-@media (max-width: 480px) {
-  .art-paints { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .art-chip { height: 72px; }
-  .art-actions .art-done { margin-left: 0; flex-basis: 100%; }
+/* 5층 미술실 · 포스터와 두 칸 팔레트 */
+.art-game {
+  --gap: 12px;
+  --accent: #165c4a;
+  display: grid;
+  position: relative;
+  gap: var(--gap);
+  align-items: center;
+  max-width: clamp(360px, 130dvh - 595px, 500px);
+  margin: auto;
+  line-height: 1.4;
+  color: var(--navy);
 }
-@media (prefers-reduced-motion: reduce) { .art-chip { transition: none; } .art-mix.is-drop { animation: none; } }
+.art-game p, .art-game h3 { margin: 0; }
+.art-game > *, .art-tools > * { min-width: 0; }
+.art-game button { touch-action: manipulation; }
+.art-header { display: flex; gap: 10px; align-items: center; }
+.art-round {
+  font: 900 15px/1.5 var(--font-title);
+  padding: 2px 8px;
+  background: #ffdf87;
+  border: 2px solid var(--navy);
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.art-zone { font: 900 clamp(17px, 5vw, 22px)/1.25 var(--font-title); }
+.art-hint {
+  margin-left: auto;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 4px;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.art-print { margin: 0; }
+.art-challenge {
+  margin-top: 6px; text-align: center;
+  font-size: 14px; font-weight: 700; color: var(--accent);
+}
+.art-picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  justify-self: center;
+  image-rendering: pixelated;
+  aspect-ratio: 2;
+  border: 2px solid var(--navy);
+  background: #e1f3fb;
+  border-radius: 4px;
+  box-shadow: var(--pixel-shadow);
+}
+.art-tools { display: grid; gap: var(--gap); align-items: center; }
+.art-swatches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  text-align: center;
+  font-size: 14px; color: #4d5870;
+  margin-bottom: calc(-.85 * var(--gap));
+}
+.art-swatches b { font-size: 16px; color: var(--navy); }
+.art-game.is-perfect .art-score { color: var(--accent); }
+.art-game.is-perfect .art-score::before { content: '✓ '; }
+.art-palette {
+  position: relative;
+  aspect-ratio: 160 / 44;
+  width: 100%;
+  max-width: 420px;
+  justify-self: center;
+}
+.art-palette::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: url('../img/games/art/palette.png?v=20261214') 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+.art-target, .art-mix {
+  position: absolute; top: 9%;
+  width: 38%; height: 75%;
+  border-radius: 50%;
+}
+.art-target { left: 8%; }
+.art-mix { right: 8%; }
+.art-mix.is-empty { background: repeating-linear-gradient(135deg,#eeeaf6 0 6px,white 6px 10px); }
+
+/* 네 가지 물감 통. 색과 무관하게 통마다 다른 무늬, 물감 이름, 방울 수를 함께 표시합니다. */
+.art-paints {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 8px;
+}
+.art-paint {
+  display: grid;
+  grid-template-columns: auto auto;
+  place-content: center;
+  align-items: center;
+  column-gap: 5px;
+  padding: 2px 2px 7px;
+  border: 2px solid var(--navy); border-radius: 5px;
+  background: linear-gradient(white 68%, var(--tone) 68%);
+  color: var(--navy);
+  font-size: 15px; font-weight: 700;
+  box-shadow: 0 3px var(--navy);
+}
+.art-paint[data-paint="r"] { --tone: #ffdfdc; }
+.art-paint[data-paint="y"] { --tone: #fff1a8; }
+.art-paint[data-paint="b"] { --tone: #d4eaff; }
+.art-paint[data-paint="w"] { --tone: #eef0fa; }
+.art-jar {
+  grid-column: 1/-1; justify-self: center;
+  width: clamp(44px, 15vw, 72px); height: auto;
+  image-rendering: pixelated; pointer-events: none;
+  transform-origin: center bottom;
+}
+.art-count {
+  font-weight: 700; line-height: 1.25;
+  background: #fff; border-radius: 3px;
+  width: 1.3em; text-align: center;
+}
+.art-paint.is-used .art-count { color: white; background: var(--navy); }
+.art-paint:active:enabled { box-shadow: none; transform: translateY(2px); }
+.art-drop {
+  pointer-events: none;
+  position: absolute;
+  top: -8px; left: -8px;
+  width: 16px; height: 16px;
+  border: 2px solid var(--navy);
+  border-radius: 1px 50% 50%;
+}
+.art-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 2.8em;
+  color: var(--accent);
+  font-size: 15px;
+}
+.art-drops { flex: none; color: #4d5870; font-size: 13px; }
+.art-actions { display: grid; grid-template-columns: 1.1fr .8fr 1.4fr; gap: 8px; }
+.art-actions .btn { padding: 12px 4px; font-size: 15px; }
+.art-actions .art-done { font: 900 17px/1.3 var(--font-title); }
+#game .art-game.is-perfect .art-done { background: var(--accent); }
+@media (min-width: 920px) and (hover: hover) {
+  .art-paint { position: relative; }
+  .art-paint::before {
+    content: attr(aria-keyshortcuts);
+    position: absolute; top: 3px; left: 5px;
+    font-size: 12px; color: #536079;
+  }
+}
+@media (hover:hover) {
+  .art-paint:hover:enabled { background: var(--tone); }
+  .art-hint:hover:enabled { color: var(--navy); }
+}
+
+/* 완성한 포스터와 저장 링크 */
+.art-summary { display: grid; gap: 9px; width: min(100%, 430px); font-size: 14px; }
+.art-save { display: grid; justify-items: center; gap: 9px; text-decoration: none; }
+.art-photo { width: 100%; height: auto; border: 1px solid var(--navy); image-rendering: pixelated; }
+.art-save .btn { min-height: 44px; font-size: 15px; }
+.art-scores {
+  display: flex; justify-content: center; flex-wrap: wrap;
+  gap: 8px 12px; list-style: none; padding: 0; margin: 0;
+}
+.art-detail { display: inline-flex; align-items: center; gap: 5px; }
+.art-detail::before {
+  content: ''; width: 14px; height: 14px;
+  background: var(--paint);
+  border: 1px solid var(--navy); border-radius: 50%;
+}
+
+@media (min-width: 761px), (min-width: 530px) and (max-height: 640px) {
+  .art-game {
+    max-width: none;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    grid-template-rows: auto 1fr;
+    gap: var(--gap) 24px;
+  }
+  .art-tools { grid-column: 2; grid-row: 1/3; }
+  .art-print { align-self: start; }
+}
+@media (max-width: 760px) {
+  #game:has(.art-game) .game-story { display: none; }
+  #game:has(.art-game) .game-body { background: #fff9ef; }
+}
+@media (max-height: 760px) {
+  .art-game { --gap: 9px; }
+  .art-jar { width: clamp(44px, 14vw, 62px); }
+  .art-swatches { font-size: 13px; }
+  .art-swatches b { font-size: 15px; }
+  .art-status { font-size: 14px; }
+  .art-actions .btn { padding: 10px 4px; }
+}
+@media (max-height: 690px), (max-width: 359px) {
+  #game:has(.art-game) .game-story, #game:has(.art-game) .game-head .eyebrow { display: none; }
+  #game:has(.art-game) .game-head { padding: 2px 6px 2px 12px; }
+  #game:has(.art-game) .game-body { padding: 6px 10px; }
+  .art-game { --gap: 6px; }
+  .art-header { gap: 6px; }
+  .art-challenge { font-size: 12px; }
+  .art-zone { font-size: 16px; }
+  .art-round { padding: 2px 6px; font-size: 13px; }
+  .art-hint { font-size: 13px; padding: 3px; }
+  .art-swatches { font-size: 12px; }
+  .art-swatches b { font-size: 14px; }
+  .art-paints, .art-actions { gap: 6px; }
+  .art-paint { padding: 2px 2px 5px; font-size: 13px; }
+  .art-jar { width: 44px; }
+  .art-status { font-size: 13px; }
+  .art-drops { font-size: 12px; }
+  .art-actions .btn { font-size: 14px; padding: 7px 3px; }
+  .art-actions .art-done { font-size: 15px; }
+}
+@media (max-height: 690px) and (max-width: 760px) and (min-height: 641px),
+       (max-height: 640px) and (max-width: 529px) {
+  .art-game { max-width: clamp(300px, 130dvh - 446px, 480px); }
+}
+@media (max-height: 567px) and (max-width: 529px) {
+  .art-game { --gap: 4px; }
+  .art-picture { width: clamp(170px, 200dvh - 765px, 100%); margin-inline: auto; }
+  .art-palette { max-width: 242px; }
+  .art-jar { width: 38px; }
+  .art-paint { padding: 1px 2px 4px; }
+}
+@media (max-height: 640px) and (min-width: 530px) {
+  .art-game { column-gap: 14px; }
+  .art-zone { font-size: 15px; }
+  .art-hint, .art-swatches b, .art-actions .btn { font-size: 12px; }
+  .art-header { gap: 4px; }
+  .art-jar { width: 38px; }
+  .art-palette { max-width: clamp(245px, 360dvh - 872px, 410px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .art-paint:active:enabled { transform: none; }
+}

@@ -1,4 +1,4 @@
-/* Short cues for the two arcade games, using the music room's synthesizer. */
+/* Short cues for arcade games, using the music room's synthesizer. */
 (() => {
   const preference = 'gch-tour-arcade-sound';
   const effects = {

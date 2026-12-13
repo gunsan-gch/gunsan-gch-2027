@@ -1,0 +1,158 @@
+/* 치즈의 쉬는 시간 — 그림 원본은 352×236, 작은 세로 화면은 284×268 */
+.rush {
+  --frame: #293650;
+  width: min(100%, 704px, max(320px, 132dvh - 452px));
+  margin: auto;
+  display: grid;
+  gap: 10px;
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+}
+.rush p { margin: 0; text-align: center; font-size: 14px; line-height: 1.5; }
+.rush .rush-best { font-size: 13px; color: #664528; }
+.rush-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  gap: 6px;
+  border-bottom: 2px dashed #d3caba;
+}
+.rush-hud strong, .rush-hud b { font: 900 clamp(17px, 4.3vw, 23px)/1.2 var(--font-title); }
+.rush-chain { color: #714b45; }
+.rush-chain.is-hot { color: #bb3918; }
+.rush-count { display: flex; align-items: center; font-size: 15px; font-weight: 700; gap: 4px; }
+.rush-count i {
+  width: 35px; height: 24px;
+  background: url("../img/games/rush/sprites.png") -3px -56px;
+  image-rendering: pixelated;
+}
+.rush-scene {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border: 3px solid var(--frame);
+  background: #72c9ef;
+  box-shadow: 0 3px 0 #cfbea0;
+  border-radius: 6px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.rush-scene canvas { display: block; width: 100%; height: auto; touch-action: none; image-rendering: pixelated; }
+.rush-scene span { pointer-events: none; }
+.rush-clock, .rush-zone, .rush-notice {
+  position: absolute;
+  top: 8px;
+  padding: 4px 9px;
+  font: 900 clamp(13px,3.6vw,18px)/1.3 var(--font-title);
+  color: #fff;
+  background: var(--frame);
+  border-radius: 4px;
+  box-shadow: 0 2px 0 #fffadc;
+}
+.rush-zone { left: 8px; }
+.rush-clock { right: 8px; min-width: 4em; text-align: center; }
+.rush-notice {
+  top: auto;
+  bottom: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  color: #33273e;
+  background: #ffdc71;
+  border: 2px solid var(--frame);
+  box-shadow: 0 2px 0 var(--frame);
+}
+.rush-time {
+  position: absolute;
+  inset: auto 0 0;
+  border-top: 2px solid var(--frame);
+  height: 9px;
+  background: var(--frame);
+}
+.rush-time i { display: block; height: 100%; background: #ffdc71; transform-origin: left; }
+.rush-controls { margin-top: 4px; display: flex; gap: 8px; }
+#game .rush-controls .btn {
+  touch-action: manipulation;
+  user-select: none; -webkit-user-select: none;
+  font: 900 clamp(17px,4vw,21px)/1.3 var(--font-title);
+  min-height: 54px;
+  padding: 8px 12px;
+}
+#game .rush-controls .rush-jump {
+  flex: 1;
+  box-shadow: 0 3px 0 var(--frame);
+}
+#game .rush-controls .rush-jump.is-go {
+  color: #34263b;
+  background: #ffdc71;
+}
+#game .rush-controls .rush-jump:active { translate: 0 2px; box-shadow: none; }
+#game .rush-controls .rush-pause { font: 700 15px/1.25 var(--font); min-width: 72px; }
+.rush :focus-visible { outline: 3px solid #297dcd; outline-offset: 3px; }
+.rush-summary { width: 100%; }
+.rush-summary canvas {
+  width: 100%;
+  max-width: max(320px, 64dvh);
+  margin-inline: auto;
+  height: clamp(72px, min(14dvh, 22vw), 108px);
+  display: block;
+  border: 2px solid var(--navy);
+  border-radius: 6px;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+.rush-result {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 1em;
+  margin: 5px auto 0;
+  color: var(--navy);
+  font-size: 14px;
+  line-height: 1.55;
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  #game-body:has(.rush) { display: flex; }
+  .rush { width: min(100%, max(264px, 140dvh - 434px)); gap: 12px; padding-bottom: clamp(0px, 38dvh - 292px, 5dvh); }
+  #game .rush-controls .btn { min-height: 60px; }
+}
+@media (max-width: 380px), (max-height: 710px) {
+  .rush { gap: 7px; padding-bottom: 0; }
+  .rush-hud { min-height: 32px; }
+  .rush-count { font-size: 13px; }
+  .rush-count i { display: none; }
+  .rush p { font-size: 13px; }
+  #game .rush-controls .btn { min-height: 48px; }
+}
+@media (max-height: 590px) and (orientation: landscape) {
+  .rush {
+    width: min(100%, 704px, 220px + max(200px, 140dvh - 165px));
+    grid-template-columns: minmax(0,1fr) min(30%, 210px);
+    grid-template-rows: auto auto auto auto;
+    align-items: center;
+    gap: 5px 12px;
+  }
+  .rush-scene { grid-column: 1; grid-row: 1/5; }
+  .rush-hud { display: grid; grid-template-columns: 1fr; justify-items: center; border: none; gap: 1px; }
+  .rush-count { font-size: 13px; }
+  .rush-count i { display: none; }
+  .rush-controls { margin-top: 0; gap: 5px; flex-wrap: wrap; }
+  #game .rush-controls .btn { padding: 4px 6px; font-size: 15px; min-height: 44px; }
+  #game .rush-controls .rush-pause { min-width: 48px; font-size: 13px; }
+  .rush p { font-size: 12px; line-height: 1.4; }
+}
+@media (max-height: 560px) and (orientation: portrait) {
+  #game:has(.rush) .game-story, .rush-best { display: none; }
+  #game:has(.rush) .game-head { padding-block: 2px; }
+  #game:has(.rush) .eyebrow { display: none; }
+  .rush { width: min(100%, max(218px, 143dvh - 313px)); }
+}
+@media (max-height: 400px) and (orientation: portrait) {
+  .rush-hud, .rush #rush-help { display: none; }
+}
+@media (max-height: 365px) and (orientation: landscape) {
+  .rush .rush-best { display: none; }
+}

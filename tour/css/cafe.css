@@ -1,0 +1,79 @@
+/* 손님과 조리대, 재료를 한 화면에 배치합니다. */
+#game:has(.cafe) .game-body { background: #fffaef; }
+.cafe { --berry: #9b2f52; --latte: #552c2b; color: var(--latte); }
+.cafe-order { color: var(--latte); }
+.cafe-bubble { box-shadow: 0 3px #ecd6bf; border-radius: 10px; }
+.cafe-stage { border-radius: 12px; overflow: hidden; border-color: var(--latte); }
+.cafe-cup { background: #fffaf1db; border-radius: 5px; }
+.cafe-cup-hint { color: var(--latte); }
+.cafe-layer { min-height: 0; }
+.cafe-layers { min-height: 0; }
+.cafe-cup[data-cup="ice"] { background: #f5feffcf; border-radius: 5px 5px 15px 15px; }
+.cafe-cup[data-cup="mug"] { border-radius: 4px 4px 18px 18px; }
+.cafe-layers { overflow: hidden; border-radius: inherit; }
+.cafe-finished { filter: drop-shadow(0 5px 2px #4c210e35); }
+.cafe-message { color: #72361c; line-height: 1.35; }
+#game .btn.cafe-ing { position: relative; border-radius: 10px; box-shadow: 0 2px #d2bea4; }
+#game .btn.cafe-ing[aria-pressed="true"] { outline: 0; box-shadow: 0 2px #145347; border-color: #145347; }
+#game .btn.cafe-ing[aria-pressed="true"]::after {
+  content: '✓'; position: absolute; top: 4px; right: 4px; width: 17px; height: 17px; line-height: 17px;
+  background: #145347; color: white; font-size: 12px; font-weight: 800; border-radius: 50%;
+}
+#game .btn.cafe-ing.is-next, #game .btn.cafe-serve.is-next {
+  border-color: var(--berry); box-shadow: inset 0 0 0 3px #ffe0a1, 0 2px var(--berry);
+}
+.cafe-ing.is-next::before {
+  content: '▼'; position: absolute; left: 5px; top: 2px; color: var(--berry); font-size: 13px;
+}
+.cafe-stage:has(.cafe-finished:not([hidden])) + .cafe-message { color: #155d43; }
+.cafe-actions .btn { font-size: 15px; font-weight: 700; padding: 8px; }
+@media (prefers-reduced-motion: no-preference) {
+  .cafe-ing.is-next::before { animation: point-next .65s ease-in-out infinite alternate; }
+  @keyframes point-next { to { transform: translateY(4px); } }
+  .cafe-finished:not([hidden]) { animation: cafe-pop .35s ease-out; }
+  @keyframes cafe-pop { from { transform: translateY(6px) scale(.85) rotate(-6deg); } }
+}
+@media (max-width:760px) and (min-height:501px), (max-width:520px) and (orientation:portrait) {
+  #game:has(.cafe) .game-story { display: none; }
+  #game:has(.cafe) .game-body { padding: 10px; }
+  .cafe { gap: 8px; }
+  .cafe-top {
+    grid-template-columns: 66px minmax(0,1fr); gap: 6px 10px;
+    grid-template-areas: "customer bubble" "score score";
+  }
+  .cafe-score { line-height: 1.1; }
+  .cafe-bubble { padding: 6px 10px; }
+  .cafe-order { font-size: 15px; }
+  .cafe-tray { gap: 7px; }
+  .cafe-tray-help { text-align:center; }
+  .cafe-stage { height: clamp(112px, 100dvh - 532px, 255px); padding-bottom: 10px; }
+  .cafe-finished { width: auto; height: 92%; max-height: 166px; }
+  .cafe-cup { height: min(82%,114px); width: 70px; }
+  .cafe-cup[data-cup="mug"] { height: min(74%,96px); }
+  .cafe-ing { gap: 2px; padding: 3px 1px; min-height: clamp(54px,9.5dvh,82px); }
+  .cafe-ing img, .cafe-ing-emoji { width: clamp(30px,5dvh,42px); height:auto; }
+  .cafe-actions { gap: 6px; flex-wrap: nowrap; }
+  .cafe-actions .btn { padding: 6px 3px; font-size: 14px; min-height: 46px; }
+}
+@media (max-height:660px) and (orientation:portrait) {
+  #game:has(.cafe) .game-head { padding: 1px 3px 1px 12px; }
+  #game:has(.cafe) .game-head .eyebrow { display: none; }
+  .cafe { gap: 5px; }
+  .cafe-top { grid-template-areas: "customer bubble" "customer score"; gap: 2px 8px; }
+  .cafe-bubble { padding: 4px 8px; }
+  .cafe-who { display: none; }
+  .cafe-order { font-size: 13px; }
+  .cafe-stars { font-size: 18px; }
+  .cafe-tray-help { display: none; }
+  .cafe-message { font-size: 13px; min-height: 19px; }
+  .cafe-actions .btn { font-size: 13px; }
+}
+@media (orientation:landscape) and (max-height:500px) {
+  #game:has(.cafe) .game-story { display:none; }
+  .cafe-tray .cafe-ing { flex-direction:column; justify-content:center; align-items:center; padding:2px; gap:1px; min-height:52px; }
+  .cafe-stage { height: clamp(76px,100dvh - 240px,160px); }
+  .cafe-finished, .cafe-cup { max-height: 95%; }
+  .cafe-actions .btn { padding: 4px 2px; font-size:12px; }
+  .cafe-actions { flex-wrap:nowrap; }
+  .cafe-cup[data-cup="mug"] { max-height:85%; }
+}

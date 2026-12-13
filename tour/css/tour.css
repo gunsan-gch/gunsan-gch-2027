@@ -4,12 +4,6 @@
    ========================================================================= */
 
 @font-face {
-  font-family: "CookieRun";
-  font-weight: 900;
-  font-display: swap;
-  src: url("../../assets/fonts/CookieRun-Black.otf") format("opentype");
-}
-@font-face {
   font-family: "Elice DX Neolli";
   font-weight: 100 599;
   font-display: swap;
@@ -39,7 +33,7 @@
   --focus: #e08a1e;
   --pixel-shadow: 3px 3px 0 rgba(20, 40, 90, .18);
   --font: "Elice DX Neolli", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", "Noto Sans KR", system-ui, sans-serif;
-  --font-title: "CookieRun", var(--font);
+  --font-title: var(--font);
 }
 
 *, *::before, *::after { box-sizing: border-box; }

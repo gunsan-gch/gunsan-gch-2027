@@ -857,6 +857,7 @@
 
   // Add-on adapter: reuses the original movement, camera, scenes and room flow.
   window.tourAddonHost = {
+    initialHash: location.hash, // 기본 도착지 #outdoor를 기록하기 전, 직접 연 층 링크만 구분
     scene: () => scene?.id,
     atRoom: (sceneId, anchor) => switchScene(sceneId, { spawn: anchor, quiet: true, via: 'room_link' }),
     position: () => ({x:motion.x,y:motion.y,facing:motion.facing,frame:motion.frame,moving:motion.moving}),
@@ -886,8 +887,37 @@
   if (tourTrack.live) window.gchClassRoute?.mark('tour');   // 수업 경로 2단계 (입학안내를 거친 같은 방문일 때만 이어짐)
   if (target) openRoom(target, null);
 
-  // 다른 층 그림은 화면이 한가할 때 미리 받아 둡니다.
-  const preload = () => ORDER.forEach(id => { new Image().src = SCENES[id].image; });
-  if ('requestIdleCallback' in window) requestIdleCallback(preload, { timeout: 4000 });
-  else setTimeout(preload, 2500);
+  // 휴대폰에서 오락실이나 게임 하나만 열 때 나머지 다섯 층을 미리 내려받지 않습니다.
+  // 지도를 탐색할 때만 근처 층 한두 개를 낮은 우선순위로 준비합니다.
+  const connection = window.navigator?.connection;
+  if (!connection?.saveData && !['slow-2g','2g'].includes(connection?.effectiveType)) {
+    const loaded = new Set();
+    let scheduled = false;
+    function nearby() {
+      scheduled = false;
+      if (document.hidden || document.querySelector('dialog[open]')) return;
+      const index = ORDER.indexOf(scene.id);
+      if (index < 0) return;
+      loaded.add(scene.id);
+      for (const id of [ORDER[index - 1], ORDER[index + 1]]) {
+        if (!id || loaded.has(id)) continue;
+        loaded.add(id);
+        const preview = new Image();
+        preview.fetchPriority = 'low';
+        preview.src = SCENES[id].image;
+      }
+    }
+    function schedule() {
+      if (scheduled) return;
+      scheduled = true;
+      setTimeout(() => {
+        if ('requestIdleCallback' in window) requestIdleCallback(nearby, { timeout: 4000 });
+        else nearby();
+      }, 1200);
+    }
+    document.addEventListener('tour:scene', schedule);
+    document.addEventListener('close', schedule, true);
+    document.addEventListener('visibilitychange', schedule);
+    schedule();
+  }
 })();

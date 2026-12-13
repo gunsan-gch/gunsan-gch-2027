@@ -1,4 +1,4 @@
-/* 도장 9종·학과 배지 4종·완성 음료 3종. 기존 pixel.mjs 팔레트 확장.
+/* 도장 9종·학과 배지 4종. 완성 음료 7종은 make_cafe_game_art.mjs에서 생성합니다. 기존 pixel.mjs 팔레트 확장.
  * node tour/tools/make_reward_game_art.mjs [출력 img/games 폴더]
  * 모두 48×48 투명 PNG. 글자·그라데이션·안티앨리어싱 없음.
  */
@@ -103,26 +103,6 @@ function output(folder,name,c,description) {
 }
 for(const [id,[draw,fill]] of Object.entries(stamps)){const c=medal(fill);draw(c);output('stamps',id,c,`게임별 도장 ${id}`);}
 for(const [id,[draw,fill]] of Object.entries(departments)){const c=medal(fill);draw(c);output('departments',id,c,`학과 픽셀 배지 ${id}`);}
-function coldDrink(latte=false) {
-  const c=canvas(48,48);rect(c,25,3,3,28,C.N);rect(c,26,3,1,28,C.R);
-  box(c,10,11,28,4,C.N);rect(c,11,12,26,2,C.I);
-  for(let y=15;y<41;y++){const inset=Math.floor((y-15)/8);rect(c,12+inset,y,24-inset*2,1,C.N);rect(c,13+inset,y,22-inset*2,1,latte?(y<23?C.K:C.T):C.K);}
-  rect(c,16,41,16,2,C.N);rect(c,14,17,2,13,C.W);rect(c,17,34,2,5,C.L);
-  for(const [x,y] of [[18,17],[26,19],[21,25]]) {box(c,x,y,6,5,C.L,C.B);rect(c,x+1,y+1,3,1,C.I);}
-  if(latte){rect(c,19,33,12,4,C.M);rect(c,20,37,10,2,C.T);}
-  return c;
-}
-function hotDrink() {
-  const c=canvas(48,48);box(c,31,19,11,14,C.E);rect(c,34,22,5,8,C.I);
-  box(c,10,17,24,21,C.E);rect(c,12,19,20,5,C.T);rect(c,13,25,18,9,C.P);
-  rect(c,11,38,22,2,C.N);rect(c,6,41,33,2,C.N);rect(c,10,40,26,1,C.A);
-  rect(c,17,21,10,2,C.M);rect(c,20,20,4,4,C.M);
-  for(const x of [16,25]) {line(c,x,13,x-2,10,C.A,2);line(c,x-2,10,x,6,C.A,2);}
-  return c;
-}
-output('cafe','drink-americano',coldDrink(),'완성 아이스 아메리카노');
-output('cafe','drink-hot-latte',hotDrink(),'완성 따뜻한 카페라떼');
-output('cafe','drink-vanilla-latte',coldDrink(true),'완성 아이스 바닐라라떼');
 if(!process.argv[2]) {
   const path=join(ROOT,'img/ASSET-SOURCES.json');const doc=JSON.parse(readFileSync(path,'utf8'));
   for(const {path:p,description} of generated) doc.sources[p]={output:p,kind:'game',description:`${description} — make_reward_game_art.mjs, 공통 팔레트의 48×48 투명 픽셀아트 (2026-11-15)`,sha256:createHash('sha256').update(readFileSync(join(ROOT,'img',p))).digest('hex')};

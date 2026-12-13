@@ -1,0 +1,172 @@
+/* 조리제빵실. 반죽부터 진열까지 버튼과 눈금은 같은 자리에 둡니다. */
+#game:has(.bakery-game) { width: min(920px,100%); margin-inline: auto; }
+#game-body:has(.bakery-game) { display: grid; grid-template-columns: minmax(0,1fr); align-content: safe center; }
+.bakery-game {
+  --brown: #5e3030; --crust: #9c4426; --lemon: #ffcf53; --light: #fff8dd;
+  --clock: #153b46; --line: #d7a570; --gap: 12px;
+  width: 100%; margin: auto; isolation: isolate; overflow: hidden;
+  border: 3px solid var(--brown); border-radius: 10px; box-shadow: 0 4px #be7b50;
+  display: grid; grid-template-columns: minmax(0,1fr); background: var(--light); color: var(--brown);
+  line-height: 1.35; font-variant-numeric: tabular-nums; user-select: none;
+}
+.bakery-game :is(ol,p,dl,dt,dd,h3) { margin: 0; }
+.bakery-progress {
+  display: grid; grid-template-columns: repeat(3,1fr); padding: 0; list-style: none;
+  border-bottom: 2px solid var(--brown); background: #f9e1b3;
+}
+.oven-step {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  gap: clamp(6px,1.8vw,12px); padding: 9px 1px; color: #865031;
+}
+.oven-step + .oven-step { border-left: 1px solid var(--line); }
+.oven-step i {
+  width: clamp(28px,9vw,45px); aspect-ratio: 1; flex: none; image-rendering: pixelated;
+  background: url(../img/games/bakery/steps.png) no-repeat calc(var(--step) * 50%) 0 / 300% 100%;
+}
+.oven-step strong { display: block; font-size: clamp(14px,4.1vw,18px); }
+.oven-step .bakery-stars { display: block; font: 900 clamp(13px,3.65vw,17px)/1.2 var(--font); }
+.oven-step.is-current { background: #fff5cd; color: var(--brown); box-shadow: inset 0 -5px #ef8a30; }
+.oven-step.is-done { background: #e1f1cc; color: #235f50; }
+.oven-step.is-done .bakery-stars { color: #ae4c1e; }
+.oven-scene {
+  position: relative; align-self: center; aspect-ratio: 208/126; width: 100%;
+  background: #ffc485 url(../img/games/bakery/kitchen.png) no-repeat 0 calc(var(--scene,0) * 100% / 3) / 100% 400%;
+  image-rendering: pixelated;
+}
+.bakery-bread {
+  position: absolute; left: calc(48 / 208 * 100%); top: calc(16 / 126 * 100%);
+  width: calc(112 / 208 * 100%); height: calc(96 / 126 * 100%);
+  background: url(../img/games/bakery/dough-frames.png) no-repeat calc(var(--column,0) * 100% / 15) calc(var(--row,0) * 100% / 6) / 1600% 700%;
+  image-rendering: pixelated; transform-origin: 50% 91%;
+}
+.oven-panel {
+  min-width: 0; padding: var(--gap); border-top: 2px solid var(--brown);
+  display: grid; grid-template-columns: minmax(0,1fr); gap: var(--gap); align-content: center;
+  container-type: inline-size;
+  background: var(--light);
+}
+.oven-order { display: flex; gap: 6px; justify-content: flex-start; align-items: center; }
+.oven-order img { width: clamp(36px,12cqw,48px); height: auto; image-rendering: pixelated; }
+.oven-order h3 { font: 900 clamp(17px,6.1cqw,23px)/1.2 var(--font-title); }
+.oven-score { margin-left: auto; color: #146253; font: 900 clamp(15px,5.35cqw,20px)/1 var(--font-title); }
+.bakery-clock {
+  position: relative; padding: 10px 12px 15px; color: #fff;
+  border: 2px solid var(--brown); border-radius: 8px; box-shadow: 0 3px #dfa568, inset 0 4px #0e2532;
+  background: var(--clock);
+}
+.bakery-clock dl { display: grid; grid-template-columns: 1fr 1fr; text-align: center; }
+.bakery-clock dl > div + div { border-left: 1px dashed #81aca1; }
+.bakery-clock dt { font-size: clamp(13px,3.8vw,15px); font-weight: 700; }
+.bakery-clock dd { font: 900 clamp(24px,9.5cqw,38px)/1.24 var(--font-title); white-space: nowrap; }
+.bakery-clock .bakery-target { color: var(--lemon); }
+.bakery-clock.is-near .bakery-time { color: #70f5b3; }
+.bakery-clock.is-late .bakery-time { color: #ffaf92; }
+.oven-track {
+  height: 18px; position: relative; margin: 13px 4px 0;
+  background: repeating-linear-gradient(to right, #47707a 0 8px, #5f8790 8px 10px);
+  border: 2px solid #0b1d2a; border-radius: 3px;
+}
+.oven-zone {
+  position: absolute; left: calc(var(--goal) - var(--half)); width: calc(2 * var(--half));
+  height: 100%; background: var(--lemon); border-inline: 1px solid #fff8c2;
+}
+.oven-zone::after {
+  position: absolute; content: ""; left: calc(50% - 1px); top: -4px;
+  width: 2px; height: calc(100% + 8px); background: #ae441c; box-shadow: 0 0 0 1px #fff4ab;
+}
+.oven-pointer {
+  position: absolute; top: -4px; bottom: -4px; left: 0; width: 4px; transform: translateX(-50%);
+  background: white; box-shadow: 0 0 0 2px #341922;
+}
+.oven-pointer::before {
+  content: ""; position: absolute; left: -4px; top: -4px; width: 12px; height: 6px;
+  background: #ff8263; box-shadow: 0 0 0 2px #341922;
+}
+.bakery-clock.is-covered .oven-pointer, .bakery-clock.is-covered .oven-zone { display: none; }
+.bakery-clock.is-covered .oven-track {
+  background: repeating-linear-gradient(45deg,#49767e 0 8px,#2c5764 8px 16px);
+}
+.oven-note {
+  display: grid; align-content: center; text-align: center; min-height: 50px;
+  font-size: clamp(12px,4.4cqw,15px);
+}
+.oven-note strong { display: block; margin-bottom: 3px; font-size: clamp(14px,5.3cqw,19px); }
+.oven-note .bakery-error { color: var(--crust); }
+.oven-note span { display: block; color: #644435; }
+#game .bakery-button {
+  display: flex; gap: 10px; width: 100%; padding: 8px; min-height: 62px;
+  font: 900 clamp(19px,6.8cqw,25px)/1.3 var(--font-title); touch-action: manipulation;
+}
+#game .bakery-button:focus-visible { outline: 3px solid #b64e21; outline-offset: 2px; }
+#game .bakery-button:active { transform: translateY(2px); box-shadow: none; }
+.bakery-button kbd { display: none; font: 700 12px/1.25 var(--font); border: 1px solid; padding: 2px 4px; border-radius: 4px; }
+.bakery-summary { width: min(100%,420px); color: var(--navy); text-align: center; }
+.bakery-total { font: 900 clamp(20px,5vw,28px)/1.3 var(--font-title); }
+.bakery-detail {
+  display: grid; grid-template-columns: repeat(3,1fr); margin: 5px 0;
+  font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums;
+}
+.bakery-detail > div + div { border-left: 1px dashed var(--line-strong); }
+.bakery-detail strong { display: block; font: 900 17px/1.5 var(--font-title); }
+.bakery-detail small { font-size: 12px; color: var(--muted); }
+
+@media (hover: hover) and (pointer: fine) and (min-width: 650px) {
+  .bakery-button kbd { display: inline; }
+}
+@media (min-width: 760px) {
+  .bakery-game { grid-template-columns: minmax(0,1.43fr) minmax(0,1fr); background: #df9655; }
+  .bakery-progress { grid-column: 1 / -1; }
+  .oven-panel { border: 0; border-left: 2px solid var(--brown); }
+  .oven-scene { height: 100%; aspect-ratio: auto; min-height: min(33vw,305px); }
+}
+@media (max-width: 759px) {
+  #game:has(.bakery-game) { width: 100%; }
+  #game-body:has(.bakery-game) { padding: 8px; }
+  .bakery-game { max-width: min(550px,59dvh); }
+}
+@media (max-height: 735px), (max-width: 759px) and (max-height: 820px) {
+  .bakery-game { --gap: 8px; }
+  .oven-step { padding-block: 5px; }
+  .oven-step i { width: 32px; }
+  .oven-order img { width: 34px; }
+  .bakery-clock { padding-block: 7px 10px; }
+  .oven-track { margin-top: 10px; height: 16px; }
+  .oven-note { min-height: 45px; }
+  #game .bakery-button { min-height: 54px; }
+}
+@media (max-height: 760px) {
+  #game:has(.bakery-game) .game-head .eyebrow { display: none; }
+  #game:has(.bakery-game) .game-head { padding-block: 2px; }
+}
+@media (max-height: 660px) {
+  #game:has(.bakery-game) .game-story { display: none; }
+}
+@media (max-height: 550px) {
+  .oven-order { display: none; }
+}
+@media (max-height: 560px) and (orientation: landscape) and (min-width: 500px) {
+  #game-body:has(.bakery-game) { padding: 5px 8px; }
+  .bakery-game { max-width: none; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); --gap: 7px; }
+  .bakery-progress { grid-column: 1 / -1; }
+  .oven-step { gap: 8px; padding-block: 4px; }
+  .oven-step > span { display: flex; gap: 6px; align-items: center; }
+  .oven-step strong { font-size: 15px; }
+  .oven-step .bakery-stars { font-size: 14px; }
+  .oven-scene { height: 100%; min-height: min(30vw,100dvh - 120px,260px); aspect-ratio: auto; }
+  .oven-panel { border: 0; border-left: 2px solid var(--brown); padding: 8px; }
+  .oven-order { display: none; }
+  .bakery-clock { padding: 5px 8px 9px; }
+  .bakery-clock dd { font-size: 24px; }
+  .bakery-clock dt { font-size: 12px; }
+  .oven-track { height: 13px; }
+  .oven-note { font-size: 12px; min-height: 40px; }
+  .oven-note strong { font-size: 15px; }
+  #game .bakery-button { min-height: 50px; font-size: 18px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bakery-game[data-phase="stopped"] .bakery-bread { animation: oven-pop .32s ease-out; }
+  @keyframes oven-pop {
+    from { transform: scale(.96,.94); }
+    50% { transform: scale(1.02,1.04); }
+  }
+}

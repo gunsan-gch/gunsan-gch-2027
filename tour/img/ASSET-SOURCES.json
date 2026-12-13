@@ -64,92 +64,92 @@
     "games/cafe/cup-ice.png": {
       "output": "games/cafe/cup-ice.png",
       "kind": "game",
-      "description": "카페 게임 재료 아이콘 — 투명컵 (64×64, tour/tools/make_cafe_game_art.mjs 로 그린 픽셀아트(2026-11-14))",
-      "sha256": "d2d797c132387e36b62c56ff9039cbb0cc7bf20cce4968b136ae62a822ef4f1e"
+      "description": "카페 음료 만들기 · 투명컵 (64×64, tour/tools/make_cafe_game_art.mjs)",
+      "sha256": "66160057c1a1e27d70f76638e3b220c39523f2407326d9b2648ab0138ab03ba3"
     },
     "games/cafe/cup-mug.png": {
       "output": "games/cafe/cup-mug.png",
       "kind": "game",
-      "description": "카페 게임 재료 아이콘 — 머그컵 (64×64, tour/tools/make_cafe_game_art.mjs 로 그린 픽셀아트(2026-11-14))",
-      "sha256": "450b25877d45a9ee79778ff10acc3cb1db832253e539a34f084d7e832ac53fb8"
+      "description": "카페 음료 만들기 · 머그컵 (64×64, tour/tools/make_cafe_game_art.mjs)",
+      "sha256": "d73fed312f70f31614aac9fc6cfa978cd055a8d14628bb1ea4419d08444021bd"
     },
     "games/cafe/ice.png": {
       "output": "games/cafe/ice.png",
       "kind": "game",
-      "description": "카페 게임 재료 아이콘 — 얼음 (64×64, tour/tools/make_cafe_game_art.mjs 로 그린 픽셀아트(2026-11-14))",
-      "sha256": "a9e36f7a4ca3c21389e1b0a0530cb8b58dc2149abebdf7c6c0795469b5ba4e7c"
+      "description": "카페 음료 만들기 · 얼음 (64×64, tour/tools/make_cafe_game_art.mjs)",
+      "sha256": "b0af53941b8ab1c049cb9f27e68dc1cdc78cc161e223916232324deafc767b2c"
     },
     "games/cafe/shot.png": {
       "output": "games/cafe/shot.png",
       "kind": "game",
-      "description": "카페 게임 재료 아이콘 — 에스프레소 샷 (64×64, tour/tools/make_cafe_game_art.mjs 로 그린 픽셀아트(2026-11-14))",
-      "sha256": "cdbc8c9db98596af2d4cd53e042765fdaadcde29f9e9f24f526e8e6c0b6b53c8"
+      "description": "카페 음료 만들기 · 에스프레소 샷 (64×64, tour/tools/make_cafe_game_art.mjs)",
+      "sha256": "b6c6d945a5c2b6def1e906cba2e580c3a37d251c0a6e427eead77674c1363fa6"
     },
     "games/cafe/water.png": {
       "output": "games/cafe/water.png",
       "kind": "game",
-      "description": "카페 게임 재료 아이콘 — 물 (64×64, tour/tools/make_cafe_game_art.mjs 로 그린 픽셀아트(2026-11-14))",
-      "sha256": "276525c4d3bc0f6c52273fc4aee36ae4f75395b800b3d4cc8e7f6c3f38137605"
+      "description": "카페 음료 만들기 · 물 (64×64, tour/tools/make_cafe_game_art.mjs)",
+      "sha256": "31e8f5510e60e5faafd5b56142f747226ef58adbfc29da70637791dec8674e94"
     },
     "games/cafe/milk.png": {
       "output": "games/cafe/milk.png",
       "kind": "game",
-      "description": "카페 게임 재료 아이콘 — 우유 (64×64, tour/tools/make_cafe_game_art.mjs 로 그린 픽셀아트(2026-11-14))",
-      "sha256": "d060d3de38743c6294d2ea3703c0cd6cba80ef9f35ad39a6ab4abb02f736343d"
+      "description": "카페 음료 만들기 · 우유 (64×64, tour/tools/make_cafe_game_art.mjs)",
+      "sha256": "25e27dbd1dfa943388d618ef23e50c3cfce8fa9a4c5181e1b52927c89d25adac"
     },
     "games/cafe/steamed-milk.png": {
       "output": "games/cafe/steamed-milk.png",
       "kind": "game",
-      "description": "카페 게임 재료 아이콘 — 스팀우유 (64×64, tour/tools/make_cafe_game_art.mjs 로 그린 픽셀아트(2026-11-14))",
-      "sha256": "f669ca3c853fee985af002e0114e45fcff1ff315da149636ed6225127cef136d"
+      "description": "카페 음료 만들기 · 스팀우유 (64×64, tour/tools/make_cafe_game_art.mjs)",
+      "sha256": "d8bc1f1dae2f65137d505cf75a17218c84d2bc745302ac7b19f4dd5d834da750"
     },
     "games/cafe/vanilla.png": {
       "output": "games/cafe/vanilla.png",
       "kind": "game",
-      "description": "카페 게임 재료 아이콘 — 바닐라 시럽 (64×64, tour/tools/make_cafe_game_art.mjs 로 그린 픽셀아트(2026-11-14))",
-      "sha256": "4946fa67958ae1b00545b940d0d63743bc3a1b892a797b73421119621ac029e8"
+      "description": "카페 음료 만들기 · 바닐라 시럽 (64×64, tour/tools/make_cafe_game_art.mjs)",
+      "sha256": "7064396a12cbd952ad4db09ee91591aba31b0304bb7106ab1af7a0336c8073d9"
     },
     "games/cafe/strawberry.png": {
       "output": "games/cafe/strawberry.png",
       "kind": "game",
-      "description": "카페 게임 재료 아이콘 — 딸기청 (64×64, tour/tools/make_cafe_game_art.mjs 로 그린 픽셀아트(2026-11-14))",
-      "sha256": "f4212b62021d2dbbdaff09e094f2aecf71e7789660249e1dae794dd777d122fe"
+      "description": "카페 음료 만들기 · 딸기청 (64×64, tour/tools/make_cafe_game_art.mjs)",
+      "sha256": "05878b91e5a7edb3adc9f9ce1e5fe3b28f139196c88a0b58eb5c453988201981"
     },
     "games/cafe/customer-1.png": {
       "output": "games/cafe/customer-1.png",
       "kind": "game",
-      "description": "카페 게임 손님 상반신 — 교복 학생 (128×128, tour/tools/make_cafe_game_art.mjs 로 그린 픽셀아트(2026-11-14))",
-      "sha256": "1d92af7571bb8cd2d8fb38b72b5e43164d60228230b977b6e532e1216de043a0"
+      "description": "카페 음료 만들기 · 교복 학생 (128×128, tour/tools/make_cafe_game_art.mjs)",
+      "sha256": "de5e7623af0382f9f484f7d2c205cbf311808ed4aaa83b509145f1f4945aefbc"
     },
     "games/cafe/customer-2.png": {
       "output": "games/cafe/customer-2.png",
       "kind": "game",
-      "description": "카페 게임 손님 상반신 — 선생님 (128×128, tour/tools/make_cafe_game_art.mjs 로 그린 픽셀아트(2026-11-14))",
-      "sha256": "c254f576c1df1cba8c2bbce0a78d0c72a37d6ff33eda7427282ac699496350bf"
+      "description": "카페 음료 만들기 · 선생님 (128×128, tour/tools/make_cafe_game_art.mjs)",
+      "sha256": "7d7f294e59f25e7a0661e2db99a406b21db890f4cd9053e865463bae7c0c7e69"
     },
     "games/cafe/customer-3.png": {
       "output": "games/cafe/customer-3.png",
       "kind": "game",
-      "description": "카페 게임 손님 상반신 — 학부모 (128×128, tour/tools/make_cafe_game_art.mjs 로 그린 픽셀아트(2026-11-14))",
-      "sha256": "67067c7aca56d5d8878fcbecbcabe9d9fd64e2836407c9fd604feef6e563bd29"
+      "description": "카페 음료 만들기 · 학부모 (128×128, tour/tools/make_cafe_game_art.mjs)",
+      "sha256": "c0f61fbfe7b0e6d30b11c2255ce967288c2e9e9cd02d0f441c8433f13455b27c"
     },
     "games/ai/product-1.png": {
       "output": "games/ai/product-1.png",
       "kind": "game",
-      "description": "AI 광고 게임 상품 — 흰찰쌀보리 쿠키 봉지 (128×128, tour/tools/make_ai_game_art.mjs 로 그린 픽셀아트(2026-11-14))",
-      "sha256": "47336bd9755e903f879a41925e496a6f848032737c34dfeacb5bfcaffbf95f72"
+      "description": "AI 광고 문구 · 흰찰쌀보리 쿠키 봉지 (128×128, tour/tools/make_ai_game_art.mjs)",
+      "sha256": "bfb7306d23ae684b1e9313d720cb6d14419c109bcb2e734577a0c7a4d9c1737d"
     },
     "games/ai/product-2.png": {
       "output": "games/ai/product-2.png",
       "kind": "game",
-      "description": "AI 광고 게임 상품 — 무선 이어폰과 케이스 (128×128, tour/tools/make_ai_game_art.mjs 로 그린 픽셀아트(2026-11-14))",
-      "sha256": "a4ad0854ab2ff7c51518dd889187dd892e01073576106cdc11d642f7b4ee9a60"
+      "description": "AI 광고 문구 · 무선 이어폰과 케이스 (128×128, tour/tools/make_ai_game_art.mjs)",
+      "sha256": "1806bf26c5c10e6ba4af34c43374cfbed26362d6a9acfc9031911c91791fc286"
     },
     "games/ai/product-3.png": {
       "output": "games/ai/product-3.png",
       "kind": "game",
-      "description": "AI 광고 게임 상품 — 보온 텀블러 (128×128, tour/tools/make_ai_game_art.mjs 로 그린 픽셀아트(2026-11-14))",
-      "sha256": "5379458f3896be610f0ad05061d2932ab5a9943514608afcce67efe57f7d4c91"
+      "description": "AI 광고 문구 · 보온 텀블러 (128×128, tour/tools/make_ai_game_art.mjs)",
+      "sha256": "c08a6dc0d7cc61335b77ec7db25bb299edd8f60b88ba1aa4122f8a20e5f9671c"
     },
     "games/ai/ai-bot.png": {
       "output": "games/ai/ai-bot.png",
@@ -160,8 +160,8 @@
     "games/cafe/counter-bg.png": {
       "output": "games/cafe/counter-bg.webp",
       "kind": "game",
-      "description": "카페 게임 카운터 배경 (960×540, 가운데 아래는 컵 자리로 비움, tour/tools/make_cafe_game_art.mjs 로 그린 픽셀아트(2026-11-14) → WebP 변환)",
-      "sha256": "448876c555af7fed8c59bc7b1e35bc0bb8a13ca185f29b76bba82cea9617327f"
+      "description": "카페 음료 만들기 · 카페 게임 카운터 배경 (960×540, tour/tools/make_cafe_game_art.mjs)",
+      "sha256": "b98f848d52559dfce55ab5f392912ed68689a1f628f556e72d79a52e3fbbfd00"
     },
     "games/office/monitor.png": {
       "output": "games/office/monitor.png",
@@ -231,37 +231,32 @@
     "games/bakery/bread-perfect.png": {
       "output": "games/bakery/bread-perfect.png",
       "kind": "game",
-      "description": "세 줄 칼집과 반짝임이 보이는 노릇한 빵",
-      "sha256": "63d20284fa2eb6fb490ead12633d2938a1bc74236af95e8286ae3a0418dfc98a",
-      "generator": "tools/make_bakery_game_art.mjs"
+      "description": "빵 굽기 · 세 줄 칼집과 반짝임이 보이는 노릇한 빵 (128×128, tour/tools/make_bakery_art.mjs)",
+      "sha256": "b833d3d964a746cd19e42377a504ceac37bf5f93adc2464cfb4cc1a27f9724f8"
     },
     "games/bakery/bread-good.png": {
       "output": "games/bakery/bread-good.png",
       "kind": "game",
-      "description": "칼집 두 줄이 벌어진 잘 익은 빵",
-      "sha256": "8ff3cebbcf585fdc1ab2a2f02132d431daaea2ba9ef9d0e7e333c7b7a4ed23e4",
-      "generator": "tools/make_bakery_game_art.mjs"
+      "description": "빵 굽기 · 칼집 두 줄이 벌어진 잘 익은 빵 (128×128, tour/tools/make_bakery_art.mjs)",
+      "sha256": "db8cea68b5584d2b1afdffd7cdeb983646c9f2740168dd47ab7d05669a8642aa"
     },
     "games/bakery/bread-okay.png": {
       "output": "games/bakery/bread-okay.png",
       "kind": "game",
-      "description": "한쪽이 눌리고 부분적으로 구운 빵",
-      "sha256": "f2fadcf325b92159525aea98b5f5ddd1dc5b05322309ca665f4ef1f9ee672991",
-      "generator": "tools/make_bakery_game_art.mjs"
+      "description": "빵 굽기 · 한쪽이 눌리고 부분적으로 구운 빵 (128×128, tour/tools/make_bakery_art.mjs)",
+      "sha256": "bb078cd65d7b69366db64004afebd10b4dbdd0a97063e526d61f039f93d175b2"
     },
     "games/bakery/bread-raw.png": {
       "output": "games/bakery/bread-raw.png",
       "kind": "game",
-      "description": "부풀지 않은 창백한 빵",
-      "sha256": "04c2142fa560728eda990bcc7d3fadab2f571bbf251eaa49518e1ae98ec32aa1",
-      "generator": "tools/make_bakery_game_art.mjs"
+      "description": "빵 굽기 · 부풀지 않은 창백한 빵 (128×128, tour/tools/make_bakery_art.mjs)",
+      "sha256": "ec7c442fa8683e4d64b61474f685da7c701b4a34b4a808bf351bc03994189f42"
     },
     "games/bakery/bread-burnt.png": {
       "output": "games/bakery/bread-burnt.png",
       "kind": "game",
-      "description": "검은 탄 자국과 연기가 나는 빵",
-      "sha256": "4f6e809422d79eedb2a95c9821aec45cd49778ea16c7d8325295e63bd7d1ce0e",
-      "generator": "tools/make_bakery_game_art.mjs"
+      "description": "빵 굽기 · 검은 탄 자국과 연기가 나는 빵 (128×128, tour/tools/make_bakery_art.mjs)",
+      "sha256": "f282388673314b1c7b8871d0bd305453a7f4979865523752ed3fc4a2bceb622b"
     },
     "games/finance/bill-1000.png": {
       "output": "games/finance/bill-1000.png",
@@ -439,44 +434,44 @@
     "games/cafe/drink-americano.png": {
       "output": "games/cafe/drink-americano.png",
       "kind": "game",
-      "description": "완성 아이스 아메리카노 — make_reward_game_art.mjs, 공통 팔레트의 48×48 투명 픽셀아트 (2026-11-15)",
-      "sha256": "567d9274371d473b2c64425355bf84725f0639727bd2f61f74a0545d281984c2"
+      "description": "카페 음료 만들기 · 완성 아이스 아메리카노 (48×48, tour/tools/make_cafe_game_art.mjs)",
+      "sha256": "073f21eee2f92a5744e396508ffe2ba3a06d276fd7ededfb70f31b56758b325e"
     },
     "games/cafe/drink-hot-latte.png": {
       "output": "games/cafe/drink-hot-latte.png",
       "kind": "game",
-      "description": "완성 따뜻한 카페라떼 — make_reward_game_art.mjs, 공통 팔레트의 48×48 투명 픽셀아트 (2026-11-15)",
-      "sha256": "43632edf1416585cd65f5b5b4ef85a66b7865263e84751b2b4d521cd92daaaa5"
+      "description": "카페 음료 만들기 · 완성 따뜻한 카페라떼 (48×48, tour/tools/make_cafe_game_art.mjs)",
+      "sha256": "1397f3ac972460b7aca4f964b406f41fa8eb197fccd97f8a1a8e7ee698b28b9a"
     },
     "games/cafe/drink-vanilla-latte.png": {
       "output": "games/cafe/drink-vanilla-latte.png",
       "kind": "game",
-      "description": "완성 아이스 바닐라라떼 — make_reward_game_art.mjs, 공통 팔레트의 48×48 투명 픽셀아트 (2026-11-15)",
-      "sha256": "d658286bc64fa8c9f8d7eba4201ef1f582f0f554872aecbfaf541b90e5c79318"
+      "description": "카페 음료 만들기 · 완성 아이스 바닐라라떼 (48×48, tour/tools/make_cafe_game_art.mjs)",
+      "sha256": "e16e114fd6ea8574622fe5e2d275baa068739eeceea632a79a1f129d921600ca"
     },
     "games/cafe/drink-hot-americano.png": {
       "output": "games/cafe/drink-hot-americano.png",
       "kind": "game",
-      "description": "완성 따뜻한 아메리카노 — GPT 제작, 카페 게임 공통 팔레트의 48×48 투명 픽셀아트 (2026-11-27)",
-      "sha256": "19bd39381eadbbb4d7fd21ceadc5433c2c0b4b5b24aeebd45bc6fc242e7d0327"
+      "description": "카페 음료 만들기 · 완성 따뜻한 아메리카노 (48×48, tour/tools/make_cafe_game_art.mjs)",
+      "sha256": "4687d7b047ceb594625c0d7c2f449e551dbb3b8978a8d2cc98f43f858627f207"
     },
     "games/cafe/drink-strawberry-latte.png": {
       "output": "games/cafe/drink-strawberry-latte.png",
       "kind": "game",
-      "description": "완성 딸기라떼 — GPT 제작, 카페 게임 공통 팔레트의 48×48 투명 픽셀아트 (2026-11-27)",
-      "sha256": "c42134cee4827133ed8eff9b7f71751514a5152718dbc6dadfc8e6f94aefc1cf"
+      "description": "카페 음료 만들기 · 완성 딸기라떼 (48×48, tour/tools/make_cafe_game_art.mjs)",
+      "sha256": "5429a367e683db96b5293b9af2fee2612aafe86d92eca88e77ca983752370a8b"
     },
     "games/cafe/drink-hot-vanilla-latte.png": {
       "output": "games/cafe/drink-hot-vanilla-latte.png",
       "kind": "game",
-      "description": "완성 따뜻한 바닐라라떼 — GPT 제작, 카페 게임 공통 팔레트의 48×48 투명 픽셀아트 (2026-11-27)",
-      "sha256": "4cb0b09dc7425a5817c525e357493d839499e37e0e69835f04a14abc090f3040"
+      "description": "카페 음료 만들기 · 완성 따뜻한 바닐라라떼 (48×48, tour/tools/make_cafe_game_art.mjs)",
+      "sha256": "703ff2b03a185384185f39f9b33f980716cc1bdf1916c2b550682e7d883e9cd6"
     },
     "games/cafe/drink-iced-latte.png": {
       "output": "games/cafe/drink-iced-latte.png",
       "kind": "game",
-      "description": "완성 아이스 카페라떼 — GPT 제작, 카페 게임 공통 팔레트의 48×48 투명 픽셀아트 (2026-11-27)",
-      "sha256": "9fe418388bb146bd70bb69ca20a1d92f9722a59919172400cf552e9bfb4f5e7f"
+      "description": "카페 음료 만들기 · 완성 아이스 카페라떼 (48×48, tour/tools/make_cafe_game_art.mjs)",
+      "sha256": "0fd48f17b4a6f98a84f5915fba4898cc5f55a9e995f17a88dc1554ceb672760a"
     },
     "games/interview/robot-neutral.png": {
       "output": "games/interview/robot-neutral.png",
@@ -1442,6 +1437,402 @@
       "output": "board/poster-2027.webp, board/poster-2027-thumb.webp",
       "kind": "poster",
       "description": "학교 제공 2027학년도 신입생 모집 포스터(2026-11-22 교사 업로드 원본 PNG 4961×7016을 1100px·360px WebP로 압축). 학교 공식 홍보물로 게시판에 원본 그대로 게시"
+    },
+    "games/ai/booth.png": {
+      "output": "games/ai/booth.png",
+      "kind": "game-pixel-art",
+      "description": "AI 광고 문구 · 홍보 부스 (160×86, tour/tools/make_ai_game_art.mjs)",
+      "sha256": "ce553af69c73b70e451b02b137d36dda4c7e41522c09438064f64df584ecd646"
+    },
+    "games/ai/product-4.png": {
+      "output": "games/ai/product-4.png",
+      "kind": "game-pixel-art",
+      "description": "AI 광고 문구 · 치즈 키링 (128×128, tour/tools/make_ai_game_art.mjs)",
+      "sha256": "f05480fb050a9ce166be7d3900d6295f6da308ff82ea06b8f9d5b4bcd1233bab"
+    },
+    "games/ai/product-5.png": {
+      "output": "games/ai/product-5.png",
+      "kind": "game-pixel-art",
+      "description": "AI 광고 문구 · 딸기 라테 (128×128, tour/tools/make_ai_game_art.mjs)",
+      "sha256": "e356836835fb7bc3f36c62e127ea605ddfae5e3dd1bb8035f9d202fdeda5cedf"
+    },
+    "games/ai/visitors.png": {
+      "output": "games/ai/visitors.png",
+      "kind": "game-pixel-art",
+      "description": "AI 광고 문구 · 방문객 표정 (192×432, tour/tools/make_ai_game_art.mjs)",
+      "sha256": "66bfb0b6d6a8c680e312c63c83a5a0d99c5458843ed0733c3897b99ff7128660"
+    },
+    "games/arcade/bakery.webp": {
+      "output": "games/arcade/bakery.webp",
+      "kind": "game-pixel-art",
+      "description": "한 손 게임 전용 표지 · 빵 굽기 (1200×750, tour/tools/make_arcade_shelf.mjs)",
+      "sha256": "48eac4c50ec13f481fc0897070e3c25f28a6e9c7a66aad73ce4b4d46046a15c8"
+    },
+    "games/arcade/goods.webp": {
+      "output": "games/arcade/goods.webp",
+      "kind": "game-pixel-art",
+      "description": "한 손 게임 전용 표지 · 이음 굿즈 합치기 (1200×750, tour/tools/make_arcade_shelf.mjs)",
+      "sha256": "fdc32f38c07fecd4f9719f9455c170ec02a47f335d27e71c92ccd53ec122ebc7"
+    },
+    "games/arcade/press.webp": {
+      "output": "games/arcade/press.webp",
+      "kind": "game-pixel-art",
+      "description": "한 손 게임 전용 표지 · 찰칵! 예술제 취재반 (1200×750, tour/tools/make_arcade_shelf.mjs)",
+      "sha256": "d854cb3c869287c7c3c0e42d11f346888c4ea6abca275da54c337c8fc0e94fa9"
+    },
+    "games/arcade/stairs.webp": {
+      "output": "games/arcade/stairs.webp",
+      "kind": "game-pixel-art",
+      "description": "한 손 게임 전용 표지 · 꿈다락까지 올라라! (1200×750, tour/tools/make_arcade_shelf.mjs)",
+      "sha256": "c54b7dd850103b4caa05f291bf37a52b773c1570b4e4a8945097a1a95eef7a47"
+    },
+    "games/art/paint-b.png": {
+      "output": "games/art/paint-b.png",
+      "kind": "game-pixel-art",
+      "description": "미술실 포스터 · 파랑 (96×96, tour/tools/make_art_game_art.mjs)",
+      "sha256": "8f2d1ea75659625cdd69623aa8b49616f4de301036a65dc76afb0001b575c583"
+    },
+    "games/art/paint-r.png": {
+      "output": "games/art/paint-r.png",
+      "kind": "game-pixel-art",
+      "description": "미술실 포스터 · 빨강 (96×96, tour/tools/make_art_game_art.mjs)",
+      "sha256": "c143de7c946f4fc7abfeb3114899b59689da517381320d86856ae413b0520831"
+    },
+    "games/art/paint-w.png": {
+      "output": "games/art/paint-w.png",
+      "kind": "game-pixel-art",
+      "description": "미술실 포스터 · 흰색 (96×96, tour/tools/make_art_game_art.mjs)",
+      "sha256": "e32e89d9e0b7dcaad30f1e554f4e26c5a8cb00fdfe8c45cf2abb3042bed40d8f"
+    },
+    "games/art/paint-y.png": {
+      "output": "games/art/paint-y.png",
+      "kind": "game-pixel-art",
+      "description": "미술실 포스터 · 노랑 (96×96, tour/tools/make_art_game_art.mjs)",
+      "sha256": "416292f484ed8aa12d9450469b7d20a04ed1297873ac1661827d10bc27c0b947"
+    },
+    "games/art/palette.png": {
+      "output": "games/art/palette.png",
+      "kind": "game-pixel-art",
+      "description": "미술실 포스터 · 팔레트 (160×44, tour/tools/make_art_game_art.mjs)",
+      "sha256": "9fe0ffa56b3cda9deb25cce2ef193a947a8449e3434f35560e04c104f61c2e4b"
+    },
+    "games/art/poster.png": {
+      "output": "games/art/poster.png",
+      "kind": "game-pixel-art",
+      "description": "미술실 포스터 · 예술제 포스터 (192×118, tour/tools/make_art_game_art.mjs)",
+      "sha256": "ad728ba3096dd5a8fd9b05fe7478a7cb31d57eba7064b5989666d8ea458e4005"
+    },
+    "games/bakery/dough-frames.png": {
+      "output": "games/bakery/dough-frames.png",
+      "kind": "game-pixel-art",
+      "description": "빵 굽기 · 반죽·발효·굽기 동작 (1792×672, tour/tools/make_bakery_art.mjs)",
+      "sha256": "311c9d5e6933b55449598e03778f6ee2867553837e7d6c158502f54e4758999a"
+    },
+    "games/bakery/kitchen.png": {
+      "output": "games/bakery/kitchen.png",
+      "kind": "game-pixel-art",
+      "description": "빵 굽기 · 오븐과 작업대 (208×504, tour/tools/make_bakery_art.mjs)",
+      "sha256": "73035f0b93fe3022c54bb40afee20db2afdf94982cd561591fc620cc0751547e"
+    },
+    "games/bakery/steps.png": {
+      "output": "games/bakery/steps.png",
+      "kind": "game-pixel-art",
+      "description": "빵 굽기 · 공정 아이콘 (72×24, tour/tools/make_bakery_art.mjs)",
+      "sha256": "f8b7714e52d95fdb428f48024663bc2d75b2501be041c52e9e914ef59d70512a"
+    },
+    "games/career/ad_response.png": {
+      "output": "games/career/ad_response.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · 홍보 반응 (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "007c7293018e813b674fe03f46de31ebf078be76fafacf1a0f29ddd1829860d7"
+    },
+    "games/career/ai_report.png": {
+      "output": "games/career/ai_report.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · AI 보고서 (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "c64045bb0791c043ada41b7dcda3a881683bc6af8e9536c5b76fc67b733d7184"
+    },
+    "games/career/bank.png": {
+      "output": "games/career/bank.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · 은행 (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "4aaf5ef3cd6d3dc0607985a60d6620813f33c18cd8ecc98f6e8e038300e44034"
+    },
+    "games/career/barista.png": {
+      "output": "games/career/barista.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · 바리스타 (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "1210455fcafdf16db3d08dafc9d8eb138d7b41c0f93e6c52e703913a1dc81222"
+    },
+    "games/career/beauty.png": {
+      "output": "games/career/beauty.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · 미용 (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "c6e2995bbf4b0bb98614866aae0b398a9e90f4c49649c2f30a686629793951da"
+    },
+    "games/career/budget.png": {
+      "output": "games/career/budget.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · 예산 (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "5987a4e1e434c35fb192896d1648e49ee1cfe6390d37527fc6427227bf42205b"
+    },
+    "games/career/bus.png": {
+      "output": "games/career/bus.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · 통학 버스 (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "b6b31b8de74590f462b687f4470bab70e8bdcf01144bf8dcea7d4cd3d4832a22"
+    },
+    "games/career/cafe.png": {
+      "output": "games/career/cafe.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · 카페 (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "4410c4736426695782df4b702a564117ed9dcf422d789b82d3dfca45dec3ce10"
+    },
+    "games/career/cafe_owner.png": {
+      "output": "games/career/cafe_owner.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · 카페 운영 (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "189bd1e2367e7a68b63e12836f35e0a5b151536d88e56eabe25af415cc01c2c1"
+    },
+    "games/career/company.png": {
+      "output": "games/career/company.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · 회사 (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "36c3b0f228aa5c1250514853b82e52e459fdd3de637867fa6972b7e1b07ddd7a"
+    },
+    "games/career/cooking.png": {
+      "output": "games/career/cooking.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · 요리 (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "12b306db83a36235419c9beb1ba834af5ceae66d8a0b6f2d9f8e54441115c323"
+    },
+    "games/career/creator.png": {
+      "output": "games/career/creator.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · 제작자 (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "70a2f45ab8391069e932dfebf8eb2f782c921fdb243662efd9982f867bb958de"
+    },
+    "games/career/erp.png": {
+      "output": "games/career/erp.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · ERP비즈니스과 (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "fbb2e6148deb0028c0360272ffed47c65d2ca9e3b1c82f04d1765a335fa979a1"
+    },
+    "games/career/erp_cert.png": {
+      "output": "games/career/erp_cert.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · 회계 자격 (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "a308414b89ad222254de2180bccc8406a5a4d8eb0687dcc667358f13b25cc664"
+    },
+    "games/career/festival.png": {
+      "output": "games/career/festival.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · 녹원예술제 (480×164, tour/tools/make_career_art.mjs)",
+      "sha256": "f717580310fbf0630035d7d7446e437e57d8bc7c8146ff838d5c39a458d8b5c6"
+    },
+    "games/career/finance_cert.png": {
+      "output": "games/career/finance_cert.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · 금융 자격 (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "3876d42f045d911ab822cfa1dc2f16aa926d1c7e7dfe006490fd7908d24989d2"
+    },
+    "games/career/fintech.png": {
+      "output": "games/career/fintech.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · AI핀테크과 (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "e29448a82c182f18e7d845c08c9c7a7b3daab9e84b59476091d861f50bb8cafe"
+    },
+    "games/career/game_it.png": {
+      "output": "games/career/game_it.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · 게임과 IT (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "e6c1a9e0fb2cd73c032e422b24fac4f6f3fb18ce2ff6f7cb77e0f919f569426e"
+    },
+    "games/career/gtq.png": {
+      "output": "games/career/gtq.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · 그래픽 (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "c14cdeb5a2f187fee4c11327762c16987e817dbc8d33d1ea88b70195f64f6ab8"
+    },
+    "games/career/marketing.png": {
+      "output": "games/career/marketing.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · AI마케팅과 (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "fb7b9357900b9cc50739e756046399c658fe465f762e76b1babf5676c64eb5a9"
+    },
+    "games/career/none.png": {
+      "output": "games/career/none.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · 해당 없음 (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "32b63e06457dae535d9a30d136c9189f43a8d78883a1e2f70115621b49f8ba91"
+    },
+    "games/career/nursing.png": {
+      "output": "games/career/nursing.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · 간호 (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "5e9223d6319ea8704622872010621eabf880b052997afe039b0a78c4ee0f8727"
+    },
+    "games/career/office.png": {
+      "output": "games/career/office.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · 사무 (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "6c7f90054de3124d0431aa4d9c35c59ae9d0cc23a00f8d699cf08515a1bf6111"
+    },
+    "games/career/payment.png": {
+      "output": "games/career/payment.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · 결제 (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "07ef4f1ccb6726b428d7590493b0229ed8e55ec846fd25f1bd29154ce0aca882"
+    },
+    "games/career/poster.png": {
+      "output": "games/career/poster.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · 예술제 포스터 (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "cd530594b72c525a99d3d524090b1cba8f95da96f781608981d1a439a195b1d6"
+    },
+    "games/career/snack.png": {
+      "output": "games/career/snack.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · 간식 (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "a72f470f9a5720b459623c1aa8cda744d3c02b7c08e401d0cbb8ca6156455a58"
+    },
+    "games/career/stock.png": {
+      "output": "games/career/stock.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · 재고 (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "c4fb8df765468ba85d727b341be40f894f813d815ffdc66a82529b9a484134ed"
+    },
+    "games/career/store.png": {
+      "output": "games/career/store.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · 가게 (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "f728228e10d3c4333e93f46d3f9662684b5d3ffb74ad195e970b58e0a35b36c2"
+    },
+    "games/career/tasting.png": {
+      "output": "games/career/tasting.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · 시음 (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "eea7a77ec6af3a474ee23501371aed27d364cfff06a256316cc4316206e91a13"
+    },
+    "games/career/time.png": {
+      "output": "games/career/time.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · 시간 (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "0ccb09e34eef86db0818ff82b1754c48354002fd29075884d318d9b183aa1d01"
+    },
+    "games/career/transfer.png": {
+      "output": "games/career/transfer.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · 환승 (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "5fbf4f86caa724d2c176252e43c1afae6e952ce308d51c08bd9402bffb10992b"
+    },
+    "games/career/unsure.png": {
+      "output": "games/career/unsure.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · 고민 중 (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "c0382bb2b12aa5f20c050445f6181139cf304deb00586285ec22cb705129b9fa"
+    },
+    "games/career/video.png": {
+      "output": "games/career/video.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · 영상 (144×96, tour/tools/make_career_art.mjs)",
+      "sha256": "25d1a2af1a7c5107cb89ef098aa97c68e92ae736c56c5d9a5c3d5339f29bcb1e"
+    },
+    "games/cashier/counter.png": {
+      "output": "games/cashier/counter.png",
+      "kind": "game-pixel-art",
+      "description": "매점 계산왕 · 매점 계산대 (352×200, tour/tools/make_cashier_art.mjs)",
+      "sha256": "a5128f7d63ecfd6674a6ee4d6175909d1dffe17353560ea2135e45c53613a75d"
+    },
+    "games/cashier/money.png": {
+      "output": "games/cashier/money.png",
+      "kind": "game-pixel-art",
+      "description": "매점 계산왕 · 지폐와 동전 (176×30, tour/tools/make_cashier_art.mjs)",
+      "sha256": "a1caf0b07cb593c26a75262ffe38fe6c4c2b23e840aae293bd345d5f98847b51"
+    },
+    "games/cashier/snacks.png": {
+      "output": "games/cashier/snacks.png",
+      "kind": "game-pixel-art",
+      "description": "매점 계산왕 · 매점 간식 (240×24, tour/tools/make_cashier_art.mjs)",
+      "sha256": "e94826e0574ab8b65b6d527c4dfbe0a74de520f2c16d4057b44fcc7cc1128889"
+    },
+    "games/covers/rush.webp": {
+      "output": "games/covers/rush.webp",
+      "kind": "game-pixel-art",
+      "description": "오락실 표지 · 치즈의 쉬는 시간 (1200×750, tour/tools/make_arcade_art.mjs)",
+      "sha256": "6036936e4cc7dae70355281ac5a789cb3eb602820b07ea7f615660a66301b9a5"
+    },
+    "games/covers/stack.webp": {
+      "output": "games/covers/stack.webp",
+      "kind": "game-pixel-art",
+      "description": "오락실 표지 · 팬케이크 탑 쌓기 (1200×750, tour/tools/make_arcade_art.mjs)",
+      "sha256": "61fd5c481c6a6ab8d0be7541fc744a99125aa4a4bad3a4285dad3470b1e10a48"
+    },
+    "games/phishing/cheese.png": {
+      "output": "games/phishing/cheese.png",
+      "kind": "game-pixel-art",
+      "description": "피싱 탐정 · 치즈 표정 (288×72, tour/tools/make_phishing_art.mjs)",
+      "sha256": "52a1a9f0383e10d12095c981075a590f764af8dcffaac3d644e00972faf6cc45"
+    },
+    "games/rush/campus.png": {
+      "output": "games/rush/campus.png",
+      "kind": "game-pixel-art",
+      "description": "치즈의 쉬는 시간 · 교정 (1440×160, tour/tools/make_rush_art.mjs)",
+      "sha256": "6298fe583c3fbde9c19079201b778c7ec83f43ba14c629ebcb069e61cdf16bb8"
+    },
+    "games/rush/field.png": {
+      "output": "games/rush/field.png",
+      "kind": "game-pixel-art",
+      "description": "치즈의 쉬는 시간 · 잔디마당 (352×76, tour/tools/make_rush_art.mjs)",
+      "sha256": "5a0330af1b031a6b82407ffc8ef54a454346a89f2708500bbc375775e0d47fc3"
+    },
+    "games/rush/sky.png": {
+      "output": "games/rush/sky.png",
+      "kind": "game-pixel-art",
+      "description": "치즈의 쉬는 시간 · 하늘 (704×160, tour/tools/make_rush_art.mjs)",
+      "sha256": "5e7c0962f2818a4ed62bb734517b461d898c686c049ded3be0ce782ee919d707"
+    },
+    "games/rush/sprites.png": {
+      "output": "games/rush/sprites.png",
+      "kind": "game-pixel-art",
+      "description": "치즈의 쉬는 시간 · 달리기 동작 (1020×90, tour/tools/make_rush_art.mjs)",
+      "sha256": "bbf73f71ef7847a4ec93b5c9f41f3235f9b65b82571c6c2acc933c28b0cb2363"
+    },
+    "games/stack/cafe.png": {
+      "output": "games/stack/cafe.png",
+      "kind": "game-pixel-art",
+      "description": "팬케이크 탑 쌓기 · 카페 (216×232, tour/tools/make_stack_art.mjs)",
+      "sha256": "ed5cbad5216fd5f192c6b2955be7cd706eac5cd9b93c06a034e79984648541c8"
+    },
+    "games/stack/cheese.png": {
+      "output": "games/stack/cheese.png",
+      "kind": "game-pixel-art",
+      "description": "팬케이크 탑 쌓기 · 치즈 표정 (224×56, tour/tools/make_stack_art.mjs)",
+      "sha256": "11b769a1ada2877e35aa39de0fb89dbce91726a2853b649b57411cced7cf07d7"
+    },
+    "games/stack/toppings.png": {
+      "output": "games/stack/toppings.png",
+      "kind": "game-pixel-art",
+      "description": "팬케이크 탑 쌓기 · 토핑 (80×200, tour/tools/make_stack_art.mjs)",
+      "sha256": "b8932071a7e4ec32f189f07f68c2fad473dd8cf1cd3ca293748c88c2965ec31a"
+    },
+    "games/stamps/rush.png": {
+      "output": "games/stamps/rush.png",
+      "kind": "game-pixel-art",
+      "description": "오락실 도장 · 치즈의 쉬는 시간 (48×48, tour/tools/make_arcade_art.mjs)",
+      "sha256": "ef570967756df31a5fa761d25ad5cca90c363c2889cae5793feba8dc48d0168d"
+    },
+    "games/stamps/stack.png": {
+      "output": "games/stamps/stack.png",
+      "kind": "game-pixel-art",
+      "description": "오락실 도장 · 팬케이크 탑 쌓기 (48×48, tour/tools/make_arcade_art.mjs)",
+      "sha256": "2d3f59c744b2f570e14e8835f7203c757fedfe67cc29e9572332d1a167a538d9"
+    },
+    "games/career/flags.png": {
+      "output": "games/career/flags.png",
+      "kind": "game-pixel-art",
+      "description": "취향 찾기 그림 카드 · 예술제 깃발 (480×40, tour/tools/make_career_art.mjs)",
+      "sha256": "faaa14c5f173b9879baf87748cf279f470d3b266a4fc58c27e30f4be6ac28dae"
     }
   }
 }

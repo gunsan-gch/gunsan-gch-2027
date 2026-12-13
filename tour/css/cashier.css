@@ -1,0 +1,286 @@
+/* 전산회계1실 매점. 손님 창과 영수증 사이에서 손이 움직이지 않도록 주문별 길이를 고정한다. */
+#game:has(.till) { width: min(790px,100%); margin-inline: auto; }
+#game-body:has(.till) { display: grid; grid-template-columns: minmax(0,1fr); align-content: safe center; }
+.till {
+  --mint: #beecd9; --receipt: #fffdf6; --ink: var(--navy); --reward: #ffda66;
+  --label: clamp(13px,3.7vw,16px); --gap: 10px;
+  width: 100%; margin: auto; border: 2px solid var(--ink); border-radius: 8px;
+  background: var(--mint); box-shadow: 0 4px 0 #79a993;
+  font-variant-numeric: tabular-nums; color: var(--ink); line-height: 1.4;
+  overflow: hidden; isolation: isolate; user-select: none;
+}
+.till p, .till h3, .till ul, .till dl, .till dd { margin: 0; }
+.till button { touch-action: manipulation; }
+#game .till button:focus-visible { outline: 3px solid #1469b1; outline-offset: 1px; }
+#game .till button:active:enabled { transform: translateY(2px); box-shadow: none; }
+
+/* 창 너머 학교 풍경, 매점에 들른 선배 */
+.till-scene {
+  position: relative; height: clamp(100px, min(37vw,27dvh),212px);
+  background: #89c6b5 url(../img/games/cashier/counter.png) center top/100% 200% no-repeat;
+  border-bottom: 2px solid var(--ink); image-rendering: pixelated;
+}
+.till-hot .till-scene { background-position: center bottom; }
+.till-guest {
+  position: absolute; left: 32%; bottom: 14%; transform: translateX(-50%);
+  height: 84%; aspect-ratio: 1; max-width: 35%; display: grid; align-items: end;
+}
+.till-guest img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; image-rendering: auto; }
+.till-bubble {
+  position: absolute; top: 44%; left: 47%; width: fit-content; max-width: 50%;
+  transform: translateY(-50%); padding: 6px 10px; background: var(--receipt);
+  font-size: var(--label); font-weight: 700; line-height: 1.35;
+  border: 2px solid var(--ink); border-radius: 8px; box-shadow: 0 3px #40244140;
+}
+.till-bubble b { display: block; color: #994124; font-size: .94em; margin-bottom: 1px; }
+.till-bubble::before {
+  position: absolute; content: ""; top: 50%; left: -7px; width: 10px; height: 10px;
+  transform: rotate(45deg); border: solid var(--ink); border-width: 0 0 2px 2px; background: inherit;
+}
+.till-food, .till-money {
+  display: inline-block; flex: none; aspect-ratio: 1; width: 32px; image-rendering: pixelated;
+  background: url(../img/games/cashier/snacks.png) no-repeat calc(var(--slot, 1) * 100% / 9) 0 / 1000% 100%;
+}
+.till-money {
+  width: 60px; aspect-ratio: 44/30;
+  background: url(../img/games/cashier/money.png) no-repeat calc(var(--slot, 0) * 100% / 3) 0 / 400% 100%;
+}
+
+/* 매점 열기. 첫 주문과 같은 계산 예시 */
+.till-intro {
+  display: grid; gap: clamp(12px,2.6dvh,20px); background: var(--receipt);
+  padding: clamp(14px,3.5vw,24px); text-align: center;
+}
+.till-how { display: flex; align-items: center; justify-content: center; gap: 12px; text-align: left; }
+.till-how img {
+  width: min(27%,102px); height: auto; border: 1px solid #bfad8d; border-radius: 6px;
+}
+.till-how h3 { font: 900 clamp(18px,5vw,25px)/1.4 var(--font-title); }
+.till-how p { font-size: var(--label); margin-top: 4px; }
+.till-example {
+  display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center;
+  justify-items: center; width: min(100%,520px); margin: auto;
+  background: #edf7ef; border-block: 1px dashed #6b9783; padding: 14px 0;
+}
+.till-example > div { display: grid; justify-items: center; font-size: var(--label); min-width: 66px; }
+.till-example b { font: 900 clamp(17px,4.8vw,23px)/1.3 var(--font-title); }
+.till-example > strong { font: 900 24px/1 var(--font-title); }
+.till-example > div:last-child b { color: #a54314; }
+.till-example .till-bills { display: grid; }
+.till-example .till-bills i { grid-area: 1/1; transform: translate(-2px,-2px); }
+.till-example .till-bills i + i { transform: translate(3px,2px); }
+.till-example .till-food { width: 44px; }
+.till-example > div > i, .till-example .till-bills { height: 44px; margin-bottom: 5px; }
+.till-example > div > .till-money { --slot: 1; width: 65px; }
+.till-cta { display: grid; align-content: center; gap: 10px; }
+.till-cta p { font-size: 13px; font-weight: 700; color: #485b71; }
+.till-cta .till-target { color: var(--green); font-size: 15px; }
+#game .till .cashier-start { width: min(100%,450px); margin: 0 auto; font: 900 19px/1.35 var(--font-title); min-height: 54px; }
+
+/* 남은 시간과 즉시 기록 */
+.till-hud {
+  position: relative; display: flex; align-items: center; justify-content: space-between;
+  gap: 4px; padding: 0 2px 5px 10px; font-size: var(--label); font-weight: 700;
+  background: var(--ink); color: #fff;
+}
+.till .cashier-time, .till .till-score { font: 900 clamp(17px,5vw,24px)/1 var(--font-title); }
+.till .till-score { color: var(--reward); }
+.till.till-hot .cashier-combo { color: var(--reward); }
+.till-clock { position: absolute; bottom: 0; left: 0; width: 100%; height: 5px; background: #526991; }
+.till-clock::before {
+  content: ""; display: block; height: 100%; background: #61f3bc;
+  transform: scaleX(var(--fraction,1)); transform-origin: left;
+}
+.till-urgent .cashier-time { color: #ffad95; }
+.till-urgent .till-clock::before { background: #ff907d; }
+.till-pause { display: grid; place-items: center; border: 0; padding: 0; background: none; }
+.till-pause::before { content: ""; width: 14px; height: 18px; border-inline: 5px solid currentColor; }
+#game .till .till-pause:focus-visible { outline: 2px solid var(--reward); outline-offset: -3px; }
+.till-burst {
+  position: absolute; bottom: 6%; right: 50%; transform: translateX(50%);
+  font: 900 clamp(15px,4.5vw,22px)/1.3 var(--font-title); color: var(--ink);
+  width: max-content; background: var(--reward); padding: 2px 9px; box-shadow: 0 2px var(--ink);
+  border: 2px solid var(--ink); border-radius: 6px; white-space: pre; pointer-events: none;
+}
+
+.till-play { display: grid; grid-template-columns: minmax(0,1fr); padding: var(--gap); gap: var(--gap); }
+.till-receipt {
+  display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap: 8px; align-items: center;
+  min-height: 132px; background: var(--receipt); padding: 8px 10px;
+  border: 2px solid #366356; border-radius: 5px; box-shadow: 0 2px #82c5a9;
+}
+.till-items { display: grid; gap: 2px; padding: 0; list-style: none; }
+.till-items li {
+  display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center;
+  gap: 4px; font-size: clamp(12px,3.4vw,15px); line-height: 1.25; white-space: nowrap;
+}
+.till-items li:only-child { justify-items: center; font-size: var(--label); grid-template-columns: 1fr; gap: 2px; }
+.till-items li:only-child .till-food { width: 52px; }
+.till-receipt dl {
+  display: grid; grid-template-columns: auto auto; align-items: center;
+  font-size: var(--label); padding-left: 10px; border-left: 1px dashed #85a698; row-gap: 6px;
+}
+.till-receipt dt { white-space: nowrap; }
+.till-receipt dd { text-align: right; font-size: 1.15em; font-weight: 700; white-space: nowrap; }
+.till .till-label, .till .cashier-change { border-top: 1px solid #9bc2ac; padding-top: 5px; color: #0f674a; font-weight: 700; }
+.till-label { display: flex; align-items: center; align-self: stretch; }
+.till .cashier-change { font: 900 clamp(17px,4.8vw,22px)/1.4 var(--font-title); }
+.till .till-receipt .cashier-change.till-many { font-size: 1.04em; }
+.till-broken .cashier-total { color: #a43d1d; font-size: var(--label); }
+
+.till-controls { display: grid; align-content: center; gap: 6px; }
+.till-tray {
+  display: flex; align-items: center; justify-content: center; gap: clamp(5px,1.7vw,12px);
+  min-height: 52px; border: 2px solid #1f415e; color: #e5fff8; background: #234663;
+  border-radius: 6px; box-shadow: inset 0 4px #193450; font-size: var(--label);
+}
+.till-stack { display: inline-flex; align-items: center; gap: 2px; }
+.till-stack .till-money { width: clamp(34px,10vw,48px); }
+.till-help { font-size: var(--label); min-height: 1.4em; font-weight: 700; text-align: center; }
+.till-error .till-help, .till-error .cashier-change { color: #a12825; }
+.till .cashier-money, .till-actions { display: flex; gap: 7px; }
+.till .cashier-money:focus { outline: none; }
+.till .cashier-money-button, .till-actions .btn {
+  flex: 1; justify-content: center; align-items: center; padding: 5px 2px; gap: 3px; position: relative;
+}
+#game .till .cashier-money-button { min-height: 80px; flex-direction: column; font-size: clamp(14px,4vw,17px); }
+.till .cashier-money-button .till-money { width: min(90%,60px); }
+#game .till .till-actions .btn { min-height: 54px; font-size: clamp(16px,4.4vw,19px); }
+.till .till-actions .cashier-give { flex: 1.6; }
+.till kbd { display: none; font: 700 12px/1.3 var(--font); }
+#game .till .btn.till-guide { box-shadow: 0 0 0 3px #c37918, inset 0 -4px #f8c946; }
+#game .till .btn.till-guide::after {
+  content: ""; position: absolute; top: -5px; left: calc(50% - 5px);
+  width: 10px; height: 10px; background: #ffc231; border: 2px solid #9f4916; transform: rotate(45deg);
+}
+.till-break { display: grid; gap: 18px; justify-items: center; padding: 30px 10px; font-size: 18px; font-weight: 700; }
+
+.cashier-summary { color: var(--navy); overflow-wrap: anywhere; }
+.cashier-summary-total { display: block; font: 900 clamp(21px,5vw,30px)/1.4 var(--font-title); }
+.cashier-summary p { margin: 6px 0; font-size: 14px; }
+.cashier-final-receipt { padding: 10px; border-block: 1px dashed var(--line-strong); background: var(--paper); font-weight: 700; text-wrap: balance; }
+
+@media (hover: hover) and (pointer: fine) and (min-width: 650px) {
+  .till kbd { display: inline; padding: 1px 3px; border: 1px solid; border-radius: 3px; margin-inline-start: 3px; }
+  .till .cashier-money-button kbd { position: absolute; top: 2px; right: 3px; }
+}
+@media (min-width: 650px) {
+  .till-intro { grid-template-columns: 1fr 1fr; }
+  .till-how { grid-column: 1 / -1; }
+  .till-play { --gap: 14px; grid-template-columns: .95fr 1.2fr; }
+  .till-receipt { grid-template-columns: 1fr; align-content: space-between; gap: 8px; padding: 10px 16px; }
+  .till-items { gap: 4px; align-self: center; }
+  .till-items li { gap: 10px; }
+  .till-items li:only-child { display: flex; gap: 12px; }
+  .till-items li:only-child b { margin-left: auto; }
+  .till-items li:only-child .till-food { width: 64px; }
+  .till-receipt dl { padding: 10px 0 0; border-left: none; border-top: 1px dashed #85a698; }
+  .till-controls { gap: 9px; }
+  #game .till .cashier-money-button { font-size: clamp(15px,2.3vw,17px); }
+}
+@media (max-width: 649px) {
+  #game-body:has(.till) { padding: 8px; }
+  #game:has(.till) { width: 100%; }
+  .till-guest { left: 29%; max-width: 32%; }
+  .till-bubble { left: 44%; top: 32%; padding: 4px 7px; }
+  .till-burst { font-size: clamp(14px,4.1vw,18px); }
+  .till-receipt dl { padding-left: 7px; }
+  .till-receipt dd { font-size: 1.06em; }
+}
+@media (min-width: 500px) and (max-width: 649px) {
+  .till-scene { height: min(22dvh,190px); }
+}
+@media (max-width: 379px) {
+  .till { --gap: 7px; --label: 12px; }
+  .till-receipt { padding: 6px; gap: 5px; }
+  .till-receipt dl { padding-left: 6px; }
+  .till-items .till-food { width: 25px; }
+  .till-items li { gap: 2px; }
+  .till .cashier-change { font-size: 15px; }
+  .till-bubble { padding: 3px 5px; }
+  .till-bubble b { font-size: 12px; }
+  .till-how { gap: 8px; }
+  .till-how h3 { font-size: 17px; }
+  .till-tray { gap: 4px; }
+}
+@media (max-height: 705px) {
+  .till { --gap: 8px; }
+  .till-receipt { min-height: 108px; }
+  .till-items .till-food { width: 24px; }
+  .till-items li:only-child .till-food { width: 38px; }
+  .till-receipt dl { row-gap: 2px; }
+  .till-scene { height: clamp(90px,19dvh,134px); }
+  .till-tray { min-height: 40px; }
+  .till-controls { gap: 5px; }
+  #game .till .cashier-money-button { min-height: 64px; }
+  .till .cashier-money-button .till-money { width: 44px; }
+  #game .till .till-actions .btn { min-height: 46px; }
+}
+@media (max-height: 640px) {
+  #game:has(.till) .game-story { display: none; }
+  #game:has(.till) .game-head { padding-block: 2px; }
+  #game:has(.till) .game-head .eyebrow { display: none; }
+  .till-intro { padding: 12px; gap: 10px; }
+  .till-example { padding-block: 7px; }
+}
+@media (max-height: 560px) and (orientation: landscape) and (min-width: 530px) {
+  #game-body:has(.till) { padding: 5px 8px; }
+  .till { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.08fr); --label: 13px; }
+  .till-hud { grid-column: 1/-1; }
+  .till-scene { height: clamp(92px,26dvh,126px); align-self: end; }
+  .till:not([data-view="play"]) .till-scene { height: 100%; background-size: auto 200%; }
+  .till:not([data-view="play"]) .till-guest { max-width: 46%; }
+  .till:not([data-view="play"]) .till-bubble { left: 52%; top: 46%; }
+  .till-intro { grid-template-columns: 1fr; padding: 7px 10px; gap: 8px; }
+  .till-how { text-align: center; }
+  .till-how h3 { font-size: 16px; }
+  .till-how img { display: none; }
+  .till-example { padding: 4px 0; }
+  .till-example b { font-size: 14px; }
+  .till-example > div > i, .till-example .till-bills { height: 30px; margin-bottom: 1px; }
+  .till-example .till-money, .till-example > div > .till-money { width: 44px; }
+  .till-example .till-food { width: 30px; }
+  .till-cta { gap: 6px; }
+  #game .till .cashier-start { font-size: 16px; min-height: 44px; }
+  .till-play { display: contents; }
+  .till-receipt { grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); min-height: 100px; border: none; padding: 5px; gap: 4px; }
+  .till-receipt dl { padding: 0 0 0 4px; border: 0; border-left: 1px dashed #85a698; }
+  .till-items li { font-size: 12px; gap: 2px; }
+  .till-items li:only-child { display: grid; }
+  .till-items li:only-child b { margin: 0; }
+  .till-receipt .till-food { width: 21px; }
+  .till-receipt .cashier-change { font-size: 15px; }
+  .till-controls { grid-area: 2 / 2 / 4 / 3; padding: 5px 8px; }
+  .till-guest { left: 28%; }
+  .till-bubble { padding: 3px 5px; left: 42%; top: 30%; max-width: 56%; font-size: 12px; }
+  .till-bubble b { font-size: 12px; }
+  .till-burst { font-size: 14px; }
+  .till-tray { min-height: 34px; }
+  .till-stack .till-money { width: 32px; }
+  #game .till .cashier-money-button { min-height: 54px; font-size: 14px; padding: 3px 2px; }
+  .till .cashier-money-button .till-money { width: 38px; }
+}
+@media (max-height: 560px) and (orientation: landscape) and (min-width: 530px) and (max-width: 630px) {
+  .till-receipt dl, .till-receipt .cashier-total { font-size: 12px; }
+  .till-receipt dd { font-size: 12px; }
+  .till-label span { display: none; }
+  .till-receipt { grid-template-columns: 1.22fr 1fr; }
+  .till-items li { gap: 1px; }
+  .till-receipt .till-food { width: 16px; }
+  .till .cashier-money { gap: 5px; }
+  #game .till .cashier-money-button { font-size: 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .till-drop { animation: till-drop .18s ease-out; }
+  .till-arrive { animation: till-arrive .2s ease-out; }
+  .till-shake { animation: till-shake .2s ease-in-out; }
+  .till-float { animation: till-float 1s ease-out; }
+  @keyframes till-drop { from { transform: translateY(-6px); } }
+  @keyframes till-arrive { from { transform: translateX(-60%); } }
+  @keyframes till-shake { 30% { transform: translateX(-4px); } 70% { transform: translateX(4px); } }
+  @keyframes till-float {
+    0% { transform: translate(50%,12px); }
+    10%,75% { opacity: 1; }
+    100% { opacity: 0; transform: translate(50%,-12px); }
+  }
+}

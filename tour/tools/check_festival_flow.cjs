@@ -35,8 +35,9 @@ class Element {
   showModal(){assert(!this.open);this.open=true;}
   close(){if(this.open){this.open=false;this.dispatchEvent({type:'close'});}}
 }
-function setup(saved={},cats=[],locked=false) {
+function setup(saved={},cats=[],locked=false,prior=null) {
   const storage=new Map([['gch-tour-stamps',JSON.stringify(saved)],['gch-tour-cats',JSON.stringify(cats)]]);
+  if (prior !== null) storage.set('gch-tour-rewards-before-closing-v1',prior);
   const document=new Element(), lookup={}, events=[], floors=[];
   for(const [,id] of html.matchAll(/\sid="([^"]+)"/g))lookup[id]=Object.assign(new Element(),{id});
   const game=lookup.game, body=lookup['game-body'];
@@ -64,9 +65,9 @@ function setup(saved={},cats=[],locked=false) {
   return {ctx,api:ctx.tourGame,doc:document,game,body,events,lookup,floors,storage};
 }
 const env=setup(), {api,body,game,events,lookup,ctx}=env, ids=Array.from(api.progress().games,g=>g.id);
-assert.equal(ids.length,24);
-assert.equal(api.progress().maxStars,72);
-assert.equal(new Set(ids).size,24);
+assert.equal(ids.length,26);
+assert.equal(api.progress().maxStars,78);
+assert.equal(new Set(ids).size,26);
 assert.equal(ids.includes('gym'),false);
 const story=api.festivalProgress();
 assert.deepEqual(Array.from([...story.main,...story.extras],m=>m.id).sort(),[...ids].sort());
@@ -76,7 +77,7 @@ for(const id of ids){
 }
 const stampIds=chosen=>Object.fromEntries(chosen.map(id=>[id,{stars:3,at:'2026-12-01'}]));
 const cats=['cheese','danpung','kkamang','eunbyeol','bora','hodu','nabi'];
-const old=ids.filter(id=>id!=='closing');
+const old=ids.filter(id=>!['closing','rush','stack'].includes(id));
 for(const [count,found,title] of [[23,cats,'master'],[23,[],'loop'],[22,[],'star']]){
   const data=stampIds(old.slice(0,count)), first=setup(data,found);
   const p=first.api.progress(),card=first.ctx.TourTitleCard.info();
@@ -87,6 +88,19 @@ for(const [count,found,title] of [[23,cats,'master'],[23,[],'loop'],[22,[],'star
   first.lookup['stamps-reset-confirm'].click();
   assert.equal(first.api.progress().count,0);assert.equal(first.api.progress().legacyComplete,false);
 }
+// 24종 시절 이미 해금한 칭호는 남기고, 새 게임 도장은 직접 플레이해야 합니다.
+for (const [prior,found,title] of [['none',cats,'master'],['none',[],'loop'],['master',[],'master']]) {
+  const data=stampIds([...old,'closing']);
+  const previous=setup(data,found,false,prior);
+  const progress=previous.api.progress();
+  assert.equal(progress.count,24);
+  assert.equal(progress.stars,72);
+  assert.equal(previous.ctx.TourTitleCard.info().title.id,title);
+  assert.equal(previous.storage.get('gch-tour-stamps'),JSON.stringify(data));
+  previous.lookup['stamps-reset-confirm'].click();
+  assert.equal(previous.api.progress().legacyComplete,false);
+}
+assert.equal(setup(stampIds(old),cats,false,'none').api.progress().legacyComplete,false);
 env.storage.set('gch-tour-stamps',JSON.stringify(stampIds(old)));
 assert.equal(api.progress().legacyComplete,false,'no early unlock after a fresh start');
 env.storage.delete('gch-tour-stamps');
@@ -97,7 +111,7 @@ for(let badges=0;badges<=4;badges++)for(const placed of [false,true]){
   assert.equal(f.badges,badges);assert.equal(f.opened,placed&&badges>=2);
   assert.equal(f.completed,placed&&badges===4);assert.equal(f.preview,placed);
 }
-api.openBoard();assert.equal(lookup['stamps-list'].querySelectorAll('.stamp-item').length,24);
+api.openBoard();assert.equal(lookup['stamps-list'].querySelectorAll('.stamp-item').length,26);
 lookup.stamps.close();
 assert(api.practice('closing',null,'intro'));assert(body.querySelector('.game-cover-start'));
 assert.equal(events.filter(e=>e.key==='tour_game_play').length,0);
@@ -135,4 +149,4 @@ options.playDept('fintech');assert.equal(picked.source,'career');assert.equal(pi
 game.close();
 assert.equal(api.enter('missing'),false);
 assert.equal(setup({},[],true).api.progress().count,0);
-console.log('PASS: 24 registered games, covers, board, legacy titles, explicit reset, 10 opening states, 900-point submission, source tracking, department handoff.');
+console.log('PASS: 26 registered games, covers, board, legacy titles, explicit reset, 10 opening states, 900-point submission, source tracking, department handoff.');

@@ -21,6 +21,8 @@
 
   /* 게임마다 예술제 속 한 줄: [게임 창 위에 뜨는 말, 결과 화면에 덧붙는 말] */
   const LINES = {
+    rush: ['화면을 톡 눌러 점프! 치즈와 함께 붕어빵을 모아요.', '치즈가 뛰어온 잔디마당, 실제 학교 사진에서도 찾아볼까요?'],
+    stack: ['카페 부스의 새 메뉴예요. 한가운데에 쌓으면 콤보!', '팬케이크 옆에 놓을 음료도 직접 만들어 볼까요?'],
     paperplane: ['초대장이 하늘우체국에 도착했대요. 윤희 선배와 편지를 배달하며 몸을 풀어요.', '초대장을 받았어요! 이제 어느 부스부터 도울지 골라 봐요.'],
     career: ['내가 좋아하는 걸 고르면 어울리는 학과 부스를 알려 줘요.', '추천 부스를 확인했어요. 그래도 네 부스 모두 일손이 필요해요!'],
     cafe: ['카페 부스 시음회 준비! 손님 주문대로 음료를 만들어요.', '카페 부스 메뉴 준비 완료!'],
@@ -57,7 +59,7 @@
     ],
     booths: [
       { dept: 'cafe',      main: [{ id: 'cafe', role: '부스 음료 시음' }, { id: 'bakery', role: '부스에 낼 빵 굽기' }],
-                           bonus: [{ id: 'tea', role: '귀빈 차 대접' }] },
+                           bonus: [{ id: 'stack', role: '팬케이크 탑 쌓기' }, { id: 'tea', role: '귀빈 차 대접' }] },
       { dept: 'erp',       main: [{ id: 'cashier', role: '계산대 연습' }, { id: 'logistics', role: '부스 물품 배달' }],
                            bonus: [{ id: 'typing', role: '안내문 입력' }, { id: 'rain', role: '참가자 명단 정리' }] },
       { dept: 'marketing', main: [{ id: 'ai', role: '부스 홍보 문구' }, { id: 'art', role: '포스터 색 맞추기' }],
@@ -67,6 +69,7 @@
     ],
     finale: { id: 'booths', role: '네 부스 자리 정하고 개막!' },
     life: [
+      { id: 'rush', role: '치즈와 달리기' },
       { id: 'curling' }, { id: 'target' }, { id: 'badminton' },
       { id: 'melody', role: '개막 무대 리허설' }, { id: 'bookshop' }, { id: 'stairs' }, { id: 'interview' }
     ]
@@ -184,16 +187,16 @@
   dialog.querySelector('.invite-close').addEventListener('click', () => dialog.close());
   window.TourFestivalInvite = { open };
   document.getElementById('choose-booth')?.addEventListener('click', open);
-  document.getElementById('try-closing')?.addEventListener('click', e =>
-    window.tourGame?.practice('closing', e.currentTarget, 'intro'));
 
-  if (params.has('game') || params.has('room') || /^#floor-/.test(location.hash)) return;
+  if (params.has('game') || params.has('room') || params.get('arcade') === '1' || /^#(?:floor-)?(?:outdoor|[1-5])$/.test(window.tourAddonHost?.initialHash ?? location.hash)) return;
   let seen = false;
   try { seen = localStorage.getItem(SEEN) === '1'; } catch (e) { /* 저장이 막혀도 첫 체험은 선택 가능 */ }
   // ?invite=1 링크는 기존 방문 기록과 관계없이 초대장으로 바로 연결합니다.
   if (seen && !linked) return;
   // 첫 화면(ai-cover.js)은 이 파일보다 늦게 열리므로, 문서가 준비된 뒤에 첫 화면이 열려 있는지 봅니다.
-  const later = () => setTimeout(open, 450);   // 지도까지 스크롤한 다음에
+  const later = () => {
+    if (!window.TourArcade?.enteredFromCover) setTimeout(open, 450);
+  };   // 지도까지 스크롤한 다음에
   const schedule = () => {
     if (linked) { open(); return; }
     const cover = document.getElementById('ai-cover');

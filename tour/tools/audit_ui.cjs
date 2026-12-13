@@ -1,8 +1,10 @@
-/* 실행 중인 로컬 서버에서 24개 체험의 모바일 공통 UI를 확인한다. */
-const { chromium } = require('playwright');
+/* 실행 중인 로컬 서버에서 26개 체험의 모바일 공통 UI를 확인한다. */
+const engine = process.env.TOUR_BROWSER || 'chromium';
+const browserType = require('playwright')[engine];
 const fs = require('node:fs');
 const path = require('node:path');
-const ids = ['cafe', 'ai', 'typing', 'rain', 'bakery', 'career', 'cashier', 'phishing', 'interview', 'stairs', 'melody', 'curling', 'target', 'badminton', 'press', 'logistics', 'reconcile', 'bookshop', 'tea', 'booths', 'goods', 'paperplane', 'art', 'closing'];
+const ids = ['cafe', 'ai', 'typing', 'rain', 'bakery', 'career', 'cashier', 'phishing', 'interview', 'stairs', 'melody', 'curling', 'target', 'badminton', 'press', 'logistics', 'reconcile', 'bookshop', 'tea', 'booths', 'goods', 'paperplane', 'art', 'closing', 'rush', 'stack'];
+const url = process.env.TOUR_URL || 'http://localhost:8080/tour/';
 const output = process.env.UI_AUDIT_OUT || path.join(require('node:os').tmpdir(), 'tour-ui-audit');
 fs.mkdirSync(output, { recursive: true });
 
@@ -31,14 +33,14 @@ async function inspect(page, id, phase) {
 }
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  const browser = await browserType.launch({ executablePath: process.env.TOUR_EXECUTABLE || (engine === 'chromium' ? process.env.CHROMIUM_PATH : undefined) });
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce' });
   const results = [], errors = [];
   for (const id of ids) {
     const page = await context.newPage();
     page.on('pageerror', error => errors.push({ id, message: error.message }));
     page.on('console', message => { if (message.type() === 'error' && !message.text().includes('net::ERR_')) errors.push({ id, message: message.text() }); });
-    await page.goto(`http://localhost:8080/tour/?game=${id}`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${url}?game=${id}`, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#game[open]');
     const cover = page.locator('#game-body .game-cover-start');
     if (await cover.isVisible()) {

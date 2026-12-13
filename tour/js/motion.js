@@ -186,6 +186,7 @@ class TourMotion {
     this.cancel();
     this.queue = this.route([x, y]);
     if (!this.queue.length) return Promise.resolve(false);
+    this.schedule();
     return new Promise(resolve => { this.done = resolve; });
   }
 
@@ -194,6 +195,7 @@ class TourMotion {
     this.held = dir;
     this.facing = dir;
     this.paint(false);
+    this.schedule();
   }
 
   release() {
@@ -266,13 +268,29 @@ class TourMotion {
     this.onPaint({ x: this.x, y: this.y, facing: this.facing, frame: this.frame, moving });
   }
 
+  // 경로가 끝나거나 방향키를 놓으면 정지 자세만 한 번 그리고 대기합니다.
+  // 도중에 새 목적지를 누르더라도 다음 프레임은 하나만 예약합니다.
+  schedule() {
+    if (!this.tick || this.pending) return;
+    this.pending = true;
+    requestAnimationFrame(this.tick);
+  }
+
   start() {
-    const tick = time => {
-      if (this.lastTime) this.step((time - this.lastTime) / 1000);
-      this.lastTime = time;
-      requestAnimationFrame(tick);
+    if (this.tick) return;
+    this.tick = time => {
+      this.pending = false;
+      if (this.lastTime && this.moving) this.step((time - this.lastTime) / 1000);
+      if (this.moving) {
+        this.lastTime = time;
+        this.schedule();
+      } else {
+        this.lastTime = 0;
+        this.frame = 1;
+        this.paint(false);
+      }
     };
-    requestAnimationFrame(tick);
+    this.schedule();
   }
 }
 

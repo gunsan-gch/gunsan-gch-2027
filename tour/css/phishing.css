@@ -1,0 +1,218 @@
+/* 결제·정산 부스 — 치즈의 연습용 문자함 */
+#game:has(.phishing-intro) { width: min(850px, 100% - 28px); }
+#game:has(.phishing-intro) .game-body {
+  background: #edf1fa; display: grid; padding: 16px; overscroll-behavior: contain;
+}
+.phi-cat {
+  display: block; width: 72px; aspect-ratio: 1; flex-shrink: 0;
+  background: url("../img/games/phishing/cheese.png") 0 0 / 400% 100% no-repeat;
+  image-rendering: pixelated;
+}
+.phishing-intro, .phishing-game {
+  width: 100%; max-width: 804px; margin: auto; align-self: safe center;
+  --phi-accent: #136856; --phi-warn: #a62849;
+}
+.phishing-intro {
+  display: grid; grid-template-columns: 1fr 1fr; align-items: center; justify-items: center;
+  text-align: center; color: var(--navy);
+  background: var(--paper); border: 2px solid var(--navy); border-radius: 16px;
+  overflow: hidden; box-shadow: 0 4px 0 #14285a18;
+}
+.phi-poster { position: relative; width: 100%; height: 100%; background: #1f283b; }
+.phi-poster img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.phi-poster .phi-cat { position: absolute; bottom: 0; right: 4%; width: 28%; max-width: 112px; }
+.phi-brief { padding: 25px 14px; }
+.phi-tag {
+  padding: 4px 9px; border-radius: 6px; font-size: 13px; font-weight: 700;
+  background: #d9f5ec; color: var(--phi-accent);
+}
+.phishing-intro h3 { font: 900 clamp(20px, 4.8vw, 25px)/1.4 var(--font-title); margin: 12px 0; }
+.phi-brief p { margin: 6px 0 10px; font-size: 15px; line-height: 1.55; }
+.phi-brief p strong { color: var(--phi-accent); }
+#game .phishing-start { font-size: 18px; margin: 6px auto 8px; width: 100%; min-height: 50px; border-radius: 8px; }
+.phi-brief small { display: block; font-size: 13px; font-weight: 700; color: #475576; }
+.phishing-game {
+  display: grid; align-items: start; grid-template-columns: 1.1fr 1fr;
+  grid-template-areas: "phone stats" "phone panel"; grid-template-rows: auto 1fr;
+  gap: 18px; color: var(--navy);
+}
+.phishing-game > * { min-width: 0; }
+.phishing-combo, .phishing-progress { font-size: 14px; font-weight: 700; }
+.phishing-game .phishing-stats {
+  grid-area: stats; justify-content: space-between; font-variant-numeric: tabular-nums;
+  display: grid; grid-template-columns: auto auto auto; color: white; align-items: baseline;
+  border-radius: 12px; background: #1c3158; padding: 12px; gap: 10px 6px;
+}
+.phi-funds { font-size: 13px; color: #dce7f9; }
+.phishing-game .phishing-wallet {
+  display: inline-block; color: #ffdf88; font: 900 21px/1.25 var(--font-title);
+  font-variant-numeric: tabular-nums;
+}
+.phishing-game .phishing-negative { color: #ffbfc8; }
+.phishing-combo.phi-fire { color: #ffdd7c; }
+.phishing-combo.phi-fire::before { content: "★ "; }
+.phi-trail { display: flex; gap: 4px; grid-column: 1/-1; }
+.phi-trail span { height: 6px; border-radius: 3px; flex: 1; background: #4f658a; }
+.phi-trail [data-result="now"] { background: #fff9e7; }
+.phi-trail [data-result="hit"] { background: #73e8c6; }
+.phi-trail [data-result="miss"] { background: repeating-linear-gradient(120deg,#ff939c 0 4px,#ffc9be 4px 8px); }
+.phishing-game .phishing-phone {
+  grid-area: phone; width: 100%;
+  min-height: 335px; max-width: none; border: 2px solid #19385b; border-radius: 16px;
+  padding: 0; background: #d7e8f9; overflow: hidden; box-shadow: 0 4px 0 #22365c13;
+}
+.phi-header {
+  display: flex; align-items: center; gap: 10px; background: #fdfdff; padding: 10px 13px;
+}
+.phi-header small { display: block; color: #556486; font-size: 12px; line-height: 1.3; }
+.phi-header .phishing-from { font-size: 16px; font-weight: 700; line-height: 1.4; margin: 0; }
+.phi-envelope {
+  position: relative; width: 38px; height: 38px; border-radius: 50%; flex: none;
+  display: grid; place-items: center; background: #d4e5ed;
+}
+.phi-envelope::before {
+  content: ""; width: 22px; height: 16px; background: white;
+  border: 2px solid var(--navy); border-radius: 3px;
+}
+.phi-envelope::after {
+  content: ""; position: absolute; width: 11px; height: 11px; top: 9px;
+  border: solid var(--navy); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.phi-clock {
+  margin-left: auto; background: #e6ebfb; min-width: 53px; text-align: center; padding: 4px 8px;
+  font: 900 17px/1.35 var(--font-title); border-radius: 7px; white-space: nowrap;
+}
+.phi-urgent .phi-clock { background: var(--phi-warn); color: white; }
+.phishing-game .phishing-timer { border-radius: 0; height: 5px; background: #bdd3e8; }
+.phishing-game .phishing-timer div { width: 100%; height: 100%; background: #1b937b; }
+.phishing-game .phi-urgent .phishing-timer div { background: var(--phi-warn); }
+.phishing-game .phishing-bubble, .phishing-game .phishing-clues {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 7px;
+  background: transparent; margin: 0; border: 0; padding: 16px; min-width: 0;
+}
+.phishing-game .phishing-bubble {
+  touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none;
+  translate: var(--phi-x, 0) 0;
+}
+.phi-line, .phishing-clues .phishing-clue {
+  font-size: 16px; line-height: 1.5; text-align: left; white-space: normal; overflow-wrap: anywhere;
+  max-width: 100%; padding: 9px 13px; background: white; color: #14274b;
+  border: 1px solid #9fb8d5; border-radius: 5px 16px 16px; box-shadow: 0 2px 0 #1d365c12;
+}
+.phi-proof, .phi-wrong {
+  display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 5px; margin-right: 5px;
+  border-radius: 4px; vertical-align: 1px; background: #56637d; color: white;
+}
+.phi-proof { background: #9d2943; }
+.phi-line:has(.phi-proof) { background: #fff0df; border-color: #b95747; font-weight: 700; }
+.phishing-clues .phishing-clue {
+  display: grid; align-items: center; grid-template-columns: 24px minmax(0,1fr);
+  gap: 7px; width: 100%; padding: 7px 9px; min-height: 44px; border: 2px solid var(--navy);
+}
+.phishing-clue b {
+  border-radius: 50%; display: grid; place-items: center; width: 24px; height: 24px;
+  font-size: 13px; font-weight: 700; background: #e3e9fa;
+}
+.phishing-clue:is(:hover,:active) { background: #fff6d9; }
+.phishing-game .phishing-panel { grid-area: panel; display: flex; flex-direction: column; gap: 16px; }
+.phi-coach {
+  display: flex; gap: 8px; align-items: center; border-radius: 12px; padding: 12px;
+  background: #fffdfa; border: 1px solid #aab8d1;
+}
+.phi-coach .phi-cat { width: clamp(44px, 16vw, 70px); }
+.phishing-game[data-mood="search"] .phi-cat { background-position-x: 100%; }
+.phishing-game[data-mood="win"] .phi-cat, .phishing-summary .phi-cat { background-position-x: 33.333%; }
+.phishing-game[data-mood="miss"] .phi-cat { background-position-x: 66.667%; }
+.phi-coach .phishing-event {
+  background: none; color: var(--navy); border: none; padding: 0; margin: 0 0 3px;
+  font: 900 17px/1.35 var(--font-title);
+}
+.phi-coach .phishing-feedback { font-size: 14px; line-height: 1.5; color: #2e3e60; }
+[data-mood="win"] .phishing-event { color: var(--phi-accent); }
+[data-mood="miss"] .phishing-event { color: var(--phi-warn); }
+[data-mood="search"] .phishing-event { color: #84430c; }
+.phishing-choices { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.phishing-choices button {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 64px; border-radius: 10px; background: white;
+  box-shadow: 0 3px 0 currentColor; border: 2px solid currentColor;
+}
+.phishing-choices b { font: 900 21px/1.2 var(--font-title); }
+.phishing-choices .phishing-real { color: var(--phi-accent); background: #e2faee; }
+.phishing-choices .phishing-scam { color: var(--phi-warn); background: #fff0f0; }
+.phi-keys { font-size: 12px; font-weight: 700; }
+.phishing-game[data-swipe="real"] .phishing-real, .phishing-real:active { background: var(--phi-accent); color: white; }
+.phishing-game[data-swipe="scam"] .phishing-scam, .phishing-scam:active { background: var(--phi-warn); color: white; }
+#game .phishing-open, #game .phishing-next { min-height: 50px; font-size: 16px; border-radius: 9px; }
+.phishing-summary {
+  display: grid; align-items: center; gap: 3px 9px; grid-template-columns: auto 1fr;
+  color: var(--navy); overflow-wrap: anywhere;
+  background: #edf4fa; padding: 9px; text-align: left; border: 1px solid #b3c5d8; border-radius: 10px;
+}
+.phishing-summary .phi-cat { grid-row: 1/4; width: 54px; }
+.phishing-summary .phishing-rank { font-size: 13px; color: var(--green); }
+.phishing-summary .phishing-total { font: 900 18px/1.4 var(--font-title); }
+.phishing-summary p { margin: 0; font-size: 13px; }
+@keyframes phi-enter { from { transform: translateY(6px); opacity: .65; } }
+@keyframes phi-cheer { 35% { transform: translateY(-5px) rotate(4deg); } }
+@keyframes phi-hit { 45% { transform: scaleY(1.7); } }
+@media (prefers-reduced-motion: no-preference) {
+  .phishing-arrive { animation: phi-enter .16s ease-out; }
+  .phishing-game[data-mood="win"] .phi-cat { animation: phi-cheer .29s ease-out; }
+  .phi-trail [data-result="hit"] { animation: phi-hit .23s ease-out; }
+}
+@media (pointer:coarse) {
+  .phi-keys { display: none; }
+  .phishing-real::before { content: "←"; }
+  .phishing-scam::after { content: "→"; }
+}
+@media (max-width:760px) {
+  #game:has(.phishing-intro) { width: 100%; }
+  #game:has(.phishing-intro) .game-body { padding: 12px; }
+}
+@media (max-width:680px) and (orientation:portrait), (max-width:519px) {
+  .phishing-intro { max-width: 420px; grid-template-columns: 1fr; }
+  .phi-poster img { height: auto; max-height: 32dvh; }
+  .phi-brief { padding: 17px 8px; }
+  .phi-brief p { font-size: 14px; }
+  .phishing-game {
+    max-width: 460px; grid-template-columns: minmax(0,1fr); align-items: stretch;
+    grid-template-rows: auto auto auto; grid-template-areas: "stats" "phone" "panel"; gap: 12px;
+  }
+  .phishing-game .phishing-phone { min-height: 294px; }
+  .phishing-game .phishing-panel { gap: 11px; }
+}
+@media (max-width:360px), (max-height:670px), (max-width:680px) and (max-height:730px) {
+  #game:has(.phishing-intro) .game-story, #game:has(.phishing-intro) .eyebrow { display: none; }
+  #game:has(.phishing-intro) .game-head { padding: 2px 6px 2px 12px; }
+  #game:has(.phishing-intro) .game-body { padding: 8px; }
+  .phi-brief { padding: 12px 6px; }
+  .phi-brief p { font-size: 13px; line-height: 1.4; }
+  .phi-brief h3 { font-size: 20px; margin: 7px 0; }
+  .phishing-game, .phishing-game .phishing-panel { gap: 9px; }
+  .phishing-game .phishing-stats { gap: 5px 2px; padding: 8px; }
+  .phishing-game .phishing-wallet { font-size: 18px; }
+  .phishing-combo, .phishing-progress, .phi-funds { font-size: 12px; }
+  .phishing-game .phishing-phone { min-height: 242px; }
+  .phi-header { padding: 7px 10px; }
+  .phi-header .phishing-from { font-size: 15px; }
+  .phishing-game .phishing-bubble, .phishing-game .phishing-clues { padding: 10px; gap: 6px; }
+  .phi-line, .phishing-clues .phishing-clue { font-size: 14px; line-height: 1.4; padding: 6px 9px; }
+  .phi-coach { padding: 8px; }
+  .phi-coach .phishing-event { font-size: 15px; }
+  .phi-coach .phishing-feedback { font-size: 13px; line-height: 1.4; }
+  .phi-coach .phi-cat { width: 45px; }
+  .phishing-choices button { min-height: 48px; }
+  #game .phishing-next, #game .phishing-open { min-height: 46px; padding: 6px; }
+}
+@media (orientation:landscape) and (max-height:460px) {
+  .phi-brief p, .phi-brief h3 { margin: 4px 0; }
+  .phi-brief p { font-size: 12px; }
+  .phi-brief small { font-size: 12px; }
+  .phi-brief .phi-tag { display: none; }
+  .phi-brief { padding: 7px 4px; }
+  .phishing-game .phishing-phone { min-height: 217px; }
+  .phishing-game .phishing-bubble, .phishing-game .phishing-clues { padding: 8px; gap: 4px; }
+  .phi-line, .phishing-clues .phishing-clue { padding: 4px 7px; }
+  .phi-header { padding: 4px 8px; }
+}

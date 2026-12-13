@@ -51,8 +51,8 @@ window.TOUR_SCENES = {
     rooms: [
       { name: '학교 전경 보기', at: [38, 58], w: 10, anchor: [42.5, 58], status: '실제 사진', note: '드론 사진', photos: ['img/drone.jpg', 'img/drone-2.jpg', 'img/drone-3.jpg', 'img/drone-4.jpg'], spot: true,
         desc: '드론으로 하늘에서 찍은 우리 학교 전경입니다.' },
-      { name: '잔디마당', game: 'paperplane', at: [67, 62], w: 12, anchor: [67, 68], photo: 'img/drone.jpg', photoKind: 'real',   // 대표사진 = 학교 전경 보기 첫 장
-        desc: '윤희 선배의 하늘우체국에서 편지 세 통을 맡아 보세요. 종이비행기로 리본을 돌파하고, 우편함에 편지를 배달한 뒤 운동장 과녁에 착륙해요.' },
+      { name: '잔디마당', game: 'paperplane', games: ['paperplane', 'rush'], at: [67, 62], w: 12, anchor: [67, 68], photo: 'img/drone.jpg', photoKind: 'real',   // 대표사진 = 학교 전경 보기 첫 장
+        desc: '치즈와 함께 달려 볼까요? 하늘우체국에선 윤희 선배에게 편지 세 통을 받아 종이비행기로 배달할 수 있어요.' },
       { name: '1층', door: '중앙현관으로 1층 들어가기', at: [54.3, 22.5], w: 4, anchor: [54.2, 32.2] },
       { name: '2층', door: '바깥 계단으로 2층 올라가기', at: [35.3, 23], w: 4, anchor: [35.3, 29.4] }
     ]
@@ -82,7 +82,7 @@ window.TOUR_SCENES = {
     rooms: [
       { name: '조리실', quiet: true, at: [7, 15], w: 8, anchor: [7, 23], rect: [2, 4, 9, 14],
         desc: '조리 활동을 하는 공간이에요. 개편 예정인 조리제빵실은 별도로 조성돼요.' },
-      { name: '조리제빵실', at: [26.4, 8.2], w: 20, anchor: [30.4, 22], rect: [14, 2, 24, 13], game: 'bakery',
+      { name: '조리제빵실', at: [26.4, 8.2], w: 20, anchor: [30.4, 22], rect: [14, 2, 24, 13], game: 'bakery', games: ['bakery', 'stack'],
         status: '개편 예정', current: '가사실 · 가사준비실', note: '개편 예정', photo: FACILITY_IMG + 'bakery-lab.webp', wide: true,
         desc: '현재 가사실과 가사준비실 두 구역을 합쳐 조리제빵실로 조성할 예정입니다. 2027년 여름방학 중 완공을 목표로 합니다.' },
       { name: '정보처리실', at: [47, 8.2], w: 15, anchor: [44.3, 22], game: 'typing',

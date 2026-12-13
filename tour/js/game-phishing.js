@@ -86,7 +86,8 @@
   const number = n => n.toLocaleString('ko-KR');
   const el = (tag, className, text = '') => {
     const node = document.createElement(tag);
-    node.className = tag === 'button' ? 'btn ' + className : className; node.textContent = text;
+    node.className = className;
+    node.textContent = text;
     return node;
   };
 
@@ -112,194 +113,327 @@
     const game = window.TOUR_GAMES.phishing;
     const messages = pickMessages(game);
     const state = { phase: 'intro', index: 0, money: START_MONEY, correct: 0, clues: 0,
-      combo: 0, best: 0, rush: false, rushed: false, deadline: 0, seconds: 8 };
-    let frame = 0, moneyFrame = 0, timer = 0;
+      combo: 0, best: 0, rush: false, rushed: false, deadline: 0, seconds: SECONDS_PER_MESSAGE };
+    let frame = 0, moneyFrame = 0, timer = 0, drag = null;
+    const cat = '<span class="phi-cat" aria-hidden="true"></span>';
     container.innerHTML = `
-      <div class="phishing-intro${api.direct ? ' direct-intro' : ''}">
-        ${api.direct ? '<img class="finance-cover" src="img/games/covers/phishing.webp" width="1200" height="750" alt="">' : ''}
-        <img class="phishing-detective" src="img/games/finance/detective.png?v=20261118" width="128" height="128" alt="돋보기를 든 교복 탐정">
-        <h3>용돈 30,000원을 지켜라!</h3>
-        <ul><li>문자 8통을 한 통당 8초 안에 진짜와 사기로 구별해요.</li>
-          <li>사기를 찾았다면 수상한 단서도 눌러요.</li>
-          <li>3콤보부터 보너스! 연속 도착 문자는 4초, 보상 2배!</li></ul>
-        <button type="button" class="btn btn-primary phishing-start">수사 시작</button>
-      </div>
-      <div class="phishing-game" hidden>
-        <div class="phishing-stats"><strong class="phishing-wallet" aria-hidden="true"></strong>
-          <span class="phishing-progress"></span><span class="phishing-combo"></span></div>
-        <section class="phishing-phone" aria-label="받은 문자">
-          <div class="phishing-phone-head">문자 <span>● ● ●</span></div>
-          <p class="phishing-from"></p><div class="phishing-timer" aria-hidden="true"><div></div></div>
-          <p class="phishing-bubble"></p></section>
-        <div class="phishing-panel">
-          <p class="phishing-event" role="status"></p>
-          <button type="button" class="btn phishing-open" hidden>문자 확인 · 4초 시작</button>
-          <div class="phishing-choices">
-            <button type="button" class="btn phishing-real">👍 진짜 <small class="phishing-key">← / 1</small></button>
-            <button type="button" class="btn phishing-scam">🚨 사기 <small class="phishing-key">→ / 2</small></button>
-          </div>
-          <div class="phishing-feedback" role="status" aria-live="polite" aria-atomic="true"></div>
-          <div class="phishing-clues" role="group" aria-label="어디가 수상했을까요?" hidden></div>
-          <p class="phishing-clue-result" role="status" aria-atomic="true"></p>
-          <button type="button" class="btn btn-primary phishing-next" hidden>다음 문자 →</button>
+      <section class="phishing-intro">
+        <div class="phi-poster">
+          <img src="img/games/covers/phishing.webp" width="1200" height="750" alt="">
+          ${cat}
         </div>
-      </div>`;
+        <div class="phi-brief">
+          <span class="phi-tag">AI핀테크과 · 문자 판별 연습</span>
+          <h3>용돈 30,000원을 지켜라!</h3>
+          <p>치즈와 함께 문자 8통의 <b>진짜</b>와 <b>사기</b>를 가려요.<br>기본 <b>8초</b>, 보상 2배 문자는 <b>4초</b>예요.</p>
+          <p>사기를 잡으면 수상한 문장을 눌러 보세요.<br>단서 보너스 <strong>+2,000원</strong>이 기다려요.</p>
+          <button type="button" class="btn btn-primary phishing-start">수사 시작</button>
+          <small>${api.bestScore == null ? '3콤보부터 추가 보상 · 7통 맞히면 별 3개' : '내 최고 기록 ' + number(api.bestScore) + '원'}</small>
+        </div>
+      </section>
+      <section class="phishing-game" hidden>
+        <div class="phishing-stats">
+          <div class="phi-funds">내 용돈 <strong class="phishing-wallet"></strong></div>
+          <span class="phishing-combo"></span>
+          <span class="phishing-progress"></span>
+          <div class="phi-trail" aria-hidden="true"></div>
+        </div>
+        <section class="phishing-phone" aria-label="연습용 문자함">
+          <div class="phi-header">
+            <span class="phi-envelope" aria-hidden="true"></span>
+            <div><small>가상 문자</small><p class="phishing-from"></p></div>
+            <span class="phi-clock" role="timer" aria-live="off"></span>
+          </div>
+          <div class="phishing-timer" aria-hidden="true"><div></div></div>
+          <div class="phishing-bubble"></div>
+          <div class="phishing-clues" role="group" aria-label="수상한 문장 하나를 고르세요" hidden></div>
+        </section>
+        <div class="phishing-panel">
+          <div class="phi-coach">
+            ${cat}
+            <div role="status" aria-live="polite" aria-atomic="true">
+              <p class="phishing-event"></p>
+              <div class="phishing-feedback"></div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary phishing-open" hidden>문자 열기 · 4초 시작</button>
+          <div class="phishing-choices" hidden>
+            <button type="button" class="phishing-real" aria-keyshortcuts="ArrowLeft 1"><b>진짜</b><span class="phi-keys" aria-hidden="true">← / 1</span></button>
+            <button type="button" class="phishing-scam" aria-keyshortcuts="ArrowRight 2"><b>사기</b><span class="phi-keys" aria-hidden="true">→ / 2</span></button>
+          </div>
+          <button type="button" class="btn btn-primary phishing-next" hidden></button>
+        </div>
+      </section>`;
     const $ = selector => container.querySelector(selector);
-    const root = $('.phishing-game');
-    const wallet = $('.phishing-wallet');
-    const next = $('.phishing-next');
-    const bar = $('.phishing-timer div');
-    $('.phishing-detective').addEventListener('error', e => {
-      e.target.replaceWith(el('span', 'phishing-detective', '🕵️'));
-    }, { once: true });
+    const root = $('.phishing-game'), wallet = $('.phishing-wallet');
+    const phone = $('.phishing-phone'), text = $('.phishing-bubble'), clues = $('.phishing-clues');
+    const next = $('.phishing-next'), choices = $('.phishing-choices'), open = $('.phishing-open');
+    const bar = $('.phishing-timer div'), clock = $('.phi-clock');
+    const trail = messages.map(() => el('span', ''));
+    $('.phi-trail').append(...trail);
+    const minSwipe = 54;
+    const current = () => messages[state.index];
+    const gain = value => value * (state.rush ? 2 : 1);
 
     function clearClock() {
-      cancelAnimationFrame(frame); clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+    }
+
+    function focus(item) {
+      item.focus({preventScroll: true});
+      if (container.scrollHeight > container.clientHeight) item.scrollIntoView({block: 'nearest'});
+    }
+
+    function coach(mood, title, line) {
+      root.dataset.mood = mood;
+      $('.phishing-event').textContent = title;
+      $('.phishing-feedback').textContent = line;
     }
 
     function money(delta) {
       cancelAnimationFrame(moneyFrame);
       const before = state.money;
       state.money += delta;
-      wallet.className = 'phishing-wallet' + (state.money <= 0 ? ' phishing-negative' : '');
-      if (!api.reducedMotion && delta) wallet.classList.add(delta > 0 ? 'phishing-gain' : 'phishing-loss');
+      wallet.className = 'phishing-wallet' + (state.money < 0 ? ' phishing-negative' : '');
       const began = performance.now();
       const tick = now => {
-        const ratio = api.reducedMotion ? 1 : Math.min(1, (now - began) / 400);
-        wallet.textContent = `💰 ${number(Math.round(before + delta * ratio))}원`;
+        const ratio = api.reducedMotion || !delta ? 1 : Math.min(1, Math.max(0, now - began) / 320);
+        wallet.textContent = number(Math.round(before + delta * ratio)) + '원';
         if (ratio < 1) moneyFrame = requestAnimationFrame(tick);
       };
       tick(began);
     }
 
     function finish() {
-      state.phase = 'done'; clearClock();
+      state.phase = 'done';
+      clearClock();
+      cancelAnimationFrame(moneyFrame);
       const stars = state.correct >= STAR_RULE.three ? 3 : state.correct >= STAR_RULE.two ? 2 : 1;
+      const points = Math.max(0, state.money);
       const extra = el('div', 'phishing-summary');
-      extra.append(el('strong', 'phishing-total', `${state.money < 0 ? '털린' : '지킨'} 용돈 ${number(Math.abs(state.money))}원`),
-        el('p', '', `${messages.length}통 중 ${state.correct}통 적중 · 단서 ${state.clues}개 · 최고 ${state.best}콤보`),
-        el('p', 'phishing-rank', stars === 3 ? '명탐정' : stars === 2 ? '수사관' : '새내기 탐정'));
-      // 점수: 지킨 용돈(원). 털렸으면 0원
-      api.done({ stars, hints: 0, extra, points: Math.max(0, state.money) });
+      extra.append(el('span', 'phi-cat'), el('strong', 'phishing-rank', stars === 3 ? '명탐정' : stars === 2 ? '수사관' : '새내기 탐정'),
+        el('span', 'phishing-total', `지킨 용돈 ${number(points)}원`),
+        el('p', '', `${messages.length}통 중 ${state.correct}통 적중 · 단서 ${state.clues}개 · 최고 ${state.best}콤보`));
+      api.done({stars, hints: 0, extra, points});
+    }
+
+    // 처음엔 전부 똑같은 말풍선이다. 판정이 끝나야 원문 안에서 단서를 표시한다.
+    function showText(reveal = false, picked = null) {
+      clues.hidden = true;
+      text.hidden = false;
+      text.replaceChildren();
+      for (const part of current().parts) {
+        const bubble = el('span', 'phi-line');
+        if (reveal && (part.clue || picked === part)) {
+          const found = part.clue;
+          const mark = found ? (part === picked ? '찾은 단서' : '단서') : '내 선택';
+          bubble.append(el('b', found ? 'phi-proof' : 'phi-wrong', mark));
+        }
+        bubble.append(el('span', '', part.text));
+        text.append(bubble);
+      }
     }
 
     function findClue(part) {
-      if (state.phase !== 'clue') return;
+      if (state.phase !== 'clue' || !current().parts.includes(part)) return;
       state.phase = 'judged';
-      const clues = messages[state.index].parts.filter(piece => piece.clue);
-      const bonus = part.clue ? REWARD.clue * (state.rush ? 2 : 1) : 0;
-      if (part.clue) { state.clues++; money(bonus); }
-      [...$('.phishing-clues').querySelectorAll('button')].forEach((button, i) => {
-        button.disabled = true;
-        if (messages[state.index].parts[i].clue) button.classList.add('phishing-found');
-      });
-      $('.phishing-clue-result').textContent = part.clue
-        ? `단서 발견! +${number(bonus)}원 · ${part.why}`
-        : `보너스는 아쉽게 놓쳤어요. ${clues.map(piece => piece.why).join(' ')}`;
-      next.hidden = false; next.focus({ preventScroll: true });
+      const bonus = part.clue ? gain(REWARD.clue) : 0;
+      showText(true, part);
+      if (part.clue) {
+        state.clues++;
+        money(bonus);
+        coach('win', `단서 발견! +${number(bonus)}원`, part.why);
+      } else {
+        const why = current().parts.filter(p => p.clue).map(p => p.why).join(' ');
+        coach('miss', '표시된 단서를 살펴봐요.', why);
+      }
+      api.cue?.(part.clue ? 'ribbon' : 'bump');
+      next.hidden = false;
+      focus(next);
     }
 
     function showClues(message) {
       state.phase = 'clue';
-      const box = $('.phishing-clues');
-      box.hidden = false; box.replaceChildren(el('strong', '', '어디가 수상했을까요?'));
-      message.parts.forEach(part => {
-        const button = el('button', 'phishing-clue', part.text);
-        button.type = 'button'; button.addEventListener('click', () => findClue(part)); box.append(button);
+      text.hidden = true;
+      clues.hidden = false;
+      clues.replaceChildren();
+      message.parts.forEach((part, index) => {
+        const choice = el('button', 'phishing-clue');
+        choice.type = 'button';
+        choice.setAttribute('aria-keyshortcuts', String(index + 1));
+        choice.append(el('b', '', String(index + 1)), el('span', '', part.text));
+        choice.addEventListener('click', () => findClue(part));
+        clues.append(choice);
       });
-      box.querySelector('button').focus({ preventScroll: true });
+      focus(clues.children[0]);
     }
 
     function judge(answer, timeout = false) {
       if (state.phase !== 'reading') return;
       if (!timeout && performance.now() >= state.deadline) return judge(null, true);
-      state.phase = 'judged'; clearClock();
-      const message = messages[state.index];
+      state.phase = 'judged';
+      clearClock();
+      stopDrag();
+      const message = current();
       const correct = !timeout && answer === message.scam;
       state.combo = correct ? state.combo + 1 : 0;
       state.best = Math.max(state.best, state.combo);
-      let delta = 0, text = '';
-      if (correct) {
-        state.correct++;
-        delta = ((message.scam ? REWARD.scam : REWARD.real) + (state.combo >= 3 ? REWARD.combo : 0)) * (state.rush ? 2 : 1);
-        text = `${message.scam ? '사기 검거!' : '진짜 문자예요!'} +${number(delta)}원${state.combo >= 3 ? ` · 🔥 ${state.combo}콤보!` : ''}`;
-      } else {
-        delta = message.scam ? REWARD.fooled : timeout ? 0 : REWARD.doubted;
-        text = message.scam ? '앗! 털렸어요 💸' : timeout ? '시간 초과! 이번에는 0원이에요.' : message.oops;
-        if (!api.reducedMotion && message.scam) $('.phishing-phone').classList.add('phishing-shake');
-      }
+      if (correct) state.correct++;
+      const comboBonus = state.combo >= 3 ? REWARD.combo : 0;
+      const reward = (message.scam ? REWARD.scam : REWARD.real) + comboBonus;
+      const penalty = message.scam ? REWARD.fooled : timeout ? 0 : REWARD.doubted;
+      const delta = correct ? gain(reward) : penalty;
+      const prize = correct ? `+${number(delta)}원` + (comboBonus ? ` · ${state.combo}콤보!` : '') : '';
       money(delta);
-      $('.phishing-combo').textContent = `🔥 ${state.combo}콤보`;
-      $('.phishing-choices').hidden = true;
-      $('.phishing-feedback').replaceChildren(el('strong', '', text), el('p', '', message.explain));
-      if (correct && message.scam) showClues(message);
-      else { next.hidden = false; next.focus({ preventScroll: true }); }
+      trail[state.index].dataset.result = correct ? 'hit' : 'miss';
+      $('.phishing-combo').textContent = state.combo + '콤보';
+      $('.phishing-combo').classList.toggle('phi-fire', state.combo >= 3);
+      choices.hidden = true;
+      phone.classList.remove('phi-urgent');
+      bar.style.width = '100%';
+      clock.textContent = message.scam ? '사기' : '진짜';
+      api.cue?.(correct ? 'merge' : 'bump', state.combo);
+      if (correct && message.scam) {
+        coach('search', `사기 검거! ${prize}`, `수상한 문장 하나를 누르면 +${number(gain(REWARD.clue))}원!`);
+        showClues(message);
+        return;
+      }
+      showText(true);
+      if (correct) coach('win', `정답! ${prize}`, message.explain);
+      else {
+        const verdict = timeout ? '시간 초과' : message.scam ? '사기 문자였어요' : '진짜 문자였어요';
+        const explain = !timeout && message.oops ? message.oops + ' ' + message.explain : message.explain;
+        coach('miss', `${verdict} · ${number(delta)}원`, explain);
+      }
+      next.hidden = false;
+      focus(next);
     }
 
     function tick(now) {
       if (state.phase !== 'reading') return;
-      const left = Math.max(0, state.deadline - now);
-      bar.style.width = `${left / (state.seconds * 1000) * 100}%`;
-      bar.classList.toggle('phishing-urgent', left <= 2000);
-      if (left <= 0) return judge(null, true);
+      const remaining = Math.max(0, state.deadline - now);
+      const seconds = Math.min(state.seconds, Math.ceil(remaining / 1000));
+      const fraction = (api.reducedMotion ? seconds : remaining / 1000) / state.seconds;
+      bar.style.width = Math.min(100, fraction * 100) + '%';
+      if (clock.textContent !== seconds + '초') clock.textContent = seconds + '초';
+      phone.classList.toggle('phi-urgent', remaining <= 2000);
+      if (remaining <= 0) return judge(null, true);
       frame = requestAnimationFrame(tick);
     }
 
     function readMessage() {
       if (state.phase !== 'ready') return;
       state.phase = 'reading';
-      const message = messages[state.index];
-      $('.phishing-open').hidden = true;
-      $('.phishing-bubble').textContent = message.parts.map(part => part.text).join('');
-      $('.phishing-bubble').classList.toggle('phishing-arrive', !api.reducedMotion);
-      $('.phishing-choices').hidden = false;
+      open.hidden = true;
+      choices.hidden = false;
+      showText();
+      text.classList.toggle('phishing-arrive', !api.reducedMotion);
+      const title = state.rush ? '이번 문자는 보상 2배!' : '진짜일까, 사기일까?';
+      coach('read', title, '버튼을 누르거나 문자를 좌우로 밀어요.');
       state.deadline = performance.now() + state.seconds * 1000;
-      api.announce(`띠링! ${message.from}. ${state.seconds}초 안에 진짜 또는 사기를 골라요.`);
-      $('.phishing-real').focus({ preventScroll: true });
+      api.announce(`${current().from}. ${current().parts.map(p => p.text).join('')} ${state.seconds}초 안에 진짜 또는 사기를 골라요.`);
+      focus($('.phishing-real'));
       frame = requestAnimationFrame(tick);
       timer = setTimeout(() => judge(null, true), state.seconds * 1000);
     }
 
     function ready() {
-      clearClock(); state.phase = 'ready';
+      clearClock();
+      state.phase = 'ready';
       if (state.index >= messages.length) return finish();
       state.rush = !state.rushed && Math.random() < game.rushChance;
       state.rushed = state.rushed || state.rush;
       state.seconds = state.rush ? RUSH_SECONDS : SECONDS_PER_MESSAGE;
-      $('.phishing-progress').textContent = `${state.index + 1} / ${messages.length}`;
-      $('.phishing-from').textContent = messages[state.index].from;
-      $('.phishing-event').textContent = state.rush ? '⚡ 연속 도착! 4초 안에 맞히면 모든 보상 2배!' : '띠링! 용돈 방어 준비 완료.';
-      $('.phishing-bubble').textContent = '새 문자가 도착했어요.';
-      $('.phishing-bubble').classList.remove('phishing-arrive');
-      $('.phishing-phone').classList.remove('phishing-shake');
-      $('.phishing-feedback').replaceChildren(); $('.phishing-clue-result').textContent = '';
-      $('.phishing-clues').hidden = true; $('.phishing-clues').replaceChildren();
-      $('.phishing-choices').hidden = true; next.hidden = true;
+      $('.phishing-progress').textContent = `${state.index + 1} / ${messages.length}통`;
+      $('.phishing-from').textContent = current().from;
+      trail[state.index].dataset.result = 'now';
+      text.classList.remove('phishing-arrive');
+      text.hidden = false;
+      text.replaceChildren(el('span', 'phi-line', '새 문자가 도착했어요.'));
+      clues.hidden = true;
+      clues.replaceChildren();
+      choices.hidden = true;
+      next.hidden = true;
       next.textContent = state.index === messages.length - 1 ? '결과 보기' : '다음 문자 →';
-      bar.style.width = '100%'; bar.classList.remove('phishing-urgent');
+      clock.textContent = state.seconds + '초';
+      bar.style.width = '100%';
       container.scrollTop = 0;
-      $('.phishing-open').hidden = !state.rush;
-      if (state.rush) $('.phishing-open').focus({ preventScroll: true });
-      else readMessage();
+      open.hidden = !state.rush;
+      if (state.rush) {
+        coach('search', '연속 도착! 4초 도전', '문자를 열고 4초 안에 맞히면 보상이 2배예요.');
+        focus(open);
+      } else readMessage();
     }
+
+    // 좌우로 민 뒤 손을 뗄 때 한 번만 판정한다. 세로 스크롤과 짧은 터치는 무시한다.
+    function stopDrag() {
+      drag = null;
+      root.dataset.swipe = '';
+      text.style.removeProperty('--phi-x');
+    }
+    function swipe(e) {
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dy) > Math.abs(dx) * .65) return 0;
+      return dx;
+    }
+    text.addEventListener('pointerdown', e => {
+      if (state.phase !== 'reading' || !e.isPrimary || e.button !== 0) return;
+      drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
+      text.setPointerCapture?.(e.pointerId);
+    });
+    // 빠르게 민 뒤 브라우저가 다음 탭을 관성 스크롤 중지로 해석하지 않게 한다.
+    text.addEventListener('touchmove', e => {
+      if (!drag || e.touches.length !== 1 || !e.cancelable) return;
+      if (Math.abs(swipe(e.touches[0])) > 8) e.preventDefault();
+    }, { passive: false });
+    text.addEventListener('pointermove', e => {
+      if (e.pointerId !== drag?.id) return;
+      const dx = swipe(e);
+      if (!api.reducedMotion) text.style.setProperty('--phi-x', Math.max(-28, Math.min(28, dx / 3)) + 'px');
+      root.dataset.swipe = Math.abs(dx) < minSwipe ? '' : dx > 0 ? 'scam' : 'real';
+    });
+    text.addEventListener('pointerup', e => {
+      if (e.pointerId !== drag?.id) return;
+      const dx = swipe(e);
+      stopDrag();
+      if (Math.abs(dx) >= minSwipe) judge(dx > 0);
+    });
+    text.addEventListener('lostpointercapture', stopDrag);
+    text.addEventListener('pointercancel', stopDrag);
 
     function onKey(e) {
       if (e.repeat || e.isComposing || e.ctrlKey || e.altKey || e.metaKey || !root.contains(document.activeElement)) return;
-      if (!['ArrowLeft', 'ArrowRight', '1', '2'].includes(e.key) || state.phase !== 'reading') return;
-      e.preventDefault(); judge(e.key === 'ArrowRight' || e.key === '2');
+      if (state.phase === 'clue' && ['1', '2', '3'].includes(e.key)) {
+        e.preventDefault();
+        clues.children[Number(e.key) - 1]?.click();
+        return;
+      }
+      if (state.phase === 'reading' && ['ArrowLeft', 'ArrowRight', '1', '2'].includes(e.key)) {
+        e.preventDefault();
+        judge(e.key === 'ArrowRight' || e.key === '2');
+      }
     }
     $('.phishing-start').addEventListener('click', () => {
-      $('.phishing-intro').hidden = true; root.hidden = false;
-      money(0); $('.phishing-combo').textContent = '🔥 0콤보'; ready();
+      if (state.phase !== 'intro') return;
+      $('.phishing-intro').hidden = true;
+      root.hidden = false;
+      money(0);
+      $('.phishing-combo').textContent = '0콤보';
+      ready();
     });
-    $('.phishing-open').addEventListener('click', readMessage);
+    open.addEventListener('click', readMessage);
     $('.phishing-real').addEventListener('click', () => judge(false));
     $('.phishing-scam').addEventListener('click', () => judge(true));
-    next.addEventListener('click', () => { if (state.phase === 'judged') { state.index++; ready(); } });
+    next.addEventListener('click', () => {
+      if (state.phase === 'judged') { state.index++; ready(); }
+    });
     document.addEventListener('keydown', onKey);
-    $('.phishing-start').focus({ preventScroll: true });
+    $('.phishing-start').focus({preventScroll: true});
     return () => {
-      state.phase = 'done'; clearClock(); cancelAnimationFrame(moneyFrame);
+      state.phase = 'done';
+      clearClock();
+      cancelAnimationFrame(moneyFrame);
       document.removeEventListener('keydown', onKey);
     };
   }

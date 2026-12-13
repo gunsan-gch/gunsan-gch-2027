@@ -62,6 +62,8 @@ async function run() {
     await page.waitForFunction(() => window.tourAddonHost?.scene() === 'outdoor');
     await page.evaluate(() => {
       window.sceneChanges = [];
+      window.poseChanges = 0;
+      document.addEventListener('tour:avatar', () => poseChanges++);
       document.addEventListener('tour:scene', event => sceneChanges.push(event.detail.id));
       // Keep the complete map visible when the camera follows the avatar.
       document.getElementById('scene-stage').parentElement.scrollIntoView({block: 'center'});
@@ -100,6 +102,11 @@ async function run() {
     await page.keyboard.down('ArrowDown');
     await expectScene('outdoor');
     await page.keyboard.up('ArrowDown');
+    const poses = await page.evaluate(() => poseChanges);
+    assert(poses > 0);
+    await page.waitForTimeout(200);
+    assert.equal(await page.evaluate(() => poseChanges), poses, 'idle map should stop repainting');
+    assert.equal(await page.evaluate(() => window.tourAddonHost.position().frame), 1);
     console.log('Central entrance passed desktop, touch, keyboard, adjacent wall and round-trip checks.');
   } finally {
     await browser.close();

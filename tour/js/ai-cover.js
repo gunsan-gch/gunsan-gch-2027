@@ -55,7 +55,7 @@
   const params = new URLSearchParams(location.search);
   let seen = false;
   try { seen = sessionStorage.getItem(SEEN) === '1'; } catch (e) { /* 저장 막힘 */ }
-  if (params.has('game') || params.has('room') || params.get('invite') === '1' || /^#floor-/.test(location.hash)) return;
+  if (params.has('game') || params.has('room') || params.get('invite') === '1' || params.get('arcade') === '1' || /^#(?:floor-)?(?:outdoor|[1-5])$/.test(window.tourAddonHost?.initialHash ?? location.hash)) return;
   if (seen && params.get('view') !== '2d') return;
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -298,7 +298,9 @@
   }
 
   function loadViewer() {
-    if (params.get('view') === '2d' || typeof WebGL2RenderingContext === 'undefined') {
+    const net = window.navigator?.connection;
+    const limited = net?.saveData || ['slow-2g', '2g'].includes(net?.effectiveType);
+    if (params.get('view') === '2d' || (limited && params.get('view') !== '3d') || typeof WebGL2RenderingContext === 'undefined') {
       usePoster();
       return;
     }

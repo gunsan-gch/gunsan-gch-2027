@@ -272,9 +272,11 @@
     return '<span class="hn">' + esc(m[1]) + '</span><span class="hn">' + esc(m[2]) + '</span>';
   }
   $("hero-depts").innerHTML = D.departments.map(function (d) {
-    return '<li data-dept="' + esc(d.id) + '"><a href="#' + esc(d.id) + '">' + img(d.image) +
+    return '<li data-dept="' + esc(d.id) + '"><a href="#' + esc(d.id) + '">' + img(d.image, "", false, "") +
       '<span class="hero-dept-name">' + heroName(d.name) + '</span></a></li>';
   }).join("");
+  var heroVisual = document.querySelector(".hero-visual");
+  heroVisual.hidden = false;
 
   /* ---------- 네 학과 한눈에 보기 (요약 카드) ---------- */
   $("dept-cards").innerHTML = D.departments.map(function (d) {
@@ -294,6 +296,21 @@
   }).join("");
 
   /* ---------- 학과별 자세히 보기: 한 번에 한 학과 (탭) ---------- */
+  // 투어의 학과별 첫 미션. 게임 결과에서 같은 학과 탭으로 돌아올 수 있습니다.
+  var firstMissions = {
+    erp: { id: "cashier", title: "매점 계산왕", prompt: "거스름돈은 얼마일까요?" },
+    marketing: { id: "ai", title: "AI 광고 문구 고르기", prompt: "어떤 말에 눈길이 갈까요?" },
+    fintech: { id: "phishing", title: "피싱 탐정", prompt: "수상한 문자를 찾아봐요" },
+    cafe: { id: "cafe", title: "음료 만들기", prompt: "주문에 맞춰 한 잔 만들어요" }
+  };
+  function firstMission(dept) {
+    var game = firstMissions[dept];
+    if (!game || !has(D.tourUrl)) return "";
+    return '<a class="dept-play" data-tour-link="game=' + game.id + '">' +
+      '<img src="tour/img/games/covers/' + game.id + '.webp" alt="" width="1200" height="750" loading="lazy" decoding="async">' +
+      '<span><small>학과 체험 게임</small><strong>' + esc(game.title) + '</strong><span>' + esc(game.prompt) + '</span></span>' +
+      '<span class="dept-start">' + icon("play") + '<span class="sr-only">시작</span></span></a>';
+  }
   var deptIds = D.departments.map(function (d) { return d.id; });
   var grades = ["1학년", "2학년", "3학년"];
   $("dept-tabs").innerHTML = D.departments.map(function (d, i) {
@@ -303,10 +320,11 @@
   }).join("");
   $("dept-panels").innerHTML = D.departments.map(function (d, i) {
     return '<div class="dept-panel" role="tabpanel" id="' + esc(d.id) + '" data-dept="' + esc(d.id) + '" aria-labelledby="tab-' + esc(d.id) + '" tabindex="0"' + (i === 0 ? "" : " hidden") + '>' +
-      '<div class="panel-head">' + img(d.image, "panel-avatar", true, "") +
+      '<div class="dept-welcome"><div><div class="panel-head">' + img(d.image, "panel-avatar", true, "") +
         '<div><p class="panel-quota">' + esc(deptQuota(d)) + '</p>' +
         '<h3 class="dept-title">' + esc(d.name) + '</h3></div></div>' +
-      '<p class="dept-easy">' + copyLines(d.easyLine || d.oneLiner) + '</p>' +
+      '<p class="dept-easy">' + copyLines(d.easyLine || d.oneLiner) + '</p></div>' +
+      firstMission(d.id) + '</div>' +
       (d.highlight ? '<p class="dept-highlight">' + icon("spark") + '<span>' + copyLines(d.highlight) + '</span></p>' : "") +
       '<p class="dept-intro">' + copyLines(d.intro) + '</p>' +
       (d.term ? '<p class="term-box"><strong>용어 풀이</strong>' + copyLines(d.term) + '</p>' : "") +
@@ -356,7 +374,7 @@
       if (on && panel.hidden) { panel.hidden = false; panel.classList.remove("panel-enter"); void panel.offsetWidth; panel.classList.add("panel-enter"); }
       if (!on) panel.hidden = true;
     });
-    if (opt.focus) $("tab-" + id).focus();
+    if (opt.focus) $("tab-" + id).focus({ preventScroll: !!opt.scroll });
     if (opt.history === "push" && location.hash !== "#" + id) history.pushState(null, "", "#" + id);
     if (opt.history === "replace" && location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
     if (opt.scroll) $("dept-detail").scrollIntoView({ behavior: opt.instant || reduceMotion ? "auto" : "smooth", block: "start" });
@@ -379,9 +397,10 @@
     var a = e.target.closest('a[href^="#"]');
     if (!a) return;
     var id = a.getAttribute("href").slice(1);
-    if (deptIds.indexOf(id) < 0) return;
+    if (deptIds.indexOf(id) < 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    selectDept(id, { history: "push", scroll: true });
+    // 키보드로 고른 경우 다음 Tab으로 열린 학과의 체험 게임에 접근할 수 있게 합니다.
+    selectDept(id, { history: "push", scroll: true, focus: e.detail === 0 });
   });
   // 학과 카드 빈 곳(그림·'자세히 보기' 글자)을 눌러도 열리도록: 카드를 덮는 링크 영역이 안 먹는 브라우저 대비
   $("dept-cards").addEventListener("click", function (e) {
@@ -746,7 +765,7 @@
       '<p class="facility-target">' + esc(f.target) + '</p>' +
       '<p>' + copyLines(f.text) + '</p>' +
       (has(D.tourUrl) && has(f.tourRoom)
-        ? '<a class="facility-tour-link" href="' + esc(D.tourUrl + "?room=" + encodeURIComponent(f.tourRoom)) + '">학교 투어에서 위치 보기<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>'
+        ? '<a class="facility-tour-link" data-tour-link="room=' + encodeURIComponent(f.tourRoom) + '">학교 투어에서 위치 보기<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>'
         : "") +
       '</li>';
   }).join("");
@@ -754,8 +773,20 @@
 
   /* ---------- 픽셀 학교 투어 연결 ---------- */
   document.querySelectorAll("[data-tour-link]").forEach(function (el) {
-    if (has(D.tourUrl)) el.setAttribute("href", D.tourUrl);
-    else (el.closest("[data-tour-slot]") || el).remove();
+    var slot = el.closest("[data-tour-slot]") || el;
+    if (!has(D.tourUrl)) { slot.remove(); return; }
+    var query = el.getAttribute("data-tour-link");
+    if (!query) el.setAttribute("href", D.tourUrl);
+    else if (!/[?#]/.test(D.tourUrl)) el.setAttribute("href", D.tourUrl + "?" + query);
+    else {
+      // 투어 주소에 이미 붙어 있는 값은 두고 게임·실습실 등 목적지만 지정합니다.
+      try {
+        var url = new URL(D.tourUrl, document.baseURI);
+        new URLSearchParams(query).forEach(function (v, k) { url.searchParams.set(k, v); });
+        el.href = url.href;
+      } catch (e) { slot.remove(); return; }
+    }
+    slot.hidden = false;
   });
 
   /* ---------- 입학 안내: 원서접수 기간과 모집인원을 바로 표시 ---------- */
@@ -986,6 +1017,7 @@
   /* ---------- 첫 화면 설명회 카드 (신청 버튼 옆에 날짜·시간·장소) ---------- */
   var hb = $("hero-briefing");
   if (phase === "before" || phase === "ongoing") {
+    hb.classList.remove("is-consult");
     hb.innerHTML =
       '<div class="hb-info">' +
         '<p class="hb-tag">입학설명회' + (phase === "before" && dLabel ? ' <b>' + esc(dLabel) + '</b>' : "") + (phase === "ongoing" ? " <b>오늘</b>" : "") + '</p>' +
@@ -998,6 +1030,8 @@
         '<div class="hb-sub">' + videoBtn("hb-video") + '<a class="btn btn-ghost hb-more" href="#briefing">자세히</a></div>' +
       '</div>';
   } else {
+    // 설명회가 없는 기간에는 학과 선택 바로 아래에 상담과 홍보 영상을 모읍니다.
+    heroVisual.after(hb);
     hb.classList.add("is-consult");
     hb.innerHTML =
       '<div class="hb-info"><p class="hb-tag">입학 상담</p>' + phoneLinks() + '</div>' +
@@ -1094,6 +1128,7 @@
     var g2 = RM && RM.grades && RM.grades[1];
     if (g2) hooks.push({ href: "#" + g2.id, big: g2.grade, label: "AI 중점학년", small: "운영 예정" });
     box.style.setProperty("--n", Math.min(hooks.length, 4));
+    box.classList.toggle("has-four", hooks.length >= 4);
     box.innerHTML = hooks.slice(0, 4).map(function (h) {
       return '<li><a href="' + esc(h.href) + '"><b>' + esc(h.big) + '</b><span>' + esc(h.label) + '</span>' + (h.small ? '<small>' + esc(h.small) + '</small>' : '') + '</a></li>';
     }).join("");
@@ -1335,11 +1370,14 @@
       if (window.wcs && typeof window.wcs.event === "function") window.wcs.event("ApplyForm", where.charAt(0).toUpperCase() + where.slice(1));
     } catch (err) { /* 네이버 분석 오류도 링크 이동에 영향을 주지 않습니다. */ }
   });
-  // 픽셀 학교 투어로 넘어간 횟수만 측정 (첫 화면 버튼, 배너, 모바일 메뉴, 실습실 카드의 '위치 보기')
+  // 이동 위치만 구분하며 쿼리나 방문자 입력 내용은 보내지 않습니다.
   document.addEventListener("click", function (e) {
     var a = e.target.closest("a[data-tour-link], a.facility-tour-link");
     if (!a || !liveSite) return;
     var where = a.classList.contains("facility-tour-link") ? "facility" : a.classList.contains("tour-banner") ? "banner"
+      : a.classList.contains("dept-play") || a.classList.contains("dept-invite") ? "department"
+      : a.classList.contains("hero-quiz") ? "quiz"
+      : a.closest(".hero-games") ? "arcade"
       : a.classList.contains("hero-tour") ? "hero" : "nav";
     try {
       if (typeof window.gtag === "function") {
@@ -1415,8 +1453,17 @@
     header.classList.toggle("menu-open", open);
     document.body.classList.toggle("no-scroll", open);
   }
-  toggle.addEventListener("click", function () { setMenu(toggle.getAttribute("aria-expanded") !== "true"); });
-  nav.addEventListener("click", function (e) { if (e.target.closest("a")) setMenu(false); });
+  toggle.addEventListener("click", function (e) {
+    var open = toggle.getAttribute("aria-expanded") !== "true";
+    setMenu(open);
+    if (open && e.detail === 0) nav.querySelector("a").focus();
+  });
+  header.addEventListener("click", function (e) {
+    if (header.classList.contains("menu-open") && e.target.closest("a")) setMenu(false);
+  });
+  document.addEventListener("focusin", function (e) {
+    if (header.classList.contains("menu-open") && !header.contains(e.target)) setMenu(false);
+  });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") { setMenu(false); toggle.focus(); }
   });
