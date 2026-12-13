@@ -217,6 +217,10 @@
 #scene-walker.has-addon-outfit{background-image:none!important}#scene-walker .addon-outfit-layer{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 #scene-walker .addon-outfit-layer{inset:auto;left:-25%;top:-30%;width:150%;height:130%;max-width:none;pointer-events:none}
 .addon-point:not(.is-item) { width: max(26px, calc(var(--stage-w) * .054)); transform: translate(-50%, -87.5%); }
+/* 아름의 80px 프레임은 77px에서 발이 끝납니다. 이동 중에도 이름표는 구두 아래에 둡니다. */
+.addon-point[data-addon-point="yuna"] { transform: translate(-50%, -96.25%); }
+.addon-point[data-addon-point="yuna"] .addon-npc-name { top: 100%; }
+.addon-point[data-addon-point="yuna"] > * { translate: var(--greeting-offset, none); }
 
 /* 아름 선배 말풍선: 줄마다 말하듯이, 자르지 않음 */
 .senior-card.is-talk { align-items: flex-start; }

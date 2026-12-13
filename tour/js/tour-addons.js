@@ -57,7 +57,7 @@ function drawAvatar(c,dir='down',frame=1,equip=state.equip,who='player',marks){
 }
 
   // 지도용 걷기 시트는 3열 × 4행입니다. 아름은 64×80, 송현은 32×40입니다.
-  const npcSheets={yuna:'img/npcs/sheets/yuna.png?v=20261212-areum3',songhyeon:'img/npcs/sheets/songhyeon.png?v=20261118'};
+  const npcSheets={yuna:'img/npcs/sheets/yuna.png?v=20261213-areum4',songhyeon:'img/npcs/sheets/songhyeon.png?v=20261118'};
   const npcImages=Object.fromEntries(Object.entries(npcSheets).map(([id,src])=>{const im=new Image();im.onload=()=>paint();im.src=src;return [id,im];}));
   function drawNpc(c, id, row = 0, frame = 1) {
     const im = npcImages[id];
@@ -116,6 +116,7 @@ function drawAvatar(c,dir='down',frame=1,equip=state.equip,who='player',marks){
   let greeting = null;
   function greet(canvas) {
     if (!canvas || reducedMotion.matches || !npcImages.yuna?.naturalWidth || greeting) return;
+    const button = canvas.parentElement;
     const pose = host.position(), [x,y] = locations.yuna.p;
     const dx = pose.x - x, dy = (pose.y - y) / 2;
     const row = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 3 : 1) : (dy < 0 ? 2 : 0);
@@ -125,14 +126,14 @@ function drawAvatar(c,dir='down',frame=1,equip=state.equip,who='player',marks){
     const step = time => {
       const n = Math.floor(Math.max(0, time - start) / 115);
       if (!canvas.isConnected || n >= frames.length || reducedMotion.matches) {
-        canvas.style.translate = '';
+        button.style.removeProperty('--greeting-offset');
         drawNpc(ctx, 'yuna');
         greeting = null;
         return;
       }
       const offset = Math.min(n, 9 - n) * 1.6;
       const facing = n < 5 ? row : (row + 2) % 4;
-      canvas.style.translate = [`0 ${offset}px`, `${offset}px 0`, `0 -${offset}px`, `-${offset}px 0`][row];
+      button.style.setProperty('--greeting-offset', [`0 ${offset}px`, `${offset}px 0`, `0 -${offset}px`, `-${offset}px 0`][row]);
       drawNpc(ctx, 'yuna', facing, frames[n]);
       greeting = requestAnimationFrame(step);
     };

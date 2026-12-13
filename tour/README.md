@@ -59,7 +59,8 @@ tour/
   js/game-career.js        커리어존 「내 취향 찾기」 (3문항·7문항·답변·학과 활동은 파일 맨 위에서 수정)
   js/game-closing.js       축제 마감반 — 가상 원자료, 증가율, 환불 후 순매출
   js/festival-display.js   도장판과 결과 화면의 학과별 진열대
-  tools/make_closing_art.mjs 아름 선배의 지도 시트(64×80, 4방향 3장씩)와 마감반 도장 생성. 대화·초대장 일러스트는 별도 원본
+  img/npcs/sheets/yuna.png  아름 선배의 지도 전용 원본. 한 칸 64×80, 아래·오른쪽·위·왼쪽 순으로 각 3장(가운데 정지), 발끝 기준선 77px
+  tools/make_closing_art.mjs 축제 마감반 도장만 생성. 지도 시트와 대화·초대장 일러스트는 덮어쓰지 않음
   js/game-phishing.js      금융실습실 「피싱 탐정」 (문자 16통·보상·별 기준은 파일 맨 위에서 수정)
   js/game-cashier.js       전산회계1실 「매점 계산왕」 (물건·손님 대사·규칙은 파일 맨 위에서 수정)
   js/stairs-engine.js      꿈다락 계단 생성·입력·시간·별 규칙 (DOM과 분리)
