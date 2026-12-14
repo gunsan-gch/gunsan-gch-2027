@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#14285a">
+  <meta name="color-scheme" content="only light">
+  <title>수업·자율학습 실습실 | 군산여자상업고등학교</title>
+  <meta name="description" content="군산여자상업고등학교 상업·경영금융 계열 재학생용 의사결정 실습실(전표 검수, 카페 원가·재고 경영).">
+  <link rel="icon" type="image/png" href="../assets/img/brand/favicon.png">
+  <link rel="apple-touch-icon" href="../assets/img/brand/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/lab.css?v=20261214-1">
+</head>
+<body>
+  <a class="skip-link" href="#lab-main">실습 본문 바로가기</a>
+
+  <header class="lab-top">
+    <div class="lab-wrap lab-top-inner">
+      <a class="lab-brand" href="index.html">
+        <img src="../assets/img/brand/school-crest.webp" width="38" height="36" alt="">
+        <span>
+          <strong>군산여자상업고등학교</strong>
+          <small>수업·자율학습 실습실</small>
+        </span>
+      </a>
+      <nav class="lab-top-nav" aria-label="실습실 이동">
+        <button type="button" class="lab-btn lab-btn-ghost" id="lab-home-btn" hidden>← 과제 목록</button>
+        <a class="lab-btn lab-btn-ghost" href="../tour/index.html">픽셀 투어</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="lab-wrap lab-main" id="lab-main" tabindex="-1">
+    <div id="lab-root">
+      <noscript>
+        <section class="lab-card">
+          <h1>자바스크립트가 필요합니다</h1>
+          <p>이 실습실은 브라우저 안에서 계산과 채점을 수행합니다. 자바스크립트를 켠 뒤 다시 열어 주세요.</p>
+        </section>
+      </noscript>
+    </div>
+  </main>
+
+  <footer class="lab-foot">
+    <div class="lab-wrap lab-foot-inner">
+      <p><strong>군산여자상업고등학교 · 상업·경영금융 수업 실습실</strong></p>
+      <p>이름·학번 같은 개인정보를 받지 않으며, 최근 5회 실습 기록은 이 기기 브라우저에만 저장됩니다. 픽셀 투어 도장·별·방문통계와는 완전히 분리되어 있습니다.</p>
+      <p>
+        <a href="../index.html">학과·입학 안내</a> ·
+        <a href="../tour/index.html">픽셀 학교 투어</a> ·
+        <a href="../privacy.html">개인정보·저장 안내</a>
+      </p>
+    </div>
+  </footer>
+
+  <div id="lab-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- 저장 차단 폴백(TourStorage)만 재사용 -->
+  <script src="../tour/js/campus.js?v=20261214-1"></script>
+  <!-- 공통 코어 (C07 시드 + C08 최근 5회 성찰) -->
+  <script src="js/lab-core.js?v=20261214-1"></script>
+  <!-- C03 전표 검수대 -->
+  <script src="data/slips-erp.js?v=20261214-1"></script>
+  <script src="js/slip-rules.js?v=20261214-1"></script>
+  <script src="js/slip-view.js?v=20261214-1"></script>
+  <!-- C02 카페 원가·재고 경영 -->
+  <script src="data/cafe.js?v=20261214-1"></script>
+  <script src="js/cafe-rules.js?v=20261214-1"></script>
+  <script src="js/cafe-view.js?v=20261214-1"></script>
+  <!-- 허브 및 라우터 -->
+  <script src="js/lab-app.js?v=20261214-1"></script>
+</body>
+</html>
