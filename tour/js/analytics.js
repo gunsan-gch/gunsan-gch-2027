@@ -5,8 +5,8 @@
    ========================================================================= */
 
 window.tourTrack = (() => {
-  const live = location.hostname === 'gunsan-gch-school.github.io' && location.pathname.startsWith('/gunsan-gch-2027/tour/');
-  const PAGE = 'https://gunsan-gch-school.github.io/gunsan-gch-2027/tour/';
+  const live = location.hostname === 'gunsan-gch.github.io' && location.pathname.startsWith('/gunsan-gch-2027/tour/');
+  const PAGE = 'https://gunsan-gch.github.io/gunsan-gch-2027/tour/';
 
   /**
    * @param {string} name     GA4 이벤트 이름 (예: tour_room_open)
