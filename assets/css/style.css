@@ -917,8 +917,7 @@ details[open] > summary .more-chevron { transform: rotate(180deg); }
   .dept-tab { font-size: .86rem; padding: 6px 8px; }
   .dept-tab-img { width: 28px; height: 28px; }
 }
-/* 모바일 하단 고정 버튼이 키보드 포커스·이동한 위치를 가리지 않도록 */
-@media (max-width: 959px) { html { scroll-padding-bottom: 96px; } }
+/* 모바일 하단 고정 버튼 여백은 657행의 env(safe-area-inset-bottom) 계산을 유지합니다. */
 
 /* FAQ 소제목 */
 .faq-group { margin: 18px 0 2px; font-size: 1rem; color: var(--teal-dark); font-weight: 800; }
@@ -1121,30 +1120,21 @@ details[open] > summary .more-chevron { transform: rotate(180deg); }
 .anim .hero-depts li:nth-child(3) { animation-delay: .22s; }
 .anim .hero-depts li:nth-child(4) { animation-delay: .27s; }
 .anim .hero-stats { animation: fadeUp .7s ease .7s both; }
-/* 사전등록 버튼: 처음 몇 번만 은은하게 빛나기 */
-@keyframes softPulse { 0% { box-shadow: 0 0 0 0 rgba(255, 216, 77, .6); } 70% { box-shadow: 0 0 0 12px rgba(255, 216, 77, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 216, 77, 0); } }
-.anim .hb-actions .btn-yellow { animation: softPulse 1.8s ease 1.2s 3; }
+/* 사전등록 버튼: 과도한 펄스 대신 명확한 호버/포커스 피드백 유지 */
+.anim .hb-actions .btn-yellow { animation: none; }
 
 /* 학과·학년 패널 전환 */
-@keyframes panelIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-.panel-enter { animation: panelIn .4s cubic-bezier(.2, .7, .2, 1) both; }
-.dept-tab, .rm-tab { transition: transform .2s, border-color .2s, background-color .25s, color .25s, box-shadow .25s; }
-.dept-tab:active, .rm-tab:active { transform: scale(.97); }
+@keyframes panelIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.panel-enter { animation: panelIn .28s cubic-bezier(.2, .7, .2, 1) both; }
+.dept-tab, .rm-tab { transition: transform .18s, border-color .18s, background-color .2s, color .2s, box-shadow .2s; }
+.dept-tab:active, .rm-tab:active { transform: scale(.98); }
 
 /* 펼치기(FAQ·교과목) 내용이 부드럽게 */
-@keyframes fadeDown { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-.faq-item[open] .faq-answer, .more-box[open] .more-body { animation: fadeDown .3s ease both; }
+@keyframes fadeDown { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.faq-item[open] .faq-answer, .more-box[open] .more-body { animation: fadeDown .22s ease both; }
 .faq-item { transition: box-shadow .2s, border-color .2s; }
 
-/* 카드·로고 마우스 반응 */
-@media (hover: hover) {
-  .emp-item { transition: transform .2s, box-shadow .2s, border-color .2s; }
-  .emp-item:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: #d6e2f3; }
-  .support-card, .facility-card, .points li, .contact-card { transition: transform .25s, box-shadow .25s; }
-  .support-card:hover, .facility-card:hover, .points li:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
-  .rm-card { transition: transform .2s, box-shadow .2s; }
-  .rm-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
-}
+/* 비클릭 정보 카드에는 거짓 어포던스(호버 상승)를 주지 않습니다. */
 
 /* 실습실 조성 예시 이미지: 눌러서 크게 보기 */
 .zoom-btn { display: block; position: relative; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; overflow: hidden; }
@@ -1813,20 +1803,15 @@ p, li, dd { word-break: keep-all; text-wrap: pretty; }
   .hero-briefing .hb-video { padding-right: 12px; }
 }
 
-/* ---------- 사전등록 버튼 강조 효과 (빛 지나가기 · 은은한 빛 번짐 · 누를 때 물결) ---------- */
+/* ---------- 사전등록 버튼 강조 효과 (컴포지터 전용 transform) ---------- */
 .hb-reg, .brief-cta a.btn-yellow[href^="https"], .mb-main[href^="https"] { position: relative; overflow: hidden; isolation: isolate; }
 .hb-reg::after, .brief-cta a.btn-yellow[href^="https"]::after, .mb-main[href^="https"]::after {
-  content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%; z-index: -1; pointer-events: none;
-  background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, .55) 50%, transparent 100%);
-  transform: skewX(-18deg); animation: regShine 4.2s ease-in-out 1.2s infinite;
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; z-index: -1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, .45) 50%, transparent 100%);
+  transform: translateX(-140%) skewX(-18deg); animation: regShine 4.6s ease-in-out 1.4s infinite;
 }
-.mb-main[href^="https"]::after { background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, .35) 50%, transparent 100%); }
-@keyframes regShine { 0% { left: -60%; } 28%, 100% { left: 130%; } }
-.hb-reg, .brief-cta a.btn-yellow[href^="https"] { animation: regGlow 2.4s ease-in-out .8s 4; }
-@keyframes regGlow {
-  0%, 100% { box-shadow: 0 6px 16px rgba(245, 197, 24, .35), 0 0 0 0 rgba(255, 216, 77, .55); }
-  50% { box-shadow: 0 6px 16px rgba(245, 197, 24, .35), 0 0 0 10px rgba(255, 216, 77, 0); }
-}
+.mb-main[href^="https"]::after { background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, .3) 50%, transparent 100%); }
+@keyframes regShine { 0% { transform: translateX(-140%) skewX(-18deg); } 26%, 100% { transform: translateX(340%) skewX(-18deg); } }
 .hb-reg, .brief-cta a.btn-yellow[href^="https"], .mb-main[href^="https"] { transition: transform .15s ease, box-shadow .2s ease, filter .2s ease; }
 .hb-reg:hover, .brief-cta a.btn-yellow[href^="https"]:hover { transform: translateY(-2px); filter: brightness(1.03); box-shadow: 0 10px 22px rgba(245, 197, 24, .45); }
 .hb-reg:active, .brief-cta a.btn-yellow[href^="https"]:active, .mb-main[href^="https"]:active { transform: scale(.97); }
@@ -2159,3 +2144,355 @@ p, li, dd { word-break: keep-all; text-wrap: pretty; }
   .extra-links { justify-content: flex-start; }
   .extra-links .btn { flex: 1 1 auto; }
 }
+
+/* ======================================================================
+ * 2026-12-14 배치·디자인 개편안 (preview/landing-redesign)
+ * - 첫 화면 초점 단일화(입학·학과 중심) 및 모바일 학교명·설명 복원
+ * - 학과 요약 카드 ↔ 상세 패널 연동 + 슬림 탭
+ * - 3년 로드맵 흰 배경 전환, 중첩 완화, 5카드 빈칸 해소
+ * - 취업·진학 이중 박스 평탄화, 지원 카드 팔레트 정돈, FAQ 분류 필터
+ * - 픽셀 투어·미니게임 쇼케이스를 실습환경 하단 1곳에 집중
+ * ====================================================================== */
+
+/* ---------- 전역 인터랙션 · 접근성 · 숫자 정렬 ---------- */
+a, button, summary { touch-action: manipulation; -webkit-tap-highlight-color: rgba(31, 91, 214, .12); }
+.site-nav, .lightbox, .video-dialog { overscroll-behavior: contain; }
+.seats-table, .phone-number, .hero-hooks b, .clip-time, .senior-metric strong, .emp-count { font-variant-numeric: tabular-nums; }
+.site-nav a[aria-current="location"] { background: var(--blue-soft); color: var(--blue-dark); }
+.footer-privacy { display: inline-block; padding: 10px 0; color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.footer-font-credit a { display: inline-block; padding: 6px 2px; }
+.anim .reveal { opacity: 0; translate: 0 14px; transition: opacity .42s ease var(--d, 0ms), translate .48s cubic-bezier(.2, .7, .2, 1) var(--d, 0ms); }
+.anim .reveal.in { opacity: 1; translate: none; }
+
+/* ---------- 첫 화면(Hero): 1280×800·1440×900 한 화면 안착 + 모바일 정체성 복원 ---------- */
+.hero {
+  padding: 28px 0 32px;
+  background:
+    radial-gradient(960px 420px at 88% -8%, rgba(11, 138, 131, .08), transparent 62%),
+    radial-gradient(840px 420px at -8% 12%, rgba(31, 91, 214, .08), transparent 62%),
+    linear-gradient(180deg, #ecf6fc 0%, #f8fbfe 68%, #ffffff 100%);
+}
+.hero-inner { gap: 20px clamp(24px, 4vw, 48px); align-items: center; }
+.hero-tags { gap: 8px; }
+.hero-eyebrow {
+  padding: 5px 12px; font-size: .88rem; font-weight: 700;
+  background: var(--navy); color: #fff; box-shadow: none;
+}
+.hero-feat.is-logo {
+  padding: 4px 12px 4px 9px; font-size: .86rem; font-weight: 700;
+  border-color: #d6e0ee; box-shadow: 0 1px 4px rgba(20, 40, 90, .05);
+}
+.hero-title {
+  margin-top: 14px; font-family: var(--font-cookie); font-weight: 900;
+  font-size: clamp(2.35rem, 4.1vw, 3.25rem); line-height: 1.18; letter-spacing: -.015em; color: var(--navy);
+}
+.hero-school {
+  display: block; margin-top: 12px; font-size: 1.06rem; font-weight: 800; color: var(--teal-dark);
+}
+.hero-desc {
+  display: block; margin-top: 8px; max-width: 36ch; font-size: 1.04rem; line-height: 1.65; color: var(--ink-2);
+}
+/* 추가모집 안내: 노란 CTA와 충돌하지 않는 차분한 강조 스트립 */
+.extra-entry:not([hidden]) {
+  margin-top: 16px; padding: 8px 14px 8px 10px; border-radius: 12px;
+  background: #fff; border: 1px solid #d2ddef; box-shadow: 0 2px 8px rgba(20, 40, 90, .05);
+  color: var(--navy); text-decoration: none; font-size: .94rem;
+}
+.extra-entry span {
+  background: var(--blue-soft); color: var(--blue-dark); padding: 4px 9px; border-radius: 7px; font-weight: 800; font-size: .84rem;
+}
+.extra-entry:hover { border-color: var(--blue); text-decoration: none; background: #f8fbff; }
+
+/* 첫 화면 우측 4개 학과 캐릭터: 정돈된 2×2 비주얼 초점 */
+.hero-options { margin-bottom: 10px; }
+.hero-options .hero-quiz {
+  font-size: .9rem; min-height: 40px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid #cfdbee; box-shadow: 0 2px 8px rgba(20, 40, 90, .06);
+}
+.hero-depts { gap: 12px; }
+.hero-depts img { aspect-ratio: 1.12; object-position: center 10%; }
+
+/* 첫 화면 상담 바: 노란색은 카톡 상담 단 하나에만 집중 */
+.hero-inner > .hero-briefing {
+  padding: 14px 22px; border-radius: 18px; background: var(--navy);
+  box-shadow: 0 10px 26px rgba(20, 40, 90, .14);
+}
+.hero-briefing .hb-main-row .btn-yellow.js-talk { background: #fee500; color: #191919; }
+.hero-briefing .hb-main-row .btn-yellow.js-talk:hover { background: #f4da00; }
+.hero-briefing .bv-dot { background: rgba(255, 255, 255, .2); color: #fff; }
+
+/* 첫 화면 하단 핵심 지표 바: 5개 박스 대신 1줄 통합 아키텍처 바 */
+.hero-facts {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 0;
+  background: #fff; border: 1px solid var(--line); border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(20, 40, 90, .05); overflow: hidden;
+}
+.hero-facts .hero-hooks {
+  display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 0; margin: 0;
+}
+.hero-facts .hero-hooks li + li { border-left: 1px solid var(--line); }
+.hero-facts .hero-hooks a {
+  padding: 13px 18px; border: 0; border-radius: 0; box-shadow: none; background: transparent;
+  transition: background-color .15s ease;
+}
+.hero-facts .hero-hooks a:hover, .hero-facts .hero-hooks a:focus-visible {
+  transform: none; background: #f6f9fe; border-color: transparent;
+}
+.hero-facts .hero-hooks b {
+  font-family: var(--font-title); font-weight: 800; font-size: 1.12rem; color: var(--navy); letter-spacing: -.01em;
+}
+.hero-facts .hero-hooks li:first-child b { color: var(--blue-dark); }
+.hero-facts .hero-hooks span { font-size: .88rem; font-weight: 700; color: var(--ink-2); }
+.hero-facts .hero-hooks small { font-size: .78rem; color: var(--muted); }
+.hero-facts .glocal-slot {
+  display: flex; align-items: center; border-left: 1px solid var(--line); background: #fbfcfe;
+}
+.hero-facts .glocal-link.has-logo {
+  height: 100%; padding: 12px 18px; border: 0; border-radius: 0; box-shadow: none; background: transparent;
+}
+.hero-facts .glocal-link.has-logo:hover { background: #f3f7fd; transform: none; }
+.hero-facts .glocal-link.has-logo .glocal-logo img { height: 30px; }
+
+@media (min-width: 960px) and (max-height: 820px) {
+  .hero { padding: 18px 0 22px; }
+  .hero-inner { row-gap: 14px; }
+  .hero-title { font-size: clamp(2.15rem, 3.6vw, 2.75rem); margin-top: 10px; }
+  .hero-depts img { aspect-ratio: 1.24; }
+  .hero-inner > .hero-briefing { padding: 11px 18px; }
+  .hero-facts .hero-hooks a { padding: 10px 14px; }
+}
+@media (max-width: 959px) {
+  .hero { padding: 20px 0 24px; }
+  /* 모바일에서도 학교명과 핵심 설명을 절대 숨기지 않습니다 */
+  .hero-school { display: block; margin-top: 10px; font-size: .98rem; }
+  .hero-desc { display: block; margin-top: 6px; font-size: .95rem; line-height: 1.6; max-width: none; }
+  .hero-facts { grid-template-columns: 1fr; }
+  .hero-facts .glocal-slot { border-left: 0; border-top: 1px solid var(--line); justify-content: center; }
+  .hero-facts .glocal-link.has-logo { width: 100%; justify-content: center; }
+}
+@media (max-width: 600px) {
+  .hero-title { font-size: clamp(1.92rem, 8.2vw, 2.45rem); line-height: 1.18; }
+  .hero-title .hero-line { display: block; }
+  .hero-inner > .hero-briefing { padding: 12px 14px; }
+  /* 모바일 상담 바에서도 '입학 상담' 라벨을 유지해 전화번호의 맥락을 지킵니다 */
+  .hero-inner > .hero-briefing .hb-tag { display: inline-block; font-size: .84rem; color: #b9d2ff; font-weight: 700; }
+  .hero-facts .hero-hooks { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); }
+  .hero-facts .hero-hooks a { padding: 11px 6px; align-items: center; text-align: center; }
+  .hero-facts .hero-hooks b { font-size: .98rem; }
+  .hero-facts .hero-hooks span { font-size: .8rem; }
+  .hero-facts .hero-hooks small { font-size: .72rem; }
+}
+@media (max-width: 600px) and (max-height: 625px) {
+  .hero { padding-top: 16px; }
+  .hero-title { font-size: clamp(1.85rem, 7.8vw, 2.25rem); }
+  .hero-title .hero-line { display: block; }
+}
+
+/* ---------- 학교 소개(#about): 무지개 파스텔·비순차 번호 제거, 타이포 중심 4열 ---------- */
+#about .about-body p { max-width: 46ch; color: var(--ink-2); font-size: 1.04rem; line-height: 1.75; }
+#about .points {
+  margin-top: 32px; gap: 18px 24px;
+}
+#about .points > li {
+  padding: 18px 4px 4px; border: 0; border-top: 2px solid var(--navy); border-radius: 0;
+  background: transparent; box-shadow: none;
+}
+#about .points > li:nth-child(2) { border-top-color: var(--teal); background: transparent; }
+#about .points > li:nth-child(3) { border-top-color: var(--blue); background: transparent; }
+#about .points > li:nth-child(4) { border-top-color: var(--navy-2); background: transparent; }
+#about .points strong { display: block; font-size: 1.08rem; color: var(--navy); margin-bottom: 6px; }
+#about .points span { font-size: .94rem; line-height: 1.6; color: var(--ink-2); }
+@media (max-width: 520px) {
+  #about .points { grid-template-columns: 1fr 1fr; gap: 16px 14px; margin-top: 24px; }
+  #about .points > li { padding: 14px 2px 2px; }
+}
+
+/* ---------- 영상(#media): 단일 영상일 때 가로 피처 카드로 균형 잡기 ---------- */
+.clip-list.is-single { grid-template-columns: minmax(0, 1fr); }
+.clip-list.is-single .clip-card {
+  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: center; gap: 28px;
+  padding: 20px; border-radius: 22px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14);
+}
+.clip-list.is-single .clip-body h3 { font-size: 1.45rem; }
+.clip-list.is-single .clip-body p { margin-top: 10px; font-size: 1rem; line-height: 1.7; }
+@media (max-width: 760px) {
+  .clip-list.is-single .clip-card { grid-template-columns: 1fr; gap: 14px; padding: 14px; }
+  .clip-list.is-single .clip-body h3 { font-size: 1.15rem; }
+}
+
+/* ---------- 학과 소개(#departments + #dept-detail): 단일 통합 흐름 ---------- */
+#departments { padding-bottom: 24px; }
+#dept-detail { padding-top: 8px; }
+.dept-card {
+  border-top-width: 4px; transition: border-color .2s, box-shadow .2s, transform .2s;
+}
+.dept-card.is-active {
+  border-color: var(--dc); box-shadow: 0 0 0 2px var(--dc), 0 12px 28px rgba(20, 40, 90, .10);
+}
+.dept-card .more-active { display: none; align-items: center; gap: 5px; color: var(--dc-ink); }
+.dept-card .more-idle { display: inline-flex; align-items: center; gap: 5px; }
+.dept-card.is-active .more-idle { display: none; }
+.dept-card.is-active .more-active { display: inline-flex; }
+
+/* 슬림 학과 전환 탭: 거대한 중복 아바타 제거, 컬러 도트 + 깔끔한 필 */
+.dept-tabs {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+  padding: 6px; margin-bottom: 16px; border-radius: 16px; background: #e8eef7;
+}
+.dept-tab {
+  min-height: 46px; padding: 8px 12px; gap: 8px; border-radius: 12px;
+  border: 1px solid transparent; background: transparent; box-shadow: none;
+  font-size: .96rem; font-weight: 700; color: var(--ink-2);
+}
+.dept-tab:hover { background: rgba(255, 255, 255, .65); color: var(--navy); transform: none; }
+.dept-tab[aria-selected="true"] {
+  background: #fff; border-color: var(--dc); color: var(--dc-ink);
+  box-shadow: 0 2px 10px rgba(20, 40, 90, .08);
+}
+.dept-tab-dot {
+  width: 9px; height: 9px; border-radius: 50%; background: var(--dc); flex: none;
+}
+.dept-panel { border-top-width: 4px; }
+@media (max-width: 859px) {
+  .dept-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 5px; gap: 6px; }
+  .dept-tab { min-height: 44px; font-size: .9rem; }
+}
+
+/* ---------- 3년 성장 로드맵(#roadmap): 흰 배경 전환 · 중첩 완화 · 5카드 균형 ---------- */
+.section-roadmap { background: #ffffff; }
+.rm-ov { gap: 22px; margin-bottom: 28px; }
+.rm-ov-card {
+  cursor: pointer; border-top-width: 3px; box-shadow: 0 2px 10px rgba(20, 40, 90, .04);
+  transition: border-color .2s, box-shadow .2s;
+}
+.rm-ov-card:hover { border-color: var(--g); }
+.rm-ov-card.is-active {
+  border-color: var(--g); box-shadow: 0 0 0 1.5px var(--g), 0 10px 24px rgba(20, 40, 90, .08);
+}
+.rm-ov-num { font-family: var(--font-title); font-weight: 800; width: 42px; height: 42px; font-size: 1.02rem; }
+.rm-ov-card:not(:last-child)::after { right: -18px; width: 14px; height: 14px; margin-top: -7px; border-width: 3px; }
+
+/* 진로별 흐름 + 카페비즈과 경로: 5단계 중첩을 2단계 이하로 평탄화 */
+.rm-tracks {
+  margin-bottom: 34px; padding: 24px; background: var(--bg-tint);
+  border: 1px solid var(--line); box-shadow: none;
+}
+.tk-grid { --l3: var(--navy); --l3-soft: #e8eef7; }
+.cafe-path {
+  margin-top: 24px; padding: 22px 0 0; border-radius: 0;
+  background: transparent; border: 0; border-top: 1px solid #d8e1ee;
+}
+.cp-common {
+  padding: 0; border: 0; background: transparent;
+}
+.cp-common-label, .cp-goals-label { text-align: left; margin-bottom: 8px; }
+.cp-steps li { background: #fff; border: 1px solid #dfc8b5; }
+.cp-goal { box-shadow: none; }
+.cp-foot { border-top-color: #dfd3c6; }
+
+/* 학년별 상세 탭: 96px 거대 말풍선 박스 → 깔끔한 3분할 세그먼트 */
+.rm-detail-wrap { margin-top: 8px; }
+.rm-detail-title { text-align: left; font-size: 1.18rem; margin-bottom: 12px; }
+.rm-tabs {
+  display: inline-grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%;
+  padding: 6px; margin-bottom: 16px; border-radius: 14px; background: var(--bg-tint); border: 1px solid var(--line);
+}
+.rm-tab {
+  flex-direction: row; align-items: baseline; justify-content: center; gap: 8px;
+  min-height: 46px; padding: 10px 14px; border-radius: 10px; border: 0; background: transparent; box-shadow: none;
+}
+.rm-tab:hover { transform: none; background: rgba(255, 255, 255, .75); }
+.rm-tab[aria-selected="true"] { background: var(--navy); color: #fff; box-shadow: 0 4px 12px rgba(20, 40, 90, .18); }
+.rm-tab[aria-selected="true"]::after { display: none; }
+.rm-grade { font-size: 1.02rem; }
+.rm-label { font-size: .86rem; font-weight: 600; }
+.rm-panel { padding: 24px; border: 1px solid var(--line); box-shadow: none; background: #fff; }
+.rm-card { background: var(--bg-tint); border-color: #e4eaf3; }
+.rm-card h5 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; font-size: 1.08rem; color: var(--navy); }
+.rm-card.is-featured h5 { color: #fff; font-size: 1.24rem; }
+.rm-card.is-span { grid-column: 1 / -1; }
+@media (max-width: 760px) {
+  .rm-tabs { padding: 4px; gap: 4px; }
+  .rm-tab { flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; min-height: 52px; }
+  .rm-panel { padding: 18px 14px; }
+  .rm-ov-card:not(:last-child)::after { right: 50%; bottom: -18px; top: auto; }
+}
+
+/* ---------- 취업·진학(#careers): 이중 박스 평탄화 ---------- */
+.emp-cats { gap: 24px; }
+.emp-cat {
+  padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+}
+.emp-cat + .emp-cat { padding-top: 22px; border-top: 1px solid var(--line); }
+.emp-cat-title { margin-bottom: 12px; font-size: 1.1rem; }
+.emp-item { border-color: var(--line); box-shadow: 0 1px 3px rgba(20, 40, 90, .03); }
+.college {
+  margin-top: 32px; padding: 24px 0 0; border-radius: 0; background: transparent; border-top: 1px solid var(--line);
+}
+.college-logo--reverse { background: #2c4163; }
+
+/* ---------- 교육·학생 지원(#support): 임의 보라색·4px 무지개 테두리 제거 ---------- */
+#support .support-cards { gap: 16px; }
+#support .support-card,
+#support .support-card:nth-child(2),
+#support .support-card:nth-child(3),
+#support .support-card:nth-child(4) {
+  --card-bg: #f6f9fd; --card-line: #dce5f2; --card-accent: var(--navy); --card-icon: #e5eefb;
+  border: 1px solid var(--card-line); border-left: 1px solid var(--card-line);
+  background: var(--card-bg); box-shadow: none; min-height: 136px; padding: 22px 24px;
+}
+#support .support-card:nth-child(2),
+#support .support-card:nth-child(4) {
+  --card-accent: var(--teal-dark); --card-icon: var(--teal-soft);
+}
+#support .support-card h3 { color: var(--navy); }
+
+/* ---------- 실습환경 하단: 픽셀 학교 투어 · 미니게임 전용 쇼케이스 ---------- */
+.tour-showcase {
+  margin-top: 36px; border-radius: 22px; overflow: hidden;
+  background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow-lg);
+}
+.tour-showcase .hero-tour {
+  min-height: 210px; padding: 28px 32px; border-radius: 0; text-decoration: none;
+}
+.tour-showcase .hero-tour-text { max-width: 520px; gap: 6px; }
+.tour-showcase .hero-tour-text strong { font-size: clamp(1.4rem, 2.6vw, 1.85rem); }
+.tour-showcase-sub {
+  display: block; font-size: .95rem; font-weight: 500; color: #dbe6fb; line-height: 1.55; margin-top: 2px; text-decoration: none;
+}
+.tour-showcase .hero-games {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  border-top: 1px solid var(--line); background: #fff;
+}
+.tour-showcase .hero-games a { min-height: 76px; padding: 12px 14px; text-decoration: none; }
+.tour-showcase .hero-games .tour-mini-guide {
+  object-fit: contain; background: var(--blue-soft); padding: 2px;
+}
+@media (max-width: 900px) {
+  .tour-showcase .hero-games { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tour-showcase .hero-games .hero-more { grid-column: 1 / -1; flex-direction: row; gap: 8px; min-height: 50px; border-top: 1px solid var(--line); }
+}
+@media (max-width: 600px) {
+  .tour-showcase { margin-top: 26px; border-radius: 18px; }
+  .tour-showcase .hero-tour { min-height: 160px; padding: 20px 18px; }
+  .tour-showcase-sub { font-size: .86rem; }
+  .tour-showcase .hero-games a { min-height: 64px; padding: 10px; }
+}
+
+/* ---------- FAQ 분류 필터 칩 ---------- */
+.faq-filters {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;
+}
+.faq-chip {
+  min-height: 40px; padding: 7px 15px; border-radius: 999px;
+  border: 1px solid #cbd6e6; background: #fff; color: var(--ink-2);
+  font: inherit; font-size: .92rem; font-weight: 700; cursor: pointer;
+  transition: background-color .15s, border-color .15s, color .15s;
+}
+.faq-chip:hover { border-color: var(--navy); color: var(--navy); }
+.faq-chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+@media (max-width: 600px) {
+  .faq-filters { gap: 6px; margin-bottom: 16px; }
+  .faq-chip { min-height: 38px; padding: 6px 12px; font-size: .86rem; }
+}
+

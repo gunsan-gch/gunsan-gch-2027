@@ -278,9 +278,9 @@
   var heroVisual = document.querySelector(".hero-visual");
   heroVisual.hidden = false;
 
-  /* ---------- 네 학과 한눈에 보기 (요약 카드) ---------- */
-  $("dept-cards").innerHTML = D.departments.map(function (d) {
-    return '<article class="dept-card" data-dept="' + esc(d.id) + '">' +
+  /* ---------- 네 학과 한눈에 보기 (요약 카드 = 시각적 선택기) ---------- */
+  $("dept-cards").innerHTML = D.departments.map(function (d, i) {
+    return '<article class="dept-card' + (i === 0 ? " is-active" : "") + '" data-dept="' + esc(d.id) + '">' +
       (d.scene
         ? '<div class="dept-card-img has-scene">' + img(d.scene, "dept-card-scene", true) +
             '<span class="dept-card-face">' + img(d.image, "", true, "") + '</span></div>'
@@ -291,7 +291,7 @@
         '<p class="dept-card-one">' + copyLines(d.easyLine || d.oneLiner) + '</p>' +
         '<ul class="keyword-list" aria-label="핵심 단어">' + d.keywords.map(function (k) { return "<li>" + esc(k) + "</li>"; }).join("") + '</ul>' +
         (d.interest ? '<p class="dept-card-interest"><span>이런 활동을 좋아한다면</span>' + esc(d.interest) + '</p>' : "") +
-        '<span class="dept-card-more" aria-hidden="true">자세히 보기 ' + icon("arrow") + '</span>' +
+        '<span class="dept-card-more" aria-hidden="true"><span class="more-idle">자세히 보기 ' + icon("arrow") + '</span><span class="more-active">' + icon("check") + ' 아래에서 보는 중</span></span>' +
       '</div></article>';
   }).join("");
 
@@ -316,7 +316,7 @@
   $("dept-tabs").innerHTML = D.departments.map(function (d, i) {
     return '<button type="button" role="tab" class="dept-tab" id="tab-' + esc(d.id) + '" data-dept="' + esc(d.id) + '" aria-controls="' + esc(d.id) + '"' +
       ' aria-selected="' + (i === 0) + '" tabindex="' + (i === 0 ? 0 : -1) + '">' +
-      img(d.image, "dept-tab-img", true, "") + '<span>' + esc(d.name) + '</span></button>';
+      '<span class="dept-tab-dot" aria-hidden="true"></span><span>' + esc(d.name) + '</span></button>';
   }).join("");
   $("dept-panels").innerHTML = D.departments.map(function (d, i) {
     return '<div class="dept-panel" role="tabpanel" id="' + esc(d.id) + '" data-dept="' + esc(d.id) + '" aria-labelledby="tab-' + esc(d.id) + '" tabindex="0"' + (i === 0 ? "" : " hidden") + '>' +
@@ -370,6 +370,8 @@
       var on = k === id, tab = $("tab-" + k);
       tab.setAttribute("aria-selected", on ? "true" : "false");
       tab.tabIndex = on ? 0 : -1;
+      var card = $("dept-cards").querySelector('.dept-card[data-dept="' + k + '"]');
+      if (card) card.classList.toggle("is-active", on);
       var panel = $(k);
       if (on && panel.hidden) { panel.hidden = false; panel.classList.remove("panel-enter"); void panel.offsetWidth; panel.classList.add("panel-enter"); }
       if (!on) panel.hidden = true;
@@ -448,7 +450,7 @@
     $("roadmap-note").innerHTML = copyLines(RM.note || "");
     // 한눈에 보기: 학년별 핵심 프로그램 카드 (누르면 아래 학년 탭이 열림)
     $("rm-ov").innerHTML = RM.grades.map(function (g, i) {
-      return '<li class="rm-ov-card g-' + (i + 1) + (g.programs.some(function (p) { return p.featured; }) ? ' has-featured' : '') + '">' +
+      return '<li class="rm-ov-card g-' + (i + 1) + (i === 0 ? ' is-active' : '') + (g.programs.some(function (p) { return p.featured; }) ? ' has-featured' : '') + '" data-grade="' + esc(g.id) + '">' +
         '<div class="rm-ov-top"><span class="rm-ov-num" aria-hidden="true">' + esc(g.num) + '</span>' +
           '<div><p class="rm-ov-grade">' + esc(g.grade) + ' · ' + esc(g.label) + '</p><h3>' + esc(g.headline) + '</h3></div></div>' +
         '<ul class="rm-ov-list">' + g.programs.map(function (p) {
@@ -553,22 +555,28 @@
     $("rm-tabs").innerHTML = RM.grades.map(function (g, i) {
       return '<button type="button" role="tab" class="rm-tab" id="tab-' + esc(g.id) + '" data-grade="' + esc(g.id) + '" aria-controls="' + esc(g.id) + '"' +
         ' aria-selected="' + (i === 0) + '" tabindex="' + (i === 0 ? 0 : -1) + '">' +
-        '<span class="rm-num">' + esc(g.num) + '</span><span class="rm-grade">' + esc(g.grade) + '</span><span class="rm-label">' + esc(g.label) + '</span></button>';
+        '<span class="rm-grade">' + esc(g.grade) + '</span><span class="rm-label">' + esc(g.label) + '</span></button>';
     }).join("");
     var pts = function (list) { return list && list.length ? '<ul class="rm-points">' + list.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul>' : ""; };
     var badge = function (b) { return b ? '<span class="plan-badge">' + esc(b) + '</span>' : ""; };
     $("rm-panels").innerHTML = RM.grades.map(function (g, i) {
+      var regularCount = g.programs.filter(function (pg) { return !pg.featured; }).length;
+      var lastRegularIdx = -1;
+      if (regularCount % 2 === 1) {
+        g.programs.forEach(function (pg, idx) { if (!pg.featured) lastRegularIdx = idx; });
+      }
       return '<div class="rm-panel" role="tabpanel" id="' + esc(g.id) + '" aria-labelledby="tab-' + esc(g.id) + '" tabindex="0"' + (i === 0 ? "" : " hidden") + '>' +
         '<div class="rm-head">' +
           '<p class="rm-step">' + esc(g.grade) + ' · ' + esc(g.stepKo) + '</p>' +
-          '<h3 class="rm-headline">' + esc(g.headline) + '</h3>' +
+          '<h4 class="rm-headline">' + esc(g.headline) + '</h4>' +
           '<p class="rm-key">' + copyLines(g.keyLine) + '</p>' +
           '<p class="rm-goal"><strong>학년 목표</strong>' + esc(g.goal) + '</p>' +
         '</div>' +
         '<ul class="rm-cards">' + g.programs.map(function (pg, k) {
-          return '<li class="rm-card' + (pg.featured ? " is-featured" : "") + '" style="--i:' + k + '">' +
-            '<div class="rm-card-top"><span class="rm-icon">' + icon(pg.icon) + '</span><div><h4>' + esc(pg.title) + badge(pg.badge) +
-              (pg.example ? '<span class="example-tag">예시</span>' : "") + '</h4>' +
+          var spanCls = k === lastRegularIdx ? " is-span" : "";
+          return '<li class="rm-card' + (pg.featured ? " is-featured" : "") + spanCls + '" style="--i:' + k + '">' +
+            '<div class="rm-card-top"><span class="rm-icon">' + icon(pg.icon) + '</span><div><h5>' + esc(pg.title) + badge(pg.badge) +
+              (pg.example ? '<span class="example-tag">예시</span>' : "") + '</h5>' +
             '<p class="rm-sub">' + copyLines(pg.sub) + '</p></div></div>' +
             pts(pg.points) +
             (pg.columns ? '<div class="rm-cols">' + pg.columns.map(function (c) {
@@ -593,16 +601,23 @@
       var on = k === id, tab = $("tab-" + k);
       tab.setAttribute("aria-selected", on ? "true" : "false");
       tab.tabIndex = on ? 0 : -1;
+      var ov = $("rm-ov").querySelector('.rm-ov-card[data-grade="' + k + '"]');
+      if (ov) ov.classList.toggle("is-active", on);
       var panel = $(k);
       if (on && panel.hidden) { panel.hidden = false; panel.classList.remove("rm-enter"); void panel.offsetWidth; panel.classList.add("rm-enter"); }
       if (!on) panel.hidden = true;
     });
-    if (opt.focus) $("tab-" + id).focus();
+    if (opt.focus) $("tab-" + id).focus({ preventScroll: !!opt.scroll });
     if (opt.history === "push" && location.hash !== "#" + id) history.pushState(null, "", "#" + id);
     if (opt.history === "replace" && location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
     if (opt.scroll) ($("rm-detail-title") || $("roadmap")).scrollIntoView({ behavior: opt.instant || reduceMotion ? "auto" : "smooth", block: "start" });
   }
   if (gradeIds.length) {
+    $("rm-ov").addEventListener("click", function (e) {
+      if (e.target.closest("a")) return;
+      var card = e.target.closest(".rm-ov-card");
+      if (card) selectGrade(card.getAttribute("data-grade"), { history: "push", scroll: true });
+    });
     $("rm-tabs").addEventListener("click", function (e) {
       var t = e.target.closest(".rm-tab");
       if (t) selectGrade(t.getAttribute("data-grade"), { history: "replace" });
@@ -626,6 +641,10 @@
       selectGrade(id, { history: "push", scroll: true });
     });
     window.addEventListener("popstate", function () {
+      var id = location.hash.slice(1);
+      if (gradeIds.indexOf(id) >= 0) selectGrade(id, { scroll: true });
+    });
+    window.addEventListener("hashchange", function () {
       var id = location.hash.slice(1);
       if (gradeIds.indexOf(id) >= 0) selectGrade(id, { scroll: true });
     });
@@ -851,15 +870,23 @@
     $("extra-entry").hidden = $("extra-admission").hidden = false;
     $("schedule-card").querySelector("h3").textContent = "특별·일반전형 접수 종료";
   }
-  var adm = ['<div class="admission-contact"><h3>' + icon('phone') + '입학 상담</h3>' + phoneLinks() + '</div>'];
-  if (has(D.chatConsultUrl)) adm.push(talkLink("카카오톡으로 상담하기", "btn btn-talk btn-block", "admissions"));
+  var adm = [];
+  if (!extraPeriod) {
+    adm.push('<div class="admission-contact"><h3>' + icon('phone') + '입학 상담</h3>' + phoneLinks() + '</div>');
+    if (has(D.chatConsultUrl)) adm.push(talkLink("카카오톡으로 상담하기", "btn btn-talk btn-block", "admissions"));
+  }
   if (has(D.admissionsPageUrl)) adm.push(extLink(D.admissionsPageUrl, '공식 모집요강', 'btn btn-outline btn-block', 'link'));
-  if (has(D.admissionsNoticeUrl)) adm.push(extLink(D.admissionsNoticeUrl, '입학 공지사항', 'btn btn-outline btn-block', 'info'));
+  if (!extraPeriod && has(D.admissionsNoticeUrl)) adm.push(extLink(D.admissionsNoticeUrl, '입학 공지사항', 'btn btn-outline btn-block', 'info'));
   if (has(D.admissionsPdfUrl)) adm.push('<a class="btn btn-outline btn-block" href="' + esc(D.admissionsPdfUrl) + '" download target="_blank" rel="noopener">' + icon('download') + '<span>모집요강 내려받기</span></a>');
   $("admissions-actions").innerHTML = adm.join('');
 
   /* ---------- 영상: 버튼을 누르면 팝업으로 재생 (누르기 전에는 영상 파일을 받지 않음) ---------- */
-  var videos = (D.videos || []).filter(function (v) { return v && has(v.id) && has(v.src); });
+  // 입학설명회가 비활성(off) 상태면 지난 설명회 일시가 담긴 초대 영상(B.videoId)을 자동 제외합니다.
+  var videos = (D.videos || []).filter(function (v) {
+    if (!v || !has(v.id) || !has(v.src)) return false;
+    if (phase === "off" && B && B.videoId && v.id === B.videoId) return false;
+    return true;
+  });
   function videoById(id) {
     for (var i = 0; i < videos.length; i++) if (videos[i].id === id) return videos[i];
     return null;
@@ -871,8 +898,9 @@
   (function setupVideoDialog() {
     var dlg = $("video-dialog"), ve = $("video-dialog-el");
     if (!videos.length || !dlg || !ve) return;
-    var frame = dlg.querySelector(".vd-frame");
-    function open(v) {
+    var frame = dlg.querySelector(".vd-frame"), videoOpener = null;
+    function open(v, opener) {
+      videoOpener = opener || document.activeElement;
       if (ve.getAttribute("src") !== v.src) {
         ve.pause();
         if (v.poster) ve.setAttribute("poster", v.poster); else ve.removeAttribute("poster");
@@ -883,6 +911,7 @@
       $("video-dialog-desc").textContent = v.description || "";
       dlg.setAttribute("aria-label", v.title || "영상");
       if (typeof dlg.showModal === "function") {
+        document.body.classList.add("no-scroll");
         dlg.showModal();
         var pr = ve.play();
         if (pr && pr.catch) pr.catch(function () { /* 재생은 조작 버튼으로 */ });
@@ -893,23 +922,29 @@
     document.addEventListener("click", function (e) {
       var b = e.target.closest(".js-open-video");
       var v = b && videoById(b.getAttribute("data-video"));
-      if (v) open(v);
+      if (v) open(v, b);
     });
     $("video-dialog-close").addEventListener("click", function () { dlg.close(); });
     dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
-    dlg.addEventListener("close", function () { ve.pause(); });
+    dlg.addEventListener("close", function () {
+      ve.pause();
+      document.body.classList.remove("no-scroll");
+      if (videoOpener && videoOpener.isConnected) videoOpener.focus({ preventScroll: true });
+      videoOpener = null;
+    });
   })();
   // '영상으로 만나는 군산여상' 목록 (예전 index.html 이 휴대폰에 남아 영역이 없으면 학교 소개 아래에 새로 만듦)
   if (videos.length && !$("media") && $("about")) {
     var mediaSec = document.createElement("section");
     mediaSec.className = "section section-navy"; mediaSec.id = "media"; mediaSec.hidden = true;
     mediaSec.setAttribute("aria-labelledby", "media-title");
-    mediaSec.innerHTML = '<div class="container"><div class="section-head light"><p class="eyebrow">영상으로 보기</p>' +
+    mediaSec.innerHTML = '<div class="container"><div class="section-head light">' +
       '<h2 class="section-title" id="media-title">영상으로 만나는 군산여상</h2></div><ul class="clip-list" id="clip-list"></ul></div>';
     $("about").parentNode.insertBefore(mediaSec, $("about").nextSibling);
   }
   if (videos.length && $("media")) {
     $("media").hidden = false;
+    $("clip-list").classList.toggle("is-single", videos.length === 1);
     $("clip-list").innerHTML = videos.map(function (v) {
       var pic = v.thumb || v.poster;
       return '<li class="clip-card">' +
@@ -1248,7 +1283,7 @@
     });
   })();
 
-  /* ---------- 자주 묻는 질문 ---------- */
+  /* ---------- 자주 묻는 질문 (분류 필터 지원) ---------- */
   var faqVars = {
     date: start ? fmtKDateTime(start) : "", venue: B.venue || "", year: D.admissionYear
   };
@@ -1263,12 +1298,37 @@
     }
     var g = f.group || "";
     if (!faqByGroup[g]) { faqByGroup[g] = []; faqGroups.push(g); }
-    faqByGroup[g].push('<details class="faq-item"><summary><span class="faq-q">Q</span><span class="faq-text">' + esc(fill(f.q)) + '</span>' + icon("chevron", "faq-chevron") + '</summary>' +
+    faqByGroup[g].push('<details class="faq-item"><summary><span class="faq-q" aria-hidden="true">Q</span><span class="faq-text">' + esc(fill(f.q)) + '</span>' + icon("chevron", "faq-chevron") + '</summary>' +
       '<div class="faq-answer"><p>' + copyLines(fill(a)) + '</p></div></details>');
   });
-  $("faq-list").innerHTML = faqGroups.map(function (g) {
-    return (g ? '<h3 class="faq-group">' + esc(g) + '</h3>' : "") + faqByGroup[g].join("");
-  }).join("");
+  // 추가모집 기간에는 마감된 '특별전형'보다 '입학 안내'와 '학교 선택'을 앞에 배치합니다.
+  if (extraPeriod && faqGroups.indexOf("특별전형") === 0) {
+    faqGroups.push(faqGroups.shift());
+  }
+  function renderFaq(selected) {
+    var active = selected && faqByGroup[selected] ? [selected] : faqGroups;
+    $("faq-list").innerHTML = active.map(function (g) {
+      return (g && active.length > 1 ? '<h3 class="faq-group">' + esc(g) + '</h3>' : "") + faqByGroup[g].join("");
+    }).join("");
+  }
+  var faqFilters = $("faq-filters");
+  if (faqFilters && faqGroups.length > 1) {
+    faqFilters.innerHTML = ['전체'].concat(faqGroups).map(function (g, idx) {
+      var val = idx === 0 ? "" : g;
+      return '<button type="button" class="faq-chip" data-group="' + esc(val) + '" aria-pressed="' + (idx === 0) + '">' + esc(g) + '</button>';
+    }).join("");
+    faqFilters.hidden = false;
+    faqFilters.addEventListener("click", function (e) {
+      var btn = e.target.closest(".faq-chip");
+      if (!btn) return;
+      var group = btn.getAttribute("data-group");
+      Array.prototype.forEach.call(faqFilters.querySelectorAll(".faq-chip"), function (b) {
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      renderFaq(group);
+    });
+  }
+  renderFaq("");
 
   /* ---------- 찾아오는 길 ---------- */
   var addr = encodeURIComponent(D.address);
@@ -1389,7 +1449,7 @@
   document.addEventListener("click", function (e) {
     var a = e.target.closest("a[data-tour-link], a.facility-tour-link");
     if (!a || !liveSite) return;
-    var where = a.classList.contains("facility-tour-link") ? "facility" : a.classList.contains("tour-banner") ? "banner"
+    var where = a.classList.contains("facility-tour-link") ? "facility" : a.classList.contains("tour-banner") || a.closest(".tour-showcase") ? "banner"
       : a.classList.contains("dept-play") || a.classList.contains("dept-invite") ? "department"
       : a.classList.contains("hero-quiz") ? "quiz"
       : a.closest(".hero-games") ? "arcade"
@@ -1484,49 +1544,46 @@
   });
   window.matchMedia("(min-width: 1100px)").addEventListener("change", function (m) { if (m.matches) setMenu(false); });
 
-  /* ---------- 스크롤 시 상단 그림자 / 학과 바로가기 현재 위치 ---------- */
-  var onScroll = function () { header.classList.toggle("scrolled", window.scrollY > 8); };
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
-
-  /* ---------- 움직임: 스크롤하면 부드럽게 나타나기 (움직임 줄이기 설정 시 끔) ---------- */
+  /* ---------- 움직임: 핵심 블록만 절제된 등장 (움직임 줄이기 설정 시 끔) ---------- */
   if (!reduceMotion && "IntersectionObserver" in window) {
     document.documentElement.classList.add("anim");
-    var revealSel = [
-      ".section-head", ".about-body", ".vision", ".ai-link", ".points li", ".dept-card", ".dept-tabs", ".rm-ov-card", ".rm-tracks", ".rm-tabs",
-      ".emp-cat", ".emp-item", ".college", ".support-card", ".benefit-card", ".photo-grid li", ".facility-card",
-      ".table-card", ".info-card", ".btn-stack", ".brief-card", ".brief-cta", ".faq-group", ".faq-item", ".contact-card"
-    ].join(",");
+    var revealSel = ".dept-card, .rm-ov-card, .facility-card, .tour-showcase";
     var revealIO = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (en.isIntersecting) { en.target.classList.add("in"); revealIO.unobserve(en.target); }
       });
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    }, { rootMargin: "0px 0px -4% 0px", threshold: 0.05 });
     Array.prototype.forEach.call(document.querySelectorAll(revealSel), function (el) {
       if (el.closest(".hero")) return;
-      // 같은 줄 형제끼리 조금씩 늦게 (최대 6단계)
       var i = 0, sib = el.previousElementSibling;
-      while (sib && i < 6) { if (sib.matches && sib.matches(revealSel)) i++; sib = sib.previousElementSibling; }
-      el.style.setProperty("--d", (i * 70) + "ms");
+      while (sib && i < 4) { if (sib.matches && sib.matches(revealSel)) i++; sib = sib.previousElementSibling; }
+      el.style.setProperty("--d", (i * 55) + "ms");
       el.classList.add("reveal");
       revealIO.observe(el);
     });
   }
 
   /* ---------- 이미지 크게 보기 ---------- */
-  var lb = $("lightbox");
+  var lb = $("lightbox"), lbOpener = null;
   if (lb && typeof lb.showModal === "function") {
     document.addEventListener("click", function (e) {
       var z = e.target.closest(".zoom-btn");
       if (!z) return;
+      lbOpener = z;
       var im = z.querySelector("img");
       $("lightbox-img").src = z.getAttribute("data-zoom");
       $("lightbox-img").alt = im ? im.alt : "";
       $("lightbox-cap").textContent = z.getAttribute("data-caption") || "";
+      document.body.classList.add("no-scroll");
       lb.showModal();
     });
     $("lightbox-close").addEventListener("click", function () { lb.close(); });
     lb.addEventListener("click", function (e) { if (e.target === lb) lb.close(); });
+    lb.addEventListener("close", function () {
+      document.body.classList.remove("no-scroll");
+      if (lbOpener && lbOpener.isConnected) lbOpener.focus({ preventScroll: true });
+      lbOpener = null;
+    });
   } else {
     // dialog 를 지원하지 않는 오래된 브라우저: 새 창으로 이미지 열기
     document.addEventListener("click", function (e) {
@@ -1535,17 +1592,42 @@
     });
   }
 
-  /* ---------- 스크롤 진행 막대 · 맨 위로 버튼 ---------- */
+  /* ---------- 통합 스크롤 핸들러: 상단 그림자 · 진행 막대 · 맨 위로 · 내비 현재 위치 ---------- */
   var bar = $("scroll-progress"), toTop = $("to-top");
-  var onProgress = function () {
-    var h = document.documentElement.scrollHeight - window.innerHeight;
-    var r = h > 0 ? Math.min(1, window.scrollY / h) : 0;
-    bar.style.transform = "scaleX(" + r + ")";
-    toTop.classList.toggle("show", window.scrollY > 900);
-  };
-  window.addEventListener("scroll", onProgress, { passive: true });
-  window.addEventListener("resize", onProgress);
-  onProgress();
+  var navLinks = Array.prototype.slice.call(nav.querySelectorAll('a[href^="#"]'));
+  var navTargets = navLinks.map(function (a) {
+    return { link: a, el: document.getElementById(a.getAttribute("href").slice(1)) };
+  }).filter(function (x) { return !!x.el; });
+  var maxScroll = 1, scrollTick = false;
+  function measureScroll() {
+    maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  }
+  function syncScroll() {
+    scrollTick = false;
+    var y = window.scrollY;
+    header.classList.toggle("scrolled", y > 8);
+    bar.style.transform = "scaleX(" + Math.min(1, y / maxScroll) + ")";
+    toTop.classList.toggle("show", y > 900);
+    var cur = null, probe = y + 140;
+    for (var i = 0; i < navTargets.length; i++) {
+      var t = navTargets[i];
+      if (!t.el.hidden && t.el.offsetTop <= probe) cur = t.link;
+    }
+    navLinks.forEach(function (a) {
+      if (a === cur) a.setAttribute("aria-current", "location");
+      else a.removeAttribute("aria-current");
+    });
+  }
+  function requestScrollSync() {
+    if (scrollTick) return;
+    scrollTick = true;
+    requestAnimationFrame(syncScroll);
+  }
+  measureScroll();
+  window.addEventListener("scroll", requestScrollSync, { passive: true });
+  window.addEventListener("resize", function () { measureScroll(); requestScrollSync(); });
+  window.addEventListener("load", function () { measureScroll(); requestScrollSync(); });
+  syncScroll();
 
   // 처음 열 때: #erp 같은 학과 주소면 그 학과를 열고 이동, 다른 #위치면 그 위치로 이동
   // 페이지와 글꼴을 모두 불러온 뒤 위치를 맞춤 (글꼴이 바뀌며 위쪽 높이가 달라져도 정확하게)
