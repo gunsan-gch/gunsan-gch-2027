@@ -126,6 +126,9 @@ function environment(search = '', hash = '') {
   assert.equal(first.playsInline, true);
   assert.ok(first.src.includes('intro.mp4?v='));
   assert.ok(first.poster.includes('intro-poster.webp?v='));
+  const version = first.src.split('?v=')[1];
+  assert.ok(version);
+  assert.equal(first.poster.split('?v=')[1], version);
   assert.ok(button.disabled);
   document.activeElement = stage.querySelector('.cover-skip');
   document.activeElement.click();

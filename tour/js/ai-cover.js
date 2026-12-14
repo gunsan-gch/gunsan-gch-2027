@@ -8,13 +8,13 @@
      index.html <picture>에 있으며 같은 이름으로 덮어쓰고 ?v= 값만 바꾸면 됩니다.
    - 숨은 고양이 찾기: 3D 모형의 고양이(모델 재질 이름이 'cats'로 시작)를 누르면 CATS의 카드가 열리고, 「고양이 도감」에서 모아 봅니다.
      카드 그림은 img/campus-3d/cats/<id>.webp(864×1080), 못 찾은 칸은 locked.webp. 위치 힌트는 보여 주지 않습니다. 찾은 고양이는 이 기기에만 저장(localStorage 'gch-tour-cats', 개인정보 없음).
-   - 치즈 인사 영상(img/campus-3d/intro.mp4, 소리 없음)은 「치즈 인사 보기」를 눌렀을 때만 재생합니다. 바꿀 때 INTRO의 ?v= 갱신.
+   - 치즈 인사 영상(img/campus-3d/intro.mp4, 소리 없음)은 「치즈 인사 보기」를 눌렀을 때만 재생합니다. 영상과 포스터를 바꿀 때 INTRO_VERSION을 갱신합니다.
    - 시간대·날씨: js/cover-sky.js가 군산 시각(아침·낮·노을·밤)과 실제 날씨(맑음·흐림·비·눈)로 3D 색·하늘·비/눈을 바꿈. 미리보기 ?sky=night&weather=snow
    - 같은 탭에서 한 번 닫으면 새로 고침해도 다시 띄우지 않습니다(sessionStorage). */
 (() => {
   'use strict';
   const MODEL = 'img/campus-3d/campus.glb?v=20261126-v11';   // 군산여상_전경_v11_돌계단_검토.glb (고양이 2.5배)
-  const INTRO = 'img/campus-3d/intro.mp4?v=20261212-cheese7';   // 정문에서 손을 흔드는 치즈, 24 fps
+  const INTRO_VERSION = '20261214-cheese8';   // 치즈 인사 영상과 첫 프레임을 함께 갱신
   const POSTER_PC = 'img/campus-3d/cover-pc.webp?v=20261126-v11';   // 3D 불러오기 전 그림 (휴대폰은 index.html picture가 고름)
   const SLEEPER_AT = [9, 9.7, -22];   // 호두 자리: 후관 옥상 뒤쪽 (모델을 바꾸면 다시 맞추기)
   const NAPPER_AT = [20.4, 1, 20.6];   // 나비 자리: 운동장 오른쪽 앞 모서리 나무 아래
@@ -86,10 +86,10 @@
     if (video) return;
     closeCard();
     video = document.createElement('video');
-    Object.assign(video, { muted: true, playsInline: true, preload: 'auto', className: 'cover-intro', poster: 'img/campus-3d/intro-poster.webp?v=20261212-cheese7' });
+    Object.assign(video, { muted: true, playsInline: true, preload: 'auto', className: 'cover-intro', poster: 'img/campus-3d/intro-poster.webp?v=' + INTRO_VERSION });
     video.setAttribute('muted', ''); video.setAttribute('playsinline', '');
-    video.src = INTRO;
-    video.setAttribute('aria-label', '치즈 인사 영상: 정문에서 치즈가 천천히 눈을 감았다 뜨고 앞발을 흔들면 학교 전경이 펼쳐져요');
+    video.src = 'img/campus-3d/intro.mp4?v=' + INTRO_VERSION;
+    video.setAttribute('aria-label', '정문에서 치즈가 고개를 갸웃하고 분홍 발바닥을 보이며 앞발을 흔들어요. 치즈가 눈웃음을 지으면 학교 전경이 펼쳐져요.');
     // 직전에 닫은 영상의 늦은 이벤트가 다시 연 영상을 닫지 않도록 구분합니다.
     const current = video;
     const finish = () => { if (video === current) endIntro(); };
