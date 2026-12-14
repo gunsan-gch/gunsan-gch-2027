@@ -108,7 +108,7 @@ GitHub 웹사이트에서 파일을 열고 연필(✏️) 아이콘을 눌러 �
 
 ## 픽셀 학교 투어 연결
 
-`tour/` 폴더의 픽셀 학교 투어(주소: `https://gunsan-gch.github.io/gunsan-gch-2027/tour/`)와 이 페이지가 서로 연결되어 있습니다.
+`tour/` 폴더의 픽셀 학교 투어(주소: `https://gunsan-gch-school.github.io/gunsan-gch-2027/tour/`)와 이 페이지가 서로 연결되어 있습니다.
 
 - **실습환경** 영역: 실습실 카드마다 **'학교 투어에서 위치 보기'** 링크(투어에서 그 실습실로 바로 이동)와 아래쪽 투어 배너
 - **휴대폰 메뉴**: '픽셀 학교 투어' 항목 (PC 상단 메뉴는 한 줄을 유지하려고 넣지 않았습니다)
@@ -136,7 +136,7 @@ GitHub 웹사이트에서 파일을 열고 연필(✏️) 아이콘을 눌러 �
 
 ## GitHub Pages로 게시하기
 
-**공개 주소: https://gunsan-gch.github.io/gunsan-gch-2027/**
+**공개 주소: https://gunsan-gch-school.github.io/gunsan-gch-2027/**
 
 - 저장소: `gunsan-gch/gunsan-gch-2027` (공개 저장소, `main` 브랜치 `/ (root)`에서 게시)
 - 설정 위치: 저장소 **Settings → Pages → Build and deployment** (Source: Deploy from a branch / Branch: `main` / `/ (root)`)
@@ -156,8 +156,8 @@ GitHub 웹사이트에서 파일을 열고 연필(✏️) 아이콘을 눌러 �
 
 `index.html`의 `<head>`에 공개 주소 기준 전체 주소로 들어가 있습니다 (카카오톡 등은 https:// 전체 주소의 이미지만 확실하게 불러옵니다).
 ```html
-<meta property="og:url" content="https://gunsan-gch.github.io/gunsan-gch-2027/">
-<meta property="og:image" content="https://gunsan-gch.github.io/gunsan-gch-2027/assets/img/share/share-general.jpg">
+<meta property="og:url" content="https://gunsan-gch-school.github.io/gunsan-gch-2027/">
+<meta property="og:image" content="https://gunsan-gch-school.github.io/gunsan-gch-2027/assets/img/share/share-general.jpg">
 ```
 다음 설명회를 안내할 때는 일시를 새로 넣은 `share-briefing.jpg`로 바꾸고, 끝나면 `share-general.jpg`로 되돌리면 됩니다. 카카오톡은 미리보기를 한동안 저장해 두므로, 바로 바뀌지 않으면 [카카오 공유 디버거](https://developers.kakao.com/tool/debugger/sharing)에서 주소를 넣고 "캐시 초기화"를 누르세요.
 
@@ -172,8 +172,8 @@ GitHub 웹사이트에서 파일을 열고 연필(✏️) 아이콘을 눌러 �
 ## 검색 등록 (구글·네이버)
 
 - `sitemap.xml`(사이트맵)과 검색엔진용 구조화 데이터(학교 정보, 설명회 일시·장소)가 들어 있습니다. 구조화 데이터는 `site-data.js`의 설명회 정보로 자동 생성되며, 설명회가 지나면 자동으로 빠집니다.
-- **구글:** [Search Console](https://search.google.com/search-console) → 속성 추가 → **URL 접두어** `https://gunsan-gch.github.io/gunsan-gch-2027/` → 소유권 확인 방법 **HTML 태그**의 `<meta name="google-site-verification" ...>` 를 `index.html`의 `<head>` 안(다른 meta 아래)에 붙여 넣고 저장 → 확인 → 왼쪽 **Sitemaps**에 `sitemap.xml` 제출 → 상단 URL 검사에서 주소 입력 후 **색인 생성 요청**
-- **네이버:** [서치어드바이저](https://searchadvisor.naver.com) → 웹마스터 도구 → 사이트 등록에 공개 주소 입력 → **HTML 태그**의 `<meta name="naver-site-verification" ...>` 를 같은 방식으로 붙여 넣기 → 확인 → **요청 → 사이트맵 제출**(`https://gunsan-gch.github.io/gunsan-gch-2027/sitemap.xml`) → **요청 → 웹 페이지 수집**에 공개 주소 입력
+- **구글:** [Search Console](https://search.google.com/search-console) → 속성 추가 → **URL 접두어** `https://gunsan-gch-school.github.io/gunsan-gch-2027/` → 소유권 확인 방법 **HTML 태그**의 `<meta name="google-site-verification" ...>` 를 `index.html`의 `<head>` 안(다른 meta 아래)에 붙여 넣고 저장 → 확인 → 왼쪽 **Sitemaps**에 `sitemap.xml` 제출 → 상단 URL 검사에서 주소 입력 후 **색인 생성 요청**
+- **네이버:** [서치어드바이저](https://searchadvisor.naver.com) → 웹마스터 도구 → 사이트 등록에 공개 주소 입력 → **HTML 태그**의 `<meta name="naver-site-verification" ...>` 를 같은 방식으로 붙여 넣기 → 확인 → **요청 → 사이트맵 제출**(`https://gunsan-gch-school.github.io/gunsan-gch-2027/sitemap.xml`) → **요청 → 웹 페이지 수집**에 공개 주소 입력
 - 검색 결과에 나오기까지 보통 며칠~몇 주 걸리며, 순위는 보장되지 않습니다. 학교 홈페이지·블로그 등에서 이 주소로 연결되는 링크가 많을수록 빨리 잡힙니다.
 - 내용을 크게 고치면 `sitemap.xml`의 `lastmod` 날짜를 바꿔 주세요.
 
@@ -213,7 +213,7 @@ GitHub Pages 주소가 생기면 학교 홈페이지(school.jbedu.kr)에서 다�
 - [x] 경품(참석자 전원 핸드크림 세트, 추첨 경품) — 확인 완료. 바뀌면 문구 수정
 - [x] 현 고3 현황(최종 합격: 하나마이크론 6·SFA반도체 3·육군 부사관 4·공군 부사관 1 / 1차 합격: 9급 4→3·코레일 3→2 "최종 결과 발표 전", 2026. 10. 19. 기준) — 확인 완료. 9급·코레일 최종 결과가 나오면 갱신
 - [ ] 외부 누리집에서 불러오는 로고가 공개 주소에서 잘 보이는지 확인 (가능하면 파일로 교체)
-- [x] 공개 주소 확정 (https://gunsan-gch.github.io/gunsan-gch-2027/) 및 공유 미리보기 주소 반영
+- [x] 공개 주소 확정 (https://gunsan-gch-school.github.io/gunsan-gch-2027/) 및 공유 미리보기 주소 반영
 - [x] 설명회(2026. 10. 15.) 종료 후 공유 이미지를 `share-general.jpg`로 교체, 설명회 영역 내림(`briefing.enabled: false`)
 - [x] 학교 홍보 영상(1분 58초, 1080p 21MB)·입학설명회 홍보 영상(52초, 1080p 12MB) 게시 — '영상으로 만나는 군산여상' 영역
 - [ ] 장학금·지원 제도: 2027학년도 대상·금액·조건 확정 후 `benefits`에 입력 (가상 합계 금액은 사용하지 않음)

@@ -1202,7 +1202,7 @@
 
   /* ---------- 사전등록 버튼 클릭만 측정 (신청 완료·폼 입력값은 수집하지 않음) ---------- */
   // 검수 화면·로컬 미리보기는 운영 통계에 포함하지 않습니다.
-  var liveSite = !reviewMode && location.hostname === "gunsan-gch.github.io" &&
+  var liveSite = !reviewMode && location.hostname === "gunsan-gch-school.github.io" &&
     /^\/gunsan-gch-2027\/(?:index\.html)?$/.test(location.pathname);
   // 수업 사이트 이동 세션 판별의 첫 단계 (assets/js/class-route.js)
   if (liveSite && window.gchClassRoute) window.gchClassRoute.mark("home");
@@ -1230,7 +1230,7 @@
                 send_to: "G-0RCC2LMBNY",
                 cta_location: placement[1],
                 // 주소의 임의 쿼리·해시와 이전 페이지 주소를 이벤트에 보내지 않습니다.
-                page_location: "https://gunsan-gch.github.io/gunsan-gch-2027/",
+                page_location: "https://gunsan-gch-school.github.io/gunsan-gch-2027/",
                 page_referrer: ""
               });
             }
@@ -1360,7 +1360,7 @@
       if (typeof window.gtag === "function") {
         window.gtag("event", "share", {
           send_to: "G-0RCC2LMBNY", method: method, content_type: "page", item_id: where,
-          page_location: "https://gunsan-gch.github.io/gunsan-gch-2027/", page_referrer: ""
+          page_location: "https://gunsan-gch-school.github.io/gunsan-gch-2027/", page_referrer: ""
         });
       }
     } catch (e) { /* 분석 오류가 공유를 막지 않도록 합니다. */ }
@@ -1377,7 +1377,7 @@
       if (typeof window.gtag === "function") {
         window.gtag("event", "application_form_click", {
           send_to: "G-0RCC2LMBNY", cta_location: where,
-          page_location: "https://gunsan-gch.github.io/gunsan-gch-2027/", page_referrer: ""
+          page_location: "https://gunsan-gch-school.github.io/gunsan-gch-2027/", page_referrer: ""
         });
       }
     } catch (err) { /* 분석 오류가 링크 이동을 막지 않도록 합니다. */ }
@@ -1398,7 +1398,7 @@
       if (typeof window.gtag === "function") {
         window.gtag("event", "tour_click", {
           send_to: "G-0RCC2LMBNY", cta_location: where,
-          page_location: "https://gunsan-gch.github.io/gunsan-gch-2027/", page_referrer: ""
+          page_location: "https://gunsan-gch-school.github.io/gunsan-gch-2027/", page_referrer: ""
         });
       }
     } catch (err) { /* 분석 오류가 링크 이동을 막지 않도록 합니다. */ }
@@ -1422,7 +1422,7 @@
     sent.forEach(function (x) {
       try {
         if (typeof window.gtag === "function") {
-          var params = { send_to: "G-0RCC2LMBNY", page_location: "https://gunsan-gch.github.io/gunsan-gch-2027/", page_referrer: "" };
+          var params = { send_to: "G-0RCC2LMBNY", page_location: "https://gunsan-gch-school.github.io/gunsan-gch-2027/", page_referrer: "" };
           for (var k in x[1]) params[k] = x[1][k];
           window.gtag("event", x[0], params);
         }
@@ -1441,7 +1441,7 @@
       if (typeof window.gtag === "function") {
         window.gtag("event", "consult_chat_click", {
           send_to: "G-0RCC2LMBNY", cta_location: where,
-          page_location: "https://gunsan-gch.github.io/gunsan-gch-2027/", page_referrer: ""
+          page_location: "https://gunsan-gch-school.github.io/gunsan-gch-2027/", page_referrer: ""
         });
       }
     } catch (err) { /* 분석 오류가 링크 이동을 막지 않도록 합니다. */ }
