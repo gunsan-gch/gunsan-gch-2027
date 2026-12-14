@@ -56,9 +56,9 @@
       "sha256": "078a5c6745977d3e9eabfd3e0e286e667eec07e8c0f41ec9ab472f7258f3d64c"
     },
     "drone-photo.jpg": {
-      "output": "drone.jpg",
+      "output": "drone.webp",
       "kind": "photo",
-      "description": "야외 '학교 전경 보기' 드론 사진 (2026-10-20 대화로 받은 2000×1498 사진, 이미 작고 촬영 정보가 없어 원본 그대로 사용)",
+      "description": "야외 '학교 전경 보기' 드론 사진 (2026-10-20 대화로 받은 2000×1498 원본을 긴 변 1200px WebP로 변환)",
       "sha256": "f4534f9e7e1321cb68fc66191dc25f6140fbe2e9b1bef722993cf77692843eaa"
     },
     "games/cafe/cup-ice.png": {
