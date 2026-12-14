@@ -13,7 +13,7 @@ vm.runInContext(fs.readFileSync(path.join(tour, 'js/wardrobe-art.js'), 'utf8'), 
 vm.runInContext(fs.readFileSync(path.join(tour, 'js/star-progress.js'), 'utf8'), context);
 const art = context.window.TourCostumes;
 const rules = context.window.TourStarProgress;
-const newPacks = ['mailcat', 'baguette', 'easel', 'ledger', 'rainbow', 'bouquet'];
+const newPacks = ['cafe-back', 'erp-back', 'marketing-back', 'fintech-back', 'mailcat', 'baguette', 'easel', 'ledger', 'rainbow', 'bouquet'];
 function render(sprite, direction, frame, outfit) {
   const canvas = createCanvas(48, 52);
   art.draw(canvas.getContext('2d'), sprite, direction, frame, outfit);
@@ -58,14 +58,14 @@ async function checkOldSave(page, key, read) {
       wardrobe:{version:2,unlocked:['ribbon','bag'],title:true}}));
   }, key);
   await page.reload();
-  assert.deepEqual((await read()).equip, {head:'ribbon',back:'bag',face:null,trail:null});
-  assert.equal((await read()).wardrobe.unlocked.length, 64);
+  assert.deepEqual((await read()).equip, {head:'ribbon',back:'bag',face:null,trail:null,jacket:null});
+  assert.equal((await read()).wardrobe.unlocked.length, 76);
 }
 async function checkFilters(page) {
   await page.locator('#wardrobe-open').click();
   const filters = page.locator('[data-addon-filter]');
   const boxes = await filters.evaluateAll(els => els.map(el => el.getBoundingClientRect().toJSON()));
-  assert.equal(boxes.length, 6);
+  assert.equal(boxes.length, 8);
   assert.equal(new Set(boxes.map(box => box.y)).size, 2);
   assert(boxes.every(box => box.width >= 44 && box.height >= 44 && box.x >= 0 && box.right <= 360));
   await page.locator('[data-addon-filter="new"]').click();
@@ -80,7 +80,7 @@ async function chooseSet(page) {
   assert(await page.locator('#addon-apply-outfit').isHidden());
   await page.locator('#addon-show-equipped').click();
   await page.getByText('세트 보기', {exact:true}).click();
-  assert.equal(await page.locator('.addon-sets li:visible').count(), 6);
+  assert.equal(await page.locator('.addon-sets li:visible').count(), 10);
   for (const id of ['planepin','mailcat','postmarks']) await card(id).click();
   assert.match(await page.locator('#addon-set-title').innerText(), /하늘 우체부/);
   for (const id of ['halo','rainbow','blush','bubbles']) await card(id).click();
@@ -98,7 +98,7 @@ async function applyPreview(page, read) {
   }, first);
   await page.locator('#addon-apply-outfit').click();
   assert.match(await page.locator('#addon-toast').innerText(), /구름 산책가/);
-  const equip = {head:'halo',back:'rainbow',face:'blush',trail:'bubbles'};
+  const equip = {head:'halo',back:'rainbow',face:'blush',trail:'bubbles',jacket:null};
   assert.deepEqual((await read()).equip, equip);
   await page.reload();
   assert.deepEqual((await read()).equip, equip);
@@ -136,7 +136,7 @@ async function checkBrowser() {
     await applyPreview(page, read);
     await checkWalking(page);
     await earnLastReward(page);
-    assert.deepEqual((await read()).equip, {head:null,back:null,face:null,trail:null});
+    assert.deepEqual((await read()).equip, {head:null,back:null,face:null,trail:null,jacket:null});
     assert.equal((await read()).wardrobe.unlocked.length, 0);
     assert.deepEqual(errors, []);
     console.log('360px 필터·잠금·세트·저장 이관·걷기·동작 줄이기·69별 결과 띠·도장판 초기화 통과');
@@ -149,9 +149,9 @@ async function checkBrowser() {
   const empty = createCanvas(sprite.width, sprite.height);
   const headIds = [null, ...art.items.filter(x => x.slot === 'head').map(x => x.id)];
   const backIds = [null, ...art.items.filter(x => x.slot === 'back').map(x => x.id)];
-  assert.equal(art.items.length, 65);
-  assert.equal(new Set(art.items.map(x => x.id)).size, 65);
-  assert.deepEqual(Array.from(rules.slots, slot => art.collection.filter(i => i.slot === slot).length), [7,8,6,7]);
+  assert.equal(art.items.length, 77);
+  assert.equal(new Set(art.items.map(x => x.id)).size, 77);
+  assert.deepEqual(Array.from(rules.slots, slot => art.collection.filter(i => i.slot === slot).length), [7,8,6,7,0]);
   for (const [id, at] of [['planepin',6], ['mailcat',12], ['postmarks',18], ['receiptstars',69]]) {
     assert.equal(art.items.find(item => item.id === id).at, at);
   }
@@ -163,7 +163,7 @@ async function checkBrowser() {
   assert(upgraded.title && ['witch','bag','blush','petals'].every(id => upgraded.unlocked.includes(id)));
   assert(!upgraded.unlocked.includes('chefhat'));
   assert.deepEqual({...rules.loadEquip({head:'witch',back:'bag'}, art.items)},
-    {head:'witch',back:'bag',face:null,trail:null});
+    {head:'witch',back:'bag',face:null,trail:null,jacket:null});
   for (const stars of [65, 66]) {
     const wardrobe = rules.wardrobe(old, {stars, count:22}, art.items);
     assert.equal(wardrobe.unlocked.length, stars === 66 ? 64 : 63);
@@ -231,8 +231,8 @@ async function checkBrowser() {
         }
       }
       if (item.slot === 'face' && direction === 'up') assert.equal(changed, 0, label);
-      else if (art.collection.includes(item)) assert(changed > 0, label + ' 그림 없음');
-      if (art.collection.includes(item) && item.slot === 'back' && direction === 'down') {
+      else if (art.collection.includes(item) || item.dept) assert(changed > 0, label + ' 그림 없음');
+      if ((art.collection.includes(item) || item.dept) && item.slot === 'back' && direction === 'down') {
         assert(max >= min && Math.abs((min + max) / 2 - 16) <= 1, label + ' 정면 중심');
       }
       singleRenders++;
@@ -380,6 +380,6 @@ async function checkBrowser() {
     for(let y=0;y<52;y++)for(let x=0;x<48;x++)for(let k=0;k<4;k++)
       assert.equal(left[(y*48+x)*4+k],right[(y*48+47-x)*4+k],`cape: symmetric side placement ${frame}`);
   }
-  console.log(JSON.stringify({ singleRenders, renders, hairChecks, faceChecks, capeChecks, bobChecks, crownLeaks: 0, edgeClipping: 0, sideProfiles: '22개 × 3프레임', unlocks: '69별 · 65종' }));
+  console.log(JSON.stringify({ singleRenders, renders, hairChecks, faceChecks, capeChecks, bobChecks, crownLeaks: 0, edgeClipping: 0, sideProfiles: '26개 × 3프레임', unlocks: '69별 · 학과 배지 4개 · 77종' }));
   if (process.argv.includes('--browser')) await checkBrowser();
 })().catch(error => { console.error(error); process.exitCode = 1; });

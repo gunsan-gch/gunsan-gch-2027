@@ -8,6 +8,12 @@ const source = fs.readFileSync(file('js/game-rush.js'),'utf8');
 const {jump,create,advance,stars,LAST,STEP,chooseCourse,maxPoints,courses}=require('../js/game-rush.js');
 assert.equal(maxPoints,1260);
 assert.equal(courses,3);
+for (const assist of [false,true]) {
+  const run=create(0,assist);
+  run.fish=[{x:35,y:23,state:'ahead'}];
+  advance(run,()=>{});
+  assert.equal(run.caught, assist ? 1 : 0);
+}
 assert.equal(LAST*STEP,25);
 assert.deepEqual([0,99,100,399,400,799,800,1260].map(stars),[0,0,1,1,2,2,3,3]);
 

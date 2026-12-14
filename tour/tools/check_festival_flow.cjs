@@ -19,6 +19,7 @@ class Element {
   get childElementCount(){return this.children.length;}
   getContext(){return {};}
   setAttribute(k,v){this[k]=v;}
+  removeAttribute(k){delete this[k];}
   append(...nodes){for(let n of nodes){if(typeof n==='string')n=Object.assign(new Element('text'),{text:n}); n.parent=this;this.children.push(n);}}
   prepend(n){n.parent=this;this.children.unshift(n);}
   replaceChildren(...nodes){this.text='';this.children=[];this.append(...nodes);}
@@ -58,7 +59,7 @@ function setup(saved={},cats=[],locked=false,prior=null) {
   });
   ctx.window=ctx;
   for(const [,file] of html.matchAll(/src="(js\/[\w-]+\.js)\?/g)){
-    if(!/^js\/(?:star-progress|games|game-.*|.*-engine|tour-data|title-card|festival-story|festival-display|daily)\.js$/.test(file))continue;
+    if(!/^js\/(?:campus|star-progress|games|game-.*|.*-engine|tour-data|title-card|festival-story|festival-display|daily)\.js$/.test(file))continue;
     vm.runInContext(read(file),ctx,{filename:file});
   }
   document.dispatchEvent({type:'DOMContentLoaded'});
@@ -150,3 +151,124 @@ game.close();
 assert.equal(api.enter('missing'),false);
 assert.equal(setup({},[],true).api.progress().count,0);
 console.log('PASS: 26 registered games, covers, board, legacy titles, explicit reset, 10 opening states, 900-point submission, source tracking, department handoff.');
+
+// 첫 화면에 지도가 자동으로 쓴 해시보다 초대장 요청이 우선입니다.
+function dialogStub(){
+  const dialog = new Element('dialog'), children = new Map();
+  dialog.querySelector = key => {
+    if(!children.has(key)) children.set(key,new Element());
+    return children.get(key);
+  };
+  return dialog;
+}
+for(const hash of ['','#outdoor','#floor-1']){
+  const {ctx,doc,lookup}=setup();
+  ctx.location.search='?invite=1';
+  ctx.tourAddonHost.initialHash=hash;
+  lookup['story-invite']=dialogStub();
+  vm.runInContext(read('js/festival-story.js'),ctx);
+  doc.dispatchEvent({type:'DOMContentLoaded'});
+  assert(lookup['story-invite'].open,hash);
+}
+// 오락실로 복귀하면 그 창까지 닫은 다음에 완주 장면을 한 번만 엽니다.
+for(const arcade of [false,true]){
+  const earned=story.booths.flatMap(b=>b.main.map(m=>m.id));
+  const {ctx,doc,api,lookup,game,storage}=setup(stampIds(earned));
+  const ending=lookup['story-ending']=dialogStub(), panel=new Element(), tasks=[];
+  ctx.setTimeout=(fn,ms)=>{if(ms===200)tasks.push(fn);};
+  const flush=()=>tasks.splice(0).forEach(fn=>fn());
+  const query=doc.querySelector;
+  doc.querySelector=q=>q==='dialog[open]'?[game,panel,ending].find(e=>e.open):query(q);
+  vm.runInContext(read('js/festival-story.js'),ctx);
+  ctx.TourArcade={open(){panel.showModal();},addChallenge(){}};
+  ctx.TOUR_GAMES.booths.start=(_,a)=>a.done({stars:3,points:10});
+  assert(api.practice('booths',arcade?lookup['arcade-open']:null,arcade?'arcade':'practice',true));
+  lookup['game-close'].click();
+  flush();
+  if(arcade){assert(panel.open);assert(!ending.open);panel.close();flush();}
+  assert(ending.open);
+  assert.equal(storage.get('gch-tour-story-ending-seen'),'3');
+  ending.close();flush();assert(!ending.open);
+}
+for(const blockedRead of [false,true]){
+  const {ctx,api,body,game,storage,lookup}=setup({},[],true);
+  if(blockedRead)ctx.localStorage.getItem=()=>{throw Error('unavailable');};
+  for (const id of ['cafe','bakery']){
+    ctx.TOUR_GAMES[id].start=(_,a)=>a.done({stars:3,points:1200});
+    assert(api.practice(id,null,'arcade',true));
+    assert(body.querySelector('.campus-notice'));
+    game.close();
+  }
+  assert.equal(api.progress().count,2);
+  assert.equal(api.festivalProgress().badges,1);
+  assert.equal(storage.get('gch-tour-stamps'),'{}');
+  api.openBoard();lookup['stamps-reset-confirm'].click();
+  assert.equal(api.progress().count,0);
+}
+// 오락실과 게임의 실제 등록 목록으로 링크 생성·복원·범위 및 도감 분리를 검사합니다.
+{
+  const {ctx,lookup,api}=setup({},cats);
+  const panel=lookup.arcade=dialogStub();
+  let copied;
+  ctx.navigator={clipboard:{writeText(url){copied=url;}}};
+  ctx.URL=URL;
+  ctx.location.href='https://example.org/tour/?extra=secret#floor-1';
+  function load(search){
+    ctx.location.search=search;
+    vm.runInContext(read('js/arcade.js'),ctx);
+    return ctx.TourArcade;
+  }
+  const friends=ctx.TourBuddies;
+  assert.equal(friends.collected().length,7);
+  const eligible='rush stack bakery stairs press bookshop logistics cafe art ai tea phishing closing reconcile paperplane booths interview melody curling'.split(' ');
+  for(const id of ids){
+    const arcade=load(''), g=ctx.TOUR_GAMES[id], course=id==='rush'?1:undefined;
+    const box=new Element(), actions=new Element(), buddy=friends.active(id);
+    arcade.addChallenge(box,actions,{id,course,buddy},g.maxPoints);
+    if(!eligible.includes(id)){assert.equal(actions.children.length,0);continue;}
+    assert(Number.isSafeInteger(g.maxPoints) && g.maxPoints>0,id);
+    const copy=actions.querySelector('.arc-copy');assert(copy,id);copy.click();
+    const url=new URL(copied);
+    assert.equal(url.hash,'');assert(!url.searchParams.has('extra'));
+    const challenge=load(url.search).target(id);
+    assert.equal(challenge.points,g.maxPoints,id);
+    assert.equal(challenge.course,course);
+    assert.equal(friends.active(id,challenge)?.id,buddy?.id);
+    assert.equal(friends.active(id,{buddy:null}),undefined);
+    arcade.addChallenge(box,new Element(),{id,course,challenge,buddy},g.maxPoints-1);
+    assert(box.textContent.includes(g.scoreUnit||'점'));
+    assert(!load(url.search.replace('beat='+g.maxPoints,'beat='+(g.maxPoints+1))).target(id));
+    assert(!load(url.search.replace('beat='+g.maxPoints,'beat=0')).target(id));
+    url.searchParams.set('buddy','wrong');
+    assert(!load(url.search).target(id));
+  }
+  ctx.TourStorage.setItem('gch-tour-cats','[]');
+  assert.equal(friends.active('rush',load('?game=rush&beat=500&course=2&buddy=cheese').target('rush')).id,'cheese');
+  assert.equal(friends.collected().length,0);
+  assert.equal(api.progress().count,0);
+  load('?arcade=1');
+  assert(panel.open);
+  assert.equal(panel.querySelector('.arc-list').querySelectorAll('li').length,7);
+}
+console.log('PASS: invite reloads, deferred ending, temporary progress, 19 challenge links and seven cat abilities.');
+
+// 카페의 첫 라운드 안내는 양쪽 모두 무료이며 나비는 두 번째 주문부터 한 번 도와줍니다.
+for (const buddy of [false,true]) {
+  const {ctx}=setup();
+  ctx.performance={now:()=>0};
+  const shell=dialogStub();
+  let result;
+  ctx.TOUR_GAMES.cafe.start(shell,{direct:true,reducedMotion:true,buddy,announce(){},done:v=>{result=v;}});
+  const get=name=>shell.querySelector('.cafe-'+name);
+  for(let round=0;round<3;round++){
+    if(round>0)get('hint-button').click();
+    assert.equal(get('stars').textContent,(!round||buddy&&round===1)?'★★★':'★★☆');
+    for(let k=0;k<10&&!get('serve').classList.contains('is-next');k++){
+      get('tray').querySelector('.is-next').click();
+    }
+    get('serve').click();
+    get('serve').click();
+  }
+  assert.equal(result.hints,2);
+  assert.equal(result.points,buddy?1400:1300);
+}

@@ -6,8 +6,8 @@
   const rewards=window.TourCostumes.items;
   const rules=window.TourStarProgress;
   const { slots } = rules;
-  const slotNames = { head:'머리', back:'등 소품', face:'얼굴', trail:'효과' };
-  const { collection, matchingSet, sets } = window.TourCostumes;
+  const slotNames = { head:'머리', back:'등 소품', face:'얼굴', trail:'효과', jacket:'의상' };
+  const { collection, departments, matchingSet, sets } = window.TourCostumes;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const fixedMark = [[10, 33]];
   const score=()=>window.tourGame.progress();
@@ -32,7 +32,7 @@
     };
   }
   function loadState(){
-    let s={};try{s=JSON.parse(localStorage.getItem(KEY))||{};}catch{}
+    let s={};try{s=JSON.parse((window.TourStorage || localStorage).getItem(KEY))||{};}catch{}
     const next={...clean(),started:!!s.started,ribbon:!!s.ribbon,bread:!!s.bread,poster:!!s.poster,complete:!!s.complete,
       wardrobe:rules.wardrobe(s.wardrobe,score(),rewards),
       equip:rules.loadEquip(s.equip, rewards)};
@@ -45,7 +45,7 @@
   const host=window.tourAddonHost;
   const sprite=new Image();
   let spriteReady=false;
-  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));return true;}catch{toast('이 브라우저에서는 추가 기능의 진행 기록을 저장할 수 없어요.');return false;}}
+  function save(){try{(window.TourStorage || localStorage).setItem(KEY,JSON.stringify(state));return true;}catch{toast('이 브라우저에서는 추가 기능의 진행 기록을 저장할 수 없어요.');return false;}}
   let toastTimer;
   function toast(message){const el=$('#addon-toast');el.textContent=message;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,4200)}
   const colors={ink:'#233c50',pink:'#ed7988',darkpink:'#c2546b',cream:'#fff2c9',gold:'#f4ca63',green:'#70ac91',darkgreen:'#367966',blue:'#78b7cc'};
@@ -643,6 +643,21 @@ function drawAvatar(c,dir='down',frame=1,equip=state.equip,who='player',marks){
     };
     $('#addon-reset-no').focus();
   }
+  function requirement(item) {
+    return item.dept ? item.theme + ' 미션 2개' : '★ ' + item.at;
+  }
+  function departmentSets(progress) {
+    const played = id => progress.games.some(game => game.id === id && game.played);
+    return departments.map(group => {
+      const missing = group.requires.filter(id => !played(id));
+      const ready = has(rewards.find(r => r.id === group.pieces[0]));
+      const practice = !ready && missing.length ? `<button type="button" data-addon-practice="${missing[0]}">${window.TOUR_GAMES[missing[0]].title} 시작</button>` : '';
+      return `<div class="addon-dept-set">
+        <strong>${group.name} · ${ready ? '획득' : (2 - missing.length) + '/2'}</strong>
+        <button type="button" data-addon-set="${group.dept}">세트 입어보기</button>${practice}
+      </div>`;
+    }).join('');
+  }
   function outfitTile(item) {
     const unlocked = has(item), equipped = state.equip[item.slot] === item.id;
     return `<button type="button" class="addon-outfit ${unlocked ? 'is-unlocked' : ''} ${equipped ? 'is-equipped' : ''}"
@@ -650,7 +665,7 @@ function drawAvatar(c,dir='down',frame=1,equip=state.equip,who='player',marks){
       <span class="addon-item-art">
         <canvas width="48" height="52" data-addon-costume="${item.id}" aria-hidden="true"></canvas>
         ${equipped ? '<span class="addon-item-chip">착용 중</span>' : unlocked ? '' :
-          `<span class="addon-item-chip"><i class="addon-lock" aria-hidden="true"></i>★ ${item.at}</span>`}
+          `<span class="addon-item-chip"><i class="addon-lock" aria-hidden="true"></i>${item.dept ? '학과 미션' : requirement(item)}</span>`}
       </span>
       <span class="addon-item-copy"><strong>${item.name}</strong></span>
     </button>`;
@@ -680,14 +695,15 @@ function drawAvatar(c,dir='down',frame=1,equip=state.equip,who='player',marks){
     const progress = score(), n = progress.stars, next = rewards.find(item => !has(item));
     const practice = progress.games.filter(game => game.stars < game.maxStars).sort((a, b) => a.stars - b.stars);
     const visible = rewards.filter(item => closetFilter === 'all' ||
-      (closetFilter === 'new' ? collection.includes(item) : item.slot === closetFilter));
+      (closetFilter === 'new' ? collection.includes(item) : closetFilter === 'dept' ? item.dept : item.slot === closetFilter));
     show('wardrobe', '내 옷장', `
       <section class="addon-star-progress" aria-label="옷장 해금 진행">
         <div class="addon-star-total"><strong>★ ${n}/${progress.maxStars}</strong>
           <span>옷 ${state.wardrobe.unlocked.length}/${rewards.length}</span>
         </div>
         <progress value="${n}" max="${progress.maxStars || 78}" aria-label="모은 최고 별 ${n}개"></progress>
-        <p class="addon-next-reward">${next ? `다음 보상까지 <b>★ ${Math.max(0, next.at - n)}</b>` : '모든 옷을 열었어요!'}</p>
+        <p class="addon-next-reward">${next?.dept ? '다음 보상 · ' + requirement(next) : next ? `다음 보상까지 <b>★ ${Math.max(0, next.at - n)}</b>` : '모든 옷을 열었어요!'}</p>
+        ${window.TourStorage?.temporary ? `<p class="campus-notice">${window.TourStorage.notice}</p>` : ''}
         ${state.wardrobe.title ? `<p class="addon-star-title">칭호 · ${rules.TITLE}</p>` : ''}
       </section>
       ${setList()}
@@ -723,9 +739,10 @@ function drawAvatar(c,dir='down',frame=1,equip=state.equip,who='player',marks){
           </div>
         </div>
         <div class="addon-collection">
-          <div class="addon-filters" aria-label="아이템 종류">${[['all', '전체'], ['new', '새 컬렉션'], ...Object.entries(slotNames)].map(([value, label]) => `
+          <div class="addon-filters" aria-label="아이템 종류">${[['all', '전체'], ['new', '컬렉션'], ['dept', '학과별'], ...Object.entries(slotNames)].map(([value, label]) => `
             <button type="button" data-addon-filter="${value}" aria-pressed="${closetFilter === value}">${label}</button>`).join('')}
           </div>
+          ${closetFilter === 'dept' ? departmentSets(progress) : ''}
           <div class="addon-closet-list">${visible.map(outfitTile).join('')}</div>
         </div>
       </div>
@@ -750,14 +767,15 @@ function drawAvatar(c,dir='down',frame=1,equip=state.equip,who='player',marks){
       $('#addon-set-title').textContent = set ? `세트 칭호 · ${set.title}` : '';
       $('#addon-apply-outfit').hidden = !changed || locked.length > 0;
       $('#addon-show-equipped').hidden = !changed;
-      $('#addon-apply-help').textContent = locked.length ? `착용하려면 ★ ${Math.max(...locked.map(r => r.at))}` : '';
+      $('#addon-apply-help').textContent = locked.length ? '필요한 조건 · ' +
+        [...new Set(locked.map(requirement))].join(', ') : '';
       $$('[data-addon-clear]').forEach(button => button.hidden = !selected[button.dataset.addonClear]);
       $$('[data-addon-card]').forEach(card=>card.classList.toggle('is-selected',Object.values(selected).includes(card.dataset.addonCard)));
       $$('[data-addon-equip]').forEach(button => {
         const item = rewards.find(item => item.id === button.dataset.addonEquip);
         const chosen = selected[item.slot] === item.id;
         const label = chosen ? '빼기' : '입어보기';
-        const lockedLabel = has(item) ? '' : `, 잠김, 필요 별 ${item.at}개`;
+        const lockedLabel = has(item) ? '' : `, 잠김, 필요 조건 ${requirement(item)}`;
         button.setAttribute('aria-label', item.name + lockedLabel + ', ' + label);
         button.setAttribute('aria-pressed', String(chosen));
       });
@@ -766,6 +784,13 @@ function drawAvatar(c,dir='down',frame=1,equip=state.equip,who='player',marks){
     renderCloset=()=>{paintCards();paintPreview();};
     $$('[data-addon-turn]').forEach(b=>b.onclick=()=>{previewDir=b.dataset.addonTurn;$$('[data-addon-turn]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));paintPreview();});
     $$('[data-addon-filter]').forEach(b=>b.onclick=()=>{closetFilter=b.dataset.addonFilter;wardrobe(true);$(`[data-addon-filter="${closetFilter}"]`).focus({preventScroll:true});});
+    $$('[data-addon-set]').forEach(button => button.onclick = () => {
+      const dept = button.dataset.addonSet;
+      const pieces = rewards.filter(item => item.dept === dept);
+      previewEquip = { ...outfit(), ...Object.fromEntries(pieces.map(item => [item.slot,item.id])) };
+      paintPreview();
+      $('#addon-avatar').scrollIntoView({block:'nearest'});
+    });
     $$('[data-addon-equip]').forEach(b=>b.onclick=()=>{const r=rewards.find(r=>r.id===b.dataset.addonEquip);previewEquip={...outfit(),[r.slot]:outfit()[r.slot]===r.id?null:r.id};paintPreview();});
     $$('[data-addon-clear]').forEach(b=>b.onclick=()=>{previewEquip={...outfit(),[b.dataset.addonClear]:null};paintPreview();});
     $('#addon-preview-walk').onclick=()=>{previewWalking=!previewWalking;$('#addon-preview-walk').setAttribute('aria-pressed',String(previewWalking));$('#addon-preview-walk').textContent=previewWalking?'■ 멈춰 보기':'▶ 걸어 보기';previewTick=0;paintPreview();};
@@ -792,13 +817,15 @@ function drawAvatar(c,dir='down',frame=1,equip=state.equip,who='player',marks){
     if ((!unlocked.length && !title) || game.querySelector('.addon-unlock-result')) return;
     const panel = document.createElement('section');
     panel.className = 'addon-unlock-result';
+    const special = unlocked.find(item => item.dept);
+    const featured = special ? unlocked.filter(item => item.dept) : unlocked;
     panel.setAttribute('aria-label', '새 꾸미기 보상');
     panel.innerHTML = `
       <div class="addon-reward-copy">
-        ${unlocked.length ? `<strong>새 옷 ${unlocked.length}개 열림</strong>` : ''}
+        ${special ? `<strong>${special.theme} 전용 코디 획득!</strong>` : unlocked.length ? `<strong>새 옷 ${unlocked.length}개 열림</strong>` : ''}
         ${title ? `<span title="${rules.TITLE}">칭호 · ${rules.TITLE}</span>` : ''}
       </div>
-      <div class="addon-reward-thumbs" aria-hidden="true">${unlocked.slice(0, 3).map(item => `
+      <div class="addon-reward-thumbs" aria-hidden="true">${featured.slice(0, 3).map(item => `
         <canvas width="48" height="52" data-addon-reward="${item.id}"></canvas>`).join('')}
         ${unlocked.length > 3 ? `<span>+${unlocked.length - 3}</span>` : ''}
       </div>
@@ -812,9 +839,9 @@ function drawAvatar(c,dir='down',frame=1,equip=state.equip,who='player',marks){
     });
     panel.querySelector('#addon-reward-try').onclick = () => {
       const preset = { ...state.equip };
-      for (const item of unlocked) preset[item.slot] = item.id;
+      for (const item of featured) preset[item.slot] = item.id;
       game.addEventListener('close', () => {
-        closetFilter = 'all';
+        closetFilter = special ? 'dept' : 'all';
         wardrobe(false, preset);
         opener = $('#wardrobe-open');
       }, { once: true });

@@ -151,3 +151,26 @@ body.has-arcade { overflow: hidden; }
 @media (max-width:360px) {
   #game .is-arcade .game-result-actions .btn { font-size: 13px; }
 }
+
+.arc-duel {
+  position: absolute; bottom: 5px; right: 5px; border-radius: 5px; padding: 3px 6px;
+  font-size: 11px; font-weight: 700; color: white; line-height: 1.3; background: #14305ae8;
+}
+.arc-friends { margin-bottom: 12px; border: 1px solid #b8d6c8; border-radius: 9px; background: #e7f5ee; color: #154d42; }
+.arc-friends summary { font-size: 14px; min-height: 44px; padding: 11px 12px; cursor: pointer; font-weight: 800; }
+.arc-friends p { margin: 0 12px 10px; font-size: 13px; }
+.arc-friends ul {
+  display: grid; grid-template-columns: repeat(auto-fit,minmax(min(230px,100%),1fr));
+  gap: 6px; margin: 0 10px 12px; padding: 0; list-style: none;
+}
+.arc-friends li { display: flex; align-items: center; gap: 9px; background: #fff; padding: 6px; color: #4e5c70; border-radius: 7px; }
+.arc-friends img { flex: none; border-radius: 4px; }
+.arc-friends li.is-found { color: #10624f; box-shadow: inset 0 0 0 2px #5b9b80; }
+.arc-friends b, .arc-friends small { display: block; font-size: 13px; line-height: 1.5; }
+.arc-friends .btn { margin: 0 10px 12px; font-size: 14px; }
+#game .campus-notice, .campus-notice { color: #743e08; background: #fff0c4; padding: 6px 10px; border-radius: 8px; font-size: 13px; }
+.campus-skill { display: block; color: #126254; margin-top: 4px; font-weight: 800; }
+.stamp-booth .campus-prize { color: var(--dept); font-weight: 700; margin: 8px 0 0; font-size: 13px; }
+
+#game .game-head #game-room.has-challenge { display: block; color: #175b50; line-height: 1.3; word-break: keep-all; }
+#game .campus-admission { display: inline-flex; align-items: center; min-height: 44px; color: var(--navy); font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

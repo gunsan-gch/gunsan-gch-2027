@@ -35,12 +35,14 @@
   function wardrobe(saved, progress, items) {
     const migrated = saved?.version === 2;
     const previous = new Set(migrated && Array.isArray(saved.unlocked) ? saved.unlocked : []);
+    const played = new Set(progress.games?.filter(game => game.played).map(game => game.id));
     return { version: 2,
-      unlocked: items.filter(item => previous.has(item.id) || item.at <= progress.stars ||
+      unlocked: items.filter(item => previous.has(item.id) ||
+        (item.requires ? item.requires.every(id => played.has(id)) : item.at <= progress.stars) ||
         (!migrated && item.legacyAt && item.legacyAt <= Math.min(8, progress.count))).map(item => item.id),
       title: (migrated && saved.title === true) || progress.stars >= TITLE_AT };
   }
-  const slots = ['head', 'back', 'face', 'trail'];
+  const slots = ['head', 'back', 'face', 'trail', 'jacket'];
   function loadEquip(saved, items) {
     return Object.fromEntries(slots.map(slot => {
       const id = saved?.[slot];

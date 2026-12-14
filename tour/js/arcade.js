@@ -44,6 +44,38 @@
     return el;
   };
 
+  const challenges = new Set([
+    'rush','stack','bakery','stairs','press','bookshop','logistics','cafe','art','ai',
+    'tea','phishing','closing','reconcile','paperplane','booths','interview','melody','curling'
+  ]);
+  function friendList() {
+    const { friends, collected } = window.TourBuddies;
+    const owned = collected();
+    const drawer = node('details', 'arc-friends');
+    drawer.append(node('summary', '', `고양이 도감 ${owned.length} / ${friends.length} · 게임별 도움 보기`));
+    const grid = node('ul', '');
+    for (const cat of friends) {
+      const active = owned.includes(cat);
+      const entry = node('li', active ? 'is-found' : '');
+      const img = new Image(44, 55);
+      img.alt = '';
+      img.loading = 'lazy';
+      img.src = 'img/campus-3d/cats/' + (active ? cat.id : 'locked') + '.webp?v=20261126-dex';
+      const label = node('span','');
+      label.append(node('b','',cat.name + ' · ' + tips[cat.game][0]), node('small','',cat.skill));
+      entry.append(img, label);
+      grid.append(entry);
+    }
+    const find = node('button','btn btn-primary','학교 그림에서 고양이 찾기');
+    find.type = 'button';
+    find.addEventListener('click', () => {
+      panel.addEventListener('close', () => window.TourCatHunt(), {once:true});
+      panel.close();
+    });
+    drawer.append(node('p','','찾은 고양이는 해당 게임을 할 때마다 도와줘요. 친구 링크에서는 두 사람에게 같은 고양이가 와요.'), grid, find);
+    if (window.TourStorage?.temporary) drawer.append(node('p','campus-notice',window.TourStorage.notice));
+    return drawer;
+  }
   function render() {
     const progress = game.progress();
     const games = new Map(progress.games.map(g => [g.id,g]));
@@ -53,7 +85,7 @@
       name: story.depts[b.dept].name, ids: [...b.main,...b.bonus].map(m => m.id)
     })) : [{ids: shelf === 'quick' ? quick : all}];
     pool = [];
-    list.replaceChildren();
+    list.replaceChildren(friendList());
     for (const button of nav) {
       button.setAttribute('aria-pressed', String(button.dataset.shelf === shelf));
       if (button.dataset.shelf === 'all') button.textContent = '전체 ' + games.size;
@@ -78,6 +110,7 @@
         } else art.src = cover;
         const head = node('span','arc-art');
         head.append(art);
+        if (challenges.has(id)) head.append(node('span','arc-duel','기록 대결'));
         if (item.played) {
           const stars = node('span','arc-badge', '★ ' + item.stars);
           stars.setAttribute('aria-label','최고 별 ' + item.stars + '개');
@@ -138,28 +171,32 @@
   // 링크에서 받은 값은 비교용으로만 표시합니다. 실제 도장과 점수는 게임 종료 시에만 기록합니다.
   function valid(id, points, course) {
     const g = window.TOUR_GAMES[id];
-    return ['rush','stack'].includes(id) && g &&
+    return challenges.has(id) && g && Number.isFinite(g.maxPoints) &&
       Number.isSafeInteger(points) && points > 0 && points <= g.maxPoints &&
-      (id === 'stack' || (Number.isInteger(course) && course >= 0 && course < g.courses));
+      (id !== 'rush' || (Number.isInteger(course) && course >= 0 && course < g.courses));
   }
   function target(id) {
     if (params.get('game') !== id || !/^\d{1,6}$/.test(params.get('beat'))) return null;
     const points = Number(params.get('beat'));
     const course = id === 'rush' && /^\d$/.test(params.get('course')) ? Number(params.get('course')) : undefined;
-    return valid(id,points,course) ? {points,course} : null;
+    const buddy = params.get('buddy');
+    if (buddy !== null && !window.TourBuddies.active(id, {buddy})) return null;
+    return valid(id,points,course) ? {points,course,buddy} : null;
   }
   function addChallenge(box, actions, session, points) {
     const {id, challenge, course} = session;
     if (challenge && points !== null) {
       const diff = points - challenge.points;
-      const outcome = diff === 0 ? '동점!' : diff > 0 ? diff + '점 앞섰어요!' : '동점까지 ' + (-diff) + '점!';
-      box.prepend(node('p','arc-compare','친구 기록 ' + challenge.points.toLocaleString('ko-KR') + '점 · ' + outcome));
+      const format = n => n.toLocaleString('ko-KR') + (window.TOUR_GAMES[id].scoreUnit || '점');
+      const outcome = diff === 0 ? '동점!' : diff > 0 ? format(diff) + ' 앞섰어요!' : '동점까지 ' + format(-diff) + '!';
+      box.prepend(node('p','arc-compare','친구 기록 ' + format(challenge.points) + ' · ' + outcome));
     }
     if (!valid(id,points,course)) return;
     const url = new URL('index.html',location.href);
     url.searchParams.set('game',id);
     url.searchParams.set('beat',points);
     if (id === 'rush') url.searchParams.set('course',course);
+    if (session.buddy) url.searchParams.set('buddy',session.buddy.id);
     const button = node('button','btn arc-copy','내 기록 링크 복사');
     button.type = 'button';
     button.setAttribute('aria-live','polite');

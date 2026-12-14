@@ -7,7 +7,7 @@ const source = fs.readFileSync(require.resolve('../js/game-cashier.js'), 'utf8')
 const num = node => Number(node.textContent.replace(/\D/g, ''));
 const won = n => n.toLocaleString('ko-KR') + '원';
 
-function open(seed, brokenChance = 1) {
+function open(seed, brokenChance = 1, buddy = false) {
   const timers = new Map(), frames = new Map(), nodes = new Map(), results = [], sales = [];
   let serial = 0, now = 0;
   class Element extends EventTarget {
@@ -44,7 +44,7 @@ function open(seed, brokenChance = 1) {
   vm.runInNewContext(source, env);
   const game = env.window.TOUR_GAMES.cashier;
   game.seed = seed; game.brokenChance = brokenChance;
-  const close = game.start(root, { reducedMotion: true, announce() {}, done: result => results.push(result) });
+  const close = game.start(root, { buddy, reducedMotion: true, announce() {}, done: result => results.push(result) });
   const keys = str => {
     for (const ch of str) {
       const key = ch === '+' ? 'Enter' : ch === '-' ? 'Backspace' : ch;
@@ -57,7 +57,7 @@ function open(seed, brokenChance = 1) {
   const idle = () => assert.equal(timers.size + frames.size, 0);
   const start = () => {
     $('.cashier-start').click();
-    assert.equal(left(), 60000);
+    assert.equal(left(), buddy ? 70000 : 60000);
     assert.equal(frames.size, 1);
   };
   const finish = () => {
@@ -151,3 +151,10 @@ for (const [art,w,h] of [['counter',352,200], ['snacks',240,24], ['money',176,30
   assert.deepEqual([data.readUInt32BE(16), data.readUInt32BE(20)], [w,h]);
 }
 console.log('PASS cashier: orders, keyboard, pause, retry, scoring, sales/tips, timer cleanup and pixel sheets.');
+
+{
+  const withHodu = open(1, 0, true);
+  withHodu.start();
+  withHodu.finish();
+  withHodu.close();
+}

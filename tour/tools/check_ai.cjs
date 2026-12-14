@@ -69,7 +69,8 @@ function start(options = {}) {
 const campaigns = [], allGuests = new Set();
 let replay;
 for (let i = 0; i < 10; i++) {
-  const {get, bestAd, stop, results, messages} = start();
+  const buddy = i === 9;
+  const {get, bestAd, stop, results, messages} = start({buddy});
   const guests = new Set(), hinted = i >= 5;
   const product = get('name').textContent;
   if (replay) assert.ok(replay.includes(product));
@@ -78,7 +79,7 @@ for (let i = 0; i < 10; i++) {
   let previousAd;
   for (let round = 0; round < 3; round++) {
     assert.equal(timers.size, 1);
-    assert.equal(timers.values().next().value.delay, 15000);
+    assert.equal(timers.values().next().value.delay, buddy ? 20000 : 15000);
     assert.equal(get('name').textContent, product);
     const guest = get('tag').textContent, wish = get('speech').textContent;
     guests.add(guest);

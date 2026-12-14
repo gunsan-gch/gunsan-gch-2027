@@ -245,11 +245,12 @@
       state.hinted = true;
       hintButton.setAttribute('aria-pressed', 'true');
       hintButton.textContent = '힌트 켜짐';
+      const free = api.buddy && state.hints === 0;
       state.hints++;
-      state.penalty++;
+      if (!free) state.penalty++;
       updateStars();
       render();
-      api.announce('별 하나를 썼어요. ' + names(order.recipe) + ' 순서로 눌러요.');
+      api.announce((free ? '나비가 도와줬어요. ' : '별 하나를 썼어요. ') + names(order.recipe) + ' 순서로 눌러요.');
     }
 
     function serve() {
@@ -335,7 +336,7 @@
       for (const button of Object.values(buttons)) button.disabled = false;
       hintButton.hidden = state.round === 0;
       hintButton.disabled = false;
-      hintButton.textContent = '힌트 −★1';
+      hintButton.textContent = api.buddy && !state.hints ? '나비 힌트 무료' : '힌트 −★1';
       hintButton.setAttribute('aria-pressed', 'false');
       resetButton.disabled = false;
       serveButton.textContent = '음료 내기';

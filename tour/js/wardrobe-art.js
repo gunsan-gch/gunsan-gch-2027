@@ -72,7 +72,31 @@
   ];
   items.push(...collection);
   items.sort((a, b) => a.at - b.at);
+  // 학과 코디는 별 개수와 별도로 학과의 두 핵심 미션 도장으로 엽니다.
+  const departments = [
+    {dept:'cafe', name:'카페비즈과', title:'라테 아티스트', requires:['cafe','bakery'],
+      names:['카라멜 앞치마','라테 컵 가방','커피콩 발자국'], colors:['#743b2e','#dc874b','#ffe3a5','#fff6e5'],
+      front:['.awwaawwa.','wwaaggaaww','wwagwwgaww','.oaggggao.','.oagwwgao.','..aaaaaa..']},
+    {dept:'erp', name:'ERP비즈니스과', title:'물류 매니저', requires:['cashier','logistics'],
+      names:['운영팀 재킷','서류 가방','체크 발자국'], colors:['#14285a','#3061a8','#ffcc58','#eef6fa'],
+      front:['.awwggwwa.','aaawggwaaa','gaaaogawwa','.aaagogaa.','.gggggggg.','..oooooo..']},
+    {dept:'marketing', name:'AI마케팅과', title:'캠퍼스 디렉터', requires:['ai','art'],
+      names:['홍보팀 점퍼','카메라 가방','플래시 발자국'], colors:['#872751','#e95382','#ffc1d8','#fffaf6'],
+      front:['.awwggwwa.','wwaagwaaww','ggaagwaawg','.aaagwaaa.','.oaagwaao.','..gggggg..']},
+    {dept:'fintech', name:'AI핀테크과', title:'정산 전문가', requires:['phishing','reconcile'],
+      names:['민트 후드','금고 가방','코인 발자국'], colors:['#074958','#109b9b','#8cecd8','#fff4bc'],
+      front:['.aggaagga.','gaaggggaag','aaawaaawaa','.aawaawaa.','.aaggggaa.','..oooooo..']}
+  ];
+  for (const group of departments) {
+    const {dept, name, requires, names} = group;
+    group.pieces = ['jacket','back','trail'].map((slot, i) => {
+      const id = dept + '-' + slot;
+      items.push({id, slot, dept, requires, name:names[i], theme:name});
+      return id;
+    });
+  }
   const sets = [
+    ...departments,
     {name:'교정 항공우편', title:'하늘 우체부', pieces:['planepin','mailcat','postmarks']},
     {name:'카페', title:'바리스타 견습생', pieces:['chefhat','baguette','freckles']},
     {name:'예술제', title:'무대 체질', pieces:['ribbontiara','starshades','notes']},
@@ -208,6 +232,10 @@
     if (!side && id !== 'plaster') stamp(pixel, 11, 17, motif, true);
   }
   const trailArt = {
+    'cafe-trail': ['..dd.','.dgyd','dgygd','dygd.','.dd..'],
+    'erp-trail': ['....n','...nb','b.nb.','bnb..','.b...'],
+    'marketing-trail': ['r.p..','..r..','.rwrr','..r..','..p.r'],
+    'fintech-trail': ['.ggg.','gywyg','gywyg','gyyyg','.ddd.'],
     receiptstars: ['ccw.g','twtgy','cwc.g','rwr..','c.c..'],
     postmarks: ['.c.c.','cwdwc','.rrr.','cprwc','.c.c.'],
     petals: ['..pr','.pwp','prp.','.t..'],
@@ -490,6 +518,42 @@
       rear:[8,20,['.....oooooo.....','....o......o....','.oooooooooooooo.','olllllllllllllvo',
         'oooooooggooooooo','ovvwvvvddvvvvwvo','ovwwwvvvvvvvwwwo','ovvvvvvvvvvvvvvo','.oooooooooooooo.']]},
   };
+  // 옆면의 두께와 끈 위치는 통일하고 뒤판 무늬는 학과별로 구분합니다.
+  const emblems = {
+    cafe: ['..w.w...', '.w.w....', '.wwwww..', '.wgggwwo', '.wwwww..', '..www...'],
+    erp: ['oooooooo','gggggggg','ooowwooo','aaaggaaa','aaaooaaa','aaaaaaaa'],
+    marketing: ['wwaaaaag','oooggooo','oogoogoo','oogoogoo','oooggooo','aaaaaaaa'],
+    fintech: ['...gg...','..gwag..','.gaawag.','.gawgag.','..gaag..','...gg...']
+  };
+  for (const group of departments) {
+    const id = group.pieces[1];
+    const [o,a,g,w] = group.colors;
+    carriedColors[id] = o;
+    packFit[id] = {lift:2};
+    patternedBags[id] = {
+      colors:{o,a,g,w},
+      profile:[7,20,['..ooo.','.o..o.','.ooooo','oggggo','oaaaao','oawago','oaaago','oaaaao','.oooo.']],
+      rear:[8,20,['.....oooooo.....','....o......o....','.oooooooooooooo.',
+        ...emblems[group.dept].map(row => 'oaaa' + row + 'aaao'), '.oooooooooooooo.']]
+    };
+  }
+  function jacket(c, id, dir) {
+    const group = departments.find(g => g.pieces[0] === id);
+    if (!group) return;
+    const [o,a,g,w] = group.colors, colors = {o,a,g,w};
+    const side = dir === 'right' || dir === 'left';
+    const pattern = side ? ['.aagw.', 'gaaao.', 'awwaa.', 'agaaa.', 'oaago.', '.ooo..']
+      : dir === 'up' ? ['.agggggga.','gaaaggaaag','aaaawwaaaa','.aagwwgaa.','.aaaaaaaa.','..gggggg..'] : group.front;
+    const penPixel = pen(c);
+    // 기존 본체의 불투명한 픽셀 안에서만 칠해 걸을 때의 외곽선을 보존합니다.
+    c.save();
+    c.globalCompositeOperation = 'source-atop';
+    pattern.forEach((row, dy) => [...row].forEach((key, dx) => {
+      const x = (side ? 13 : 11) + dx;
+      if (colors[key]) penPixel(dir === 'left' ? 31-x : x, 21+dy, 1, 1, colors[key]);
+    }));
+    c.restore();
+  }
   function patternedBag(r,id,dir){
     const bag=patternedBags[id],side=dir==='left'||dir==='right';
     const [x,y,rows]=side?bag.profile:bag.rear;
@@ -673,6 +737,7 @@
     }
     const row={down:0,right:1,up:2,left:3}[dir]??0;
     bc.clearRect(0,0,32,40);bc.imageSmoothingEnabled=false;bc.drawImage(sprite,frame*32,row*40,32,40,0,0,32,40);
+    if (equip.jacket) jacket(bc, equip.jacket, dir);
     // The top of the original head is stationary in all 12 frames. Never bob
     // a hat independently of it. Clear only the crown, above the visible face.
     const cut=crownCut[equip.head]?.[dir];
@@ -704,6 +769,6 @@
     head(c,equip.head,dir);c.restore();
   }
   window.TourCostumes = {
-    items, collection, sets, matchingSet, trailMark, draw, covered:[...covered], crownCut
+    items, collection, departments, sets, matchingSet, trailMark, draw, covered:[...covered], crownCut
   };
 })();

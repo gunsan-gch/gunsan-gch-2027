@@ -836,6 +836,21 @@
       }).join('') +
       '</dl><p class="note">지원 자격·제출서류·세부 일정은 공식 모집요강을 확인해 주세요.</p>';
   }
+  // 두 전형의 원서접수가 끝난 뒤에만 상담 창구를 안내합니다.
+  // 별도 공고 전에는 정원을 잔여 인원으로 계산하거나 접수 중으로 표시하지 않습니다.
+  var admissionWindows = (D.admissionSchedule || []).map(scheduleWindow);
+  var extraPeriod = D.publishDetailedAdmissionSchedule && admissionWindows.length > 0 &&
+    admissionWindows.every(function (w) { return w && now >= w.to; }) &&
+    now < new Date(D.admissionYear + "-03-01T00:00:00+09:00");
+  if (extraPeriod) {
+    $("extra-links").innerHTML =
+      '<a class="btn btn-primary" href="' + tel(D.admissionsPhone) + '">' + icon("phone") + esc(D.admissionsPhone) + '</a>' +
+      (has(D.chatConsultUrl) ? talkLink("카톡 상담", "btn btn-yellow", "admissions") : "") +
+      (has(D.admissionsNoticeUrl) ? extLink(D.admissionsNoticeUrl, "입학 공지사항", "btn btn-outline", "info") :
+        has(D.admissionsPageUrl) ? extLink(D.admissionsPageUrl, "학교 모집요강", "btn btn-outline", "link") : "");
+    $("extra-entry").hidden = $("extra-admission").hidden = false;
+    $("schedule-card").querySelector("h3").textContent = "특별·일반전형 접수 종료";
+  }
   var adm = ['<div class="admission-contact"><h3>' + icon('phone') + '입학 상담</h3>' + phoneLinks() + '</div>'];
   if (has(D.chatConsultUrl)) adm.push(talkLink("카카오톡으로 상담하기", "btn btn-talk btn-block", "admissions"));
   if (has(D.admissionsPageUrl)) adm.push(extLink(D.admissionsPageUrl, '공식 모집요강', 'btn btn-outline btn-block', 'link'));

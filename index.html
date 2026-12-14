@@ -35,7 +35,7 @@
   <link rel="icon" type="image/png" href="assets/img/brand/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/brand/apple-touch-icon.png">
   <!-- ?v= 값: 고칠 때마다 바꾸면 휴대폰에 남은 예전 파일 대신 새 파일을 받습니다 (README 참고) -->
-  <link rel="stylesheet" href="assets/css/style.css?v=20261214-play">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261214-campus2">
   <link rel="preload" as="font" href="assets/fonts/EliceDXNeolli-Medium.otf" type="font/otf" crossorigin>
   <link rel="preload" as="font" href="assets/fonts/CookieRun-Black.otf" type="font/otf" crossorigin>
   <meta name="google-site-verification" content="fG7xD5bb5MYqujUC6RHyJgT8Rwqy-YeOj12afvQpXY4" />
@@ -142,6 +142,9 @@
                (스크립트가 켜지면 site-data.js 기준으로 다시 그립니다. 설명회를 다시 안내하면 설명회 일시·신청 링크로 바뀝니다.) -->
           <!-- 원서 안내 띠: site-data.js 의 admissionSchedule.formUrl 이 있으면 접수 마감 전까지 표시 -->
           <!-- 면접 안내: site-data.js 의 interview 로 그림 (showUntil 이 지나면 숨김) -->
+          <a id="extra-entry" class="extra-entry" href="#admissions" hidden>
+            <span>추가모집 문의</span> 지원 가능한 학과와 일정 확인 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
           <div class="interview-note" id="interview-note" hidden></div>
           <div class="apply-note" id="apply-note" hidden></div>
           <div class="hero-briefing is-consult" id="hero-briefing">
@@ -374,6 +377,14 @@
           <p class="eyebrow">입학 안내</p>
           <h2 class="section-title" id="admissions-title"><span data-bind="admissionYear">2027</span>학년도 신입생 모집</h2>
         </div>
+        <aside class="extra-admission" id="extra-admission" aria-labelledby="extra-title" hidden>
+          <div>
+            <h3 id="extra-title">추가모집이 궁금한가요?</h3>
+            <p>희망 학과를 알려 주시면 지원 가능 여부와 접수 일정, 준비할 서류를 안내해 드려요.</p>
+            <small>아래 표는 특별·일반전형의 모집 정원입니다. 추가모집 인원은 학교 공지에서 확인해 주세요.</small>
+          </div>
+          <div class="extra-links" id="extra-links"></div>
+        </aside>
         <div class="admissions-grid">
           <div class="table-card">
             <h3 class="card-title">모집학과와 인원</h3>
@@ -457,7 +468,7 @@
 
   <script src="assets/js/site-data.js?v=20261126-scene"></script>
   <script src="assets/js/class-route.js?v=20261028a"></script>
-  <script src="assets/js/main.js?v=20261214-play"></script>
+  <script src="assets/js/main.js?v=20261214-campus2"></script>
 <script type="text/javascript" src="//wcs.pstatic.net/wcslog.js"></script>
 <script type="text/javascript">
 if(!wcs_add) var wcs_add = {};

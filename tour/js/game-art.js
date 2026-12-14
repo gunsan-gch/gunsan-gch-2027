@@ -283,7 +283,7 @@
       tip.textContent = advice(drops, counts, target.recipe, score, hinted);
       undo.disabled = clear.disabled = done.disabled = !drops.length;
       hint.disabled = hinted || score === 100;
-      hint.textContent = hinted ? '힌트 사용함' : '조합 힌트 −50점';
+      hint.textContent = hinted ? '힌트 사용함' : api.buddy && !hints ? '보라 힌트 무료' : '조합 힌트 −50점';
       PAINTS.forEach((p, i) => {
         const {button, count} = pots[i], value = counts[p.id] || 0;
         button.disabled = full;
@@ -365,7 +365,7 @@
       hinted = true;
       render();
       (drops.length < MAX_DROPS ? pots[0].button : undo).focus({preventScroll:true});
-      api.announce?.('조합 힌트. '+recipeText(picks[round].recipe)+'. 50점이 줄어요.');
+      api.announce?.('조합 힌트. '+recipeText(picks[round].recipe)+(api.buddy && hints === 1 ? '. 보라가 도와줬어요.' : '. 50점이 줄어요.'));
     });
     done.addEventListener('click', () => {
       if (over || !drops.length) return;
@@ -380,7 +380,7 @@
       const average = Math.round(sum / ROUNDS);
       window.TourFestivalDisplay?.keep('art', scores.map(s => s.color));
       const extra = summary(picture, image, scores, average, hints);
-      const points = Math.max(0, sum*10 - hints*50);
+      const points = Math.max(0, sum*10 - Math.max(0, hints - (api.buddy ? 1 : 0))*50);
       api.done({stars:average >= 90 ? 3 : average >= 70 ? 2 : 1, hints, extra, points});
     });
     root.addEventListener('keydown', event => {

@@ -4,18 +4,20 @@
   const SERVINGS = 12, CENTER = 108, TRAVEL = 68, TOP = 35;
   const clamp = (x, lo, hi) => Math.max(lo, Math.min(x, hi));
   const stars = height => height >= 10 ? 3 : height >= 6 ? 2 : 1;
-  const order = () => ({ used: 0, layers: [], points: 0, combo: 0, longest: 0, perfects: 0 });
+  const order = (assist = false) => ({ assist, used: 0, layers: [], points: 0, combo: 0, longest: 0, perfects: 0 });
 
   // 첫 장은 넓은 접시가 받아 준다. 이후엔 맨 위의 팬케이크가 기준점이다.
   function target(s) {
     const n = s.layers.length;
     return {
       x: s.layers.at(-1)?.x ?? CENTER, y: 193 - n * 11,
-      reach: n ? 36 - n : TRAVEL, center: 12 - Math.floor(n / 3)
+      reach: n ? Math.max(20, 36 - 2*n) : TRAVEL, center: (s.assist ? 15 : 12) - Math.floor(n / 3)
     };
   }
+  // 같은 순서로 완급을 바꿔 별을 보고 맞추게 합니다. 다시 해도 같은 순서예요.
+  const tempo = [1, 1, 1, 1.24, .67, .8, 1.35, .95, 1.28, .7, .8, 1.18];
   function glide(s, ms) {
-    const speed = 80 + s.layers.length * 10;
+    const speed = (80 + s.layers.length * 10) * (tempo[s.used] || 1);
     const path = ms * speed / 1000 % (TRAVEL * 4);
     return CENTER + (s.used % 2 ? 1 : -1) * (Math.abs(path - TRAVEL * 2) - TRAVEL);
   }
@@ -68,7 +70,7 @@
   }
 
   function start(container, api) {
-    const s=order();
+    const s=order(!!api.buddy);
     container.innerHTML = `
       <section class="stack-game" aria-label="팬케이크 열두 장 쌓기">
         <div class="stack-hud">
@@ -78,7 +80,7 @@
         </div>
         <button type="button" class="stack-drop" aria-label="팬케이크 내려놓기" aria-describedby="stack-hint">
           <canvas width="432" height="464" aria-hidden="true"></canvas>
-          <span class="stack-tip" id="stack-hint">별 위를 지날 때 화면을 톡!</span>
+          <span class="stack-tip" id="stack-hint">별 위에서 톡! 4장째부터 속도 변화</span>
           <span class="stack-key">내려놓기 <kbd>Space</kbd></span>
         </button>
         <div class="stack-rules">
@@ -263,7 +265,7 @@
     },options);
     paint();
     button.focus({preventScroll:true});
-    api.announce('별 위를 지날 때 화면을 누르거나 스페이스바를 눌러요. 열두 장으로 열 층을 쌓으면 별 세 개예요.');
+    api.announce('별 위를 지날 때 화면을 누르거나 스페이스바를 눌러요. 네 장째부터 속도가 달라져요. 열두 장으로 열 층을 쌓으면 별 세 개예요.');
     raf=requestAnimationFrame(tick);
     return () => {phase='done';cancelAnimationFrame(raf);events.abort();};
   }

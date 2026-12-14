@@ -87,7 +87,9 @@ async function flows(browser) {
     }
     for (const [q, good] of [['rush&beat=480&course=1', true],['rush&beat=1261&course=0',false],
       ['rush&beat=110&course=99',false],['rush&beat=300',false],['stack&beat=0',false],
-      ['stack&beat=100ab',false],['stack&beat=3780',true]]) {
+      ['stack&beat=100ab',false],['stack&beat=3780',true],
+      ['phishing&beat=44000&buddy=kkamang',true],['ai&beat=3000&buddy=hodu',false],
+      ['art&beat=3000',true],['cafe&beat=1250&buddy=nabi',true]]) {
       await visit('?game='+q);
       await only(p,'#game[open]');
       assert.equal((await p.locator('#game-room').textContent()).includes('친구 기록'), good,q);

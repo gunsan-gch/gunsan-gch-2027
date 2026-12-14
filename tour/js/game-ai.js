@@ -65,7 +65,6 @@
   ];
 
   const LIKES = [1200, 540, 180];
-  const SECONDS = 15;
   const SPEED_BONUS = 0.5;
   const COMBO_BONUS = 300;
   const number = n => n.toLocaleString('ko-KR');
@@ -107,6 +106,7 @@
   }
 
   function start(container, api) {
+    const SECONDS = api.buddy ? 20 : 15;
     const state = { round:0, hinted:false, locked:false, stars:0, hints:0, likes:0, combo:0,
       reading:Boolean(api.direct), calm:false, deadline:0, over:false };
     const product = drawProduct();

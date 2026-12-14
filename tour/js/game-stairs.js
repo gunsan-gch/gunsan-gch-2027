@@ -4,8 +4,8 @@
   const IMG = 'img/games/stairs/';
   const R = window.TourStairsRules;
   const BEST_KEY = 'gch-tour-stairs-best';
-  const readBest = () => { try { return Math.max(0, Math.min(R.GOAL, Number(localStorage.getItem(BEST_KEY)) || 0)); } catch { return 0; } };
-  document.addEventListener('tour:stamps-reset', () => { try { localStorage.removeItem(BEST_KEY); } catch {} });
+  const readBest = () => { try { return Math.max(0, Math.min(R.GOAL, Number((window.TourStorage || localStorage).getItem(BEST_KEY)) || 0)); } catch { return 0; } };
+  document.addEventListener('tour:stamps-reset', () => { try { (window.TourStorage || localStorage).removeItem(BEST_KEY); } catch {} });
   function start(container, api) {
     let engine = null, raf = 0, last = 0, ended = false, disposed = false, hopAt = -Infinity;
     let previousStep = 0, best = readBest(), lastFloor = 1;
@@ -36,7 +36,7 @@
     }
     // Same wardrobe renderer and current outfit as the map. A snapshot per attempt avoids changing mid-hop.
     let outfit = {};
-    function getOutfit() { try { const saved = JSON.parse(localStorage.getItem('gch-tour-addons-v1') || '{}'); return saved.equip || {}; } catch { return {}; } }
+    function getOutfit() { try { const saved = JSON.parse((window.TourStorage || localStorage).getItem('gch-tour-addons-v1') || '{}'); return saved.equip || {}; } catch { return {}; } }
     const dressed = document.createElement('canvas'); dressed.width = 48; dressed.height = 52;
     function drawImage(name, x, y, w, h) {
       const image = images[name];
@@ -120,7 +120,7 @@
         overlay.hidden=false;overlay.innerHTML='<span class="stairs-kicker">PRACTICE CLEAR</span><h3>연습 성공!</h3><p>이제 꿈다락까지 올라가 볼까?</p><button type="button" class="btn btn-primary stairs-start">실전 시작</button>';
         $('.stairs-start').focus();api.announce('연습 성공. 실전 시작 버튼을 눌러요.');return;
       }
-      best=Math.max(best,s.steps);try{localStorage.setItem(BEST_KEY,String(best));}catch{}
+      best=Math.max(best,s.steps);try{(window.TourStorage || localStorage).setItem(BEST_KEY,String(best));}catch{}
       const extra=document.createElement('div');extra.className='stairs-summary';
       const image=document.createElement('img');image.src=s.reason==='goal'?IMG+'goal-attic.png':MINJU;image.width=80;image.height=80;image.alt='';
       const title=document.createElement('h3');title.textContent=s.reason==='goal'?'꿈다락 도착! 민주 선배와 하이파이브!':s.reason==='time'?'잠깐 숨 고르고, 다시 도전!':'앗, 계단은 반대쪽이었어!';

@@ -85,7 +85,7 @@
   };
 
   function readRepeat() {
-    try { return localStorage.getItem(DONE_KEY) === '1' ? 'yes' : 'no'; }
+    try { return (window.TourStorage || localStorage).getItem(DONE_KEY) === '1' ? 'yes' : 'no'; }
     catch (e) { return 'no'; }
   }
 
@@ -252,8 +252,8 @@
         quiz_version: 'v2', leader_count: result.leaders.length
       }, ['TourCareer', 'Result_' + dept]);
       try {
-        localStorage.setItem(DONE_KEY, '1');
-        localStorage.setItem(PICK_KEY, dept);
+        (window.TourStorage || localStorage).setItem(DONE_KEY, '1');
+        (window.TourStorage || localStorage).setItem(PICK_KEY, dept);
       } catch (e) { /* 기기에 저장할 수 없어도 추천과 부스 체험을 이어갑니다. */ }
       const extra = summary(dept, result, api);
       api.done({ stars: 3, hints: 0, extra });

@@ -55,8 +55,9 @@
   const params = new URLSearchParams(location.search);
   let seen = false;
   try { seen = sessionStorage.getItem(SEEN) === '1'; } catch (e) { /* 저장 막힘 */ }
-  if (params.has('game') || params.has('room') || params.get('invite') === '1' || params.get('arcade') === '1' || /^#(?:floor-)?(?:outdoor|[1-5])$/.test(window.tourAddonHost?.initialHash ?? location.hash)) return;
-  if (seen && params.get('view') !== '2d') return;
+  const floorLink = /^#(?:floor-)?(?:outdoor|[1-5])$/.test(window.tourAddonHost?.initialHash ?? location.hash);
+  const skipCover = params.has('game') || params.has('room') || params.get('invite') === '1' ||
+    params.get('arcade') === '1' || (params.get('view') !== '2d' && (floorLink || seen));
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const stage = dialog.querySelector('.cover-stage');
@@ -64,7 +65,7 @@
   hint.textContent = '학교 전경을 불러오고 있어요';
   const reset = dialog.querySelector('.cover-reset');
   // 군산 시각·날씨에 맞춘 하늘 (js/cover-sky.js). 없거나 실패해도 3D는 그대로
-  const sky = window.TourCoverSky?.start(stage, { reduced }) || null;
+  const sky = skipCover ? null : window.TourCoverSky?.start(stage, { reduced }) || null;
 
   // 치즈 인사 영상: 버튼을 눌렀을 때만 3D 위에 덮어 재생, 끝나거나 「닫기」로 3D로 돌아옴
   let video = null;
@@ -107,7 +108,7 @@
 
   // 숨은 고양이 찾기
   let found = [];
-  try { found = [...new Set(JSON.parse(localStorage.getItem(CAT_KEY) || '[]').filter(id => CATS.some(c => c.id === id)))]; } catch (e) { found = []; }
+  try { found = [...new Set(JSON.parse((window.TourStorage || localStorage).getItem(CAT_KEY) || '[]').filter(id => CATS.some(c => c.id === id)))]; } catch (e) { found = []; }
   const counter = dialog.querySelector('.cover-cats');
   const showCount = () => { counter.querySelector('b').textContent = found.length; counter.classList.toggle('is-done', found.length === CATS.length); };
   showCount();
@@ -149,6 +150,14 @@
     const text = document.createElement('p'); text.className = 'cover-card-text';
     text.innerHTML = '<strong></strong> · <span></span>';
     text.querySelector('strong').textContent = cat.name; text.querySelector('span').textContent = cat.line;
+    const friend = window.TourBuddies?.friends.find(f => f.id === cat.id);
+    if (friend) {
+      const skill = document.createElement('span');
+      skill.className = 'campus-skill';
+      skill.textContent = window.TOUR_GAMES[friend.game].title + ' · ' + friend.skill;
+      text.append(skill);
+    }
+    if (window.TourStorage?.temporary) text.append(' ' + window.TourStorage.notice);
     const keep = button(all ? '닫기' : `계속 찾기 (${found.length}/${CATS.length})`, closeCard, !all);
     box.append(head, img, text, all ? actions(button('도감 보기', openDex), button('완주 포토카드 받기', openPostcards, true), keep)
       : actions(button('도감 보기', openDex), keep));
@@ -209,7 +218,7 @@
     const isNew = !found.includes(cat.id);
     if (isNew) {
       found.push(cat.id);
-      try { localStorage.setItem(CAT_KEY, JSON.stringify(found)); } catch (e) { /* 저장 막힘 */ }
+      try { (window.TourStorage || localStorage).setItem(CAT_KEY, JSON.stringify(found)); } catch (e) { /* 저장 막힘 */ }
       showCount();
       if (viewer) addCatTag(viewer, cat);
       if (window.tourTrack) window.tourTrack('tour_cover_cat', { cat: cat.id, found: found.length, view_mode: viewer ? '3d' : '2d' }, ['TourCover', 'Cat']);
@@ -394,6 +403,14 @@
     if (window.tourTrack) window.tourTrack('tour_cover_start', {}, ['TourCover', 'Start']);
     document.getElementById('tour-map')?.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
   });
+  window.TourCatHunt = () => {
+    if (document.querySelector('dialog[open]')) return;
+    document.body.classList.add('cover-open');
+    dialog.showModal();
+    usePoster();
+    counter.focus();
+  };
+  if (skipCover) return;
   document.body.classList.add('cover-open');
   dialog.showModal();
   loadViewer();

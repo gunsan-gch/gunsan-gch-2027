@@ -2136,3 +2136,26 @@ p, li, dd { word-break: keep-all; text-wrap: pretty; }
 }
 @media (prefers-reduced-motion: reduce) { .hero-tour:hover > img { scale: none; } }
 @media print { .hero-play, .hero-quiz, .dept-invite, .dept-play { display: none !important; } }
+
+/* 정시 접수 종료 후 추가모집 문의 */
+.extra-entry:not([hidden]) {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; max-width: 100%;
+  font-weight: 700; font-size: clamp(.8rem, 2.7vw, .98rem); color: var(--navy);
+  word-break: keep-all; line-height: 1.4; min-height: 44px;
+}
+.extra-entry span { background: var(--yellow); padding: 5px 10px; border-radius: 7px; flex-shrink: 0; }
+.extra-entry .icon { flex: none; width: 17px; }
+.extra-entry:hover { text-decoration: underline; text-underline-offset: 4px; }
+.extra-admission:not([hidden]) { display: flex; gap: 18px; align-items: center; justify-content: space-between;
+  padding: clamp(16px, 3vw, 28px); background: #fff9e8; border: 1px solid #ecd99c;
+  margin-bottom: 22px; border-radius: 18px; color: #14285a; word-break: keep-all; }
+.extra-admission h3 { font-size: 1.3rem; margin: 0; }
+.extra-admission p { margin: 6px 0; }
+.extra-admission small { color: #535c73; line-height: 1.5; display: block; }
+.extra-links { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.extra-links .btn { min-height: 44px; white-space: nowrap; padding: 9px 14px; }
+@media (max-width: 880px) {
+  .extra-admission:not([hidden]) { flex-direction: column; align-items: stretch; }
+  .extra-links { justify-content: flex-start; }
+  .extra-links .btn { flex: 1 1 auto; }
+}

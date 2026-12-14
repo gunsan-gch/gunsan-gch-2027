@@ -100,7 +100,7 @@ window.tourGame = (() => {
 
   function readStamps() {
     try {
-      const stamps = JSON.parse(localStorage.getItem(STAMP_KEY) || '{}');
+      const stamps = JSON.parse((window.TourStorage || localStorage).getItem(STAMP_KEY) || '{}');
       if (!stamps || typeof stamps !== 'object' || Array.isArray(stamps)) return {};
       return Object.fromEntries(Object.entries(stamps).filter(([, value]) => value && typeof value === 'object').map(([id, value]) =>
         [id, { ...value, stars: window.TourStarProgress.normalizeStars(value.stars, GAMES[id]?.maxStars || 3) }]));
@@ -113,7 +113,7 @@ window.tourGame = (() => {
     const previous = stamps[id];
     const previousScore = window.TourStarProgress.pointsOrNull(previous?.bestScore);
     stamps[id] = window.TourStarProgress.stampRecord(previous, stars, max || 3, points, today());
-    try { localStorage.setItem(STAMP_KEY, JSON.stringify(stamps)); } catch (e) { /* 저장 못 해도 게임은 계속 */ }
+    try { (window.TourStorage || localStorage).setItem(STAMP_KEY, JSON.stringify(stamps)); } catch (e) { /* 저장 못 해도 게임은 계속 */ }
     return { best: stamps[id], previousScore };
   }
 
@@ -149,8 +149,12 @@ window.tourGame = (() => {
     opener = from;
     current = { id, game, roomName, source, direct, cleanup: null, finished: false, modes: new Set() };
     current.challenge = source === 'link' ? window.TourArcade?.target(id) : challenge;
+    current.buddy = window.TourBuddies?.active(id, current.challenge);
     titleEl.textContent = game.title;
-    roomEl.textContent = current.challenge ? roomName + ' · 친구 기록 ' + current.challenge.points.toLocaleString('ko-KR') + '점' : roomName;
+    const versus = current.challenge && '친구 기록 ' + current.challenge.points.toLocaleString('ko-KR') + (game.scoreUnit || '점');
+    const helper = current.buddy && current.buddy.name + ' · ' + current.buddy.skill;
+    roomEl.classList.toggle('has-challenge', !!(versus || helper));
+    roomEl.textContent = [versus || (!helper && roomName), helper].filter(Boolean).join(' · ');
     storyLine(id);
     dialog.classList.remove('is-result');
     body.replaceChildren();
@@ -249,6 +253,7 @@ window.tourGame = (() => {
         source: session.source,
         direct: session.direct,
         course: session.challenge?.course,
+        buddy: session.buddy,
         engage: mode => engage(session, mode),
         playDept(dept) {
           if (session !== current || session.transitioning || !session.finished) return;
@@ -415,10 +420,8 @@ window.tourGame = (() => {
       });
       actions.append(go);
     }
-    if (isArcade) {
-      retry.classList.add('btn-primary');
-      window.TourArcade?.addChallenge(box, actions, session, points);
-    }
+    if (isArcade) retry.classList.add('btn-primary');
+    window.TourArcade?.addChallenge(box, actions, session, points);
     if (nextId && GAMES[nextId]) {
       const next = document.createElement('button');
       next.type = 'button';
@@ -506,6 +509,20 @@ window.tourGame = (() => {
       });
       box.append(more);
     }
+    if (game.dept || id === 'career') {
+      const advice = document.createElement('a');
+      advice.className = 'campus-admission';
+      advice.href = '../index.html#admissions';
+      advice.textContent = '모집요강과 입학 상담 보기 →';
+      box.append(advice);
+    }
+    if (window.TourStorage?.temporary) {
+      const note = document.createElement('p');
+      note.className = 'campus-notice';
+      note.setAttribute('role', 'status');
+      note.textContent = window.TourStorage.notice;
+      box.append(note);
+    }
     body.append(box);
     body.scrollTop = 0;
     checkAllStamps(count);
@@ -578,20 +595,20 @@ window.tourGame = (() => {
   const CLASSIC = 'paperplane career cashier logistics typing rain ai art press goods phishing reconcile cafe bakery tea booths curling target badminton melody bookshop stairs interview'.split(' ');
   function legacyReward() {
     try {
-      const saved = localStorage.getItem(LEGACY);
+      const saved = (window.TourStorage || localStorage).getItem(LEGACY);
       if (saved !== null) return saved;
       const records = readStamps();
-      const prior = localStorage.getItem(PRE_CLOSING);
+      const prior = (window.TourStorage || localStorage).getItem(PRE_CLOSING);
       let reward = prior === 'master' || prior === 'loop' ? prior : 'none';
       const previous = records.closing ? [...CLASSIC, 'closing'] : CLASSIC;
       if ((records.closing || prior === null) && previous.every(id => records[id])) {
         if (reward !== 'master') reward = 'loop';
         let cats = [];
-        try { cats = JSON.parse(localStorage.getItem('gch-tour-cats') || '[]'); } catch {}
+        try { cats = JSON.parse((window.TourStorage || localStorage).getItem('gch-tour-cats') || '[]'); } catch {}
         if (previous.every(id => records[id].stars === 3) && Array.isArray(cats) &&
             ['cheese','danpung','kkamang','eunbyeol','bora','hodu','nabi'].every(id => cats.includes(id))) reward = 'master';
       }
-      try { localStorage.setItem(LEGACY, reward); } catch {}
+      try { (window.TourStorage || localStorage).setItem(LEGACY, reward); } catch {}
       return reward;
     } catch { return 'none'; }
   }
@@ -662,7 +679,7 @@ window.tourGame = (() => {
   /** 「내 취향 찾기」에서 추천받은 학과 (erp·marketing·fintech·cafe 중 하나, 없으면 null) */
   function storyPick() {
     try {
-      const pick = localStorage.getItem('gch-tour-story-pick');
+      const pick = (window.TourStorage || localStorage).getItem('gch-tour-story-pick');
       return window.TOUR_FESTIVAL?.depts?.[pick] ? pick : null;
     } catch (e) { return null; }
   }
@@ -823,7 +840,10 @@ window.tourGame = (() => {
       head.append(name, badge);
       const job = document.createElement('p');
       job.textContent = `${dept.booth} · ${dept.job}`;
-      card.append(head, job, grid(booth.main));
+      const prize = document.createElement('p');
+      prize.className = 'campus-prize';
+      prize.textContent = done ? '전용 의상·가방·발자국 획득! 옷장에서 입어 보세요.' : '두 미션을 마치면 전용 의상·가방·발자국을 받아요.';
+      card.append(head, job, grid(booth.main), prize);
       const work = window.TourFestivalDisplay?.render(booth.dept, stamps);
       if (work) card.append(work);
       if (done) {
@@ -915,6 +935,7 @@ window.tourGame = (() => {
     summary.textContent = story && !story.opened
       ? `예술제 준비 ${story.got}/${story.total} · ★ ${score.stars}/${score.maxStars}`
       : `도장 ${got}/${total} · ★ ${score.stars}/${score.maxStars}`;
+    if (window.TourStorage?.temporary) summary.textContent += ' · ' + window.TourStorage.notice;
     let meter = document.getElementById('stamps-progress');
     if (!meter) {
       meter = document.createElement('progress');
@@ -967,11 +988,11 @@ window.tourGame = (() => {
     document.getElementById('stamps-reset-confirm')?.addEventListener('click', () => {
       // 도장·별만 초기화. 커리어존 재참여 표시와 브라우저당 1회 완료 집계는 유지합니다.
       try {
-        localStorage.removeItem(STAMP_KEY);
-        localStorage.removeItem(PRE_CLOSING);
-        localStorage.removeItem(LEGACY);
-        localStorage.removeItem('gch-tour-story-pick');   // 예술제 추천 부스도 처음부터
-        if (localStorage.getItem(STAMP_KEY) !== null) throw new Error('Stamp reset failed');
+        (window.TourStorage || localStorage).removeItem(STAMP_KEY);
+        (window.TourStorage || localStorage).removeItem(PRE_CLOSING);
+        (window.TourStorage || localStorage).removeItem(LEGACY);
+        (window.TourStorage || localStorage).removeItem('gch-tour-story-pick');   // 예술제 추천 부스도 처음부터
+        if ((window.TourStorage || localStorage).getItem(STAMP_KEY) !== null) throw new Error('Stamp reset failed');
       } catch (e) {
         resetStatus.textContent = '기록을 지우지 못했어요. 브라우저 저장 설정을 확인한 뒤 다시 시도해 주세요.';
         return;
@@ -979,7 +1000,7 @@ window.tourGame = (() => {
       document.dispatchEvent(new CustomEvent('tour:stamps-reset'));
       closeResetPrompt();
       renderBoard();
-      resetStatus.textContent = '도장과 별 기록을 모두 초기화했어요. 다시 도전해 보세요!';
+      resetStatus.textContent = window.TourStorage?.temporary ? '이 창의 도장과 별 기록을 초기화했어요.' : '도장과 별 기록을 모두 초기화했어요. 다시 도전해 보세요!';
       document.getElementById('stamps-close').focus({ preventScroll: true });
     });
     // 게임 창을 닫을 때마다 숫자 맞추기 (도장 저장 뒤)

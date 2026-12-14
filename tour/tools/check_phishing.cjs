@@ -6,7 +6,7 @@ const {join} = require('node:path');
 const {runInNewContext} = require('node:vm');
 const source = readFileSync(join(__dirname, '../js/game-phishing.js'), 'utf8');
 
-function session(order, rushChance = 0) {
+function session(order, rushChance = 0, buddy = false) {
   let now = 0;
   const timers = new Map(), frames = new Set(), results = [], controls = new Map();
   const document = new EventTarget();
@@ -40,7 +40,7 @@ function session(order, rushChance = 0) {
   game.pickOrder = order;
   game.rushChance = rushChance;
   const root = new Element(), get = name => root.querySelector('.phishing-' + name);
-  const stop = game.start(root, {announce() {}, done: result => results.push(result), reducedMotion: true});
+  const stop = game.start(root, {buddy, announce() {}, done: result => results.push(result), reducedMotion: true});
   const key = (key, repeat = false) => {
     const event = Object.assign(new Event('keydown', {cancelable:true}), {key, repeat});
     document.dispatchEvent(event);
@@ -69,7 +69,8 @@ function session(order, rushChance = 0) {
 const order = ['mom-dinner', 'teacher-kit', 'mom-gift', 'parcel-link',
   'ticket-fee', 'friend-code', 'used-payment', 'class-time'];
 for (let correct = 0; correct <= order.length; correct++) {
-  const {game, get, key, timers, frames, results, stop} = session(order);
+  const buddy = correct === 4;
+  const {game, get, key, timers, frames, results, stop} = session(order,0,buddy);
   for (const [index, id] of order.entries()) {
     const message = game.messages.find(m => m.id === id);
     if (index === 2) {
@@ -77,7 +78,7 @@ for (let correct = 0; correct <= order.length; correct++) {
       assert.equal(get('open').hidden, false);
       get('open').click();
     }
-    assert.deepEqual([...timers.values()], [index === 2 ? 4000 : 8000]);
+    assert.deepEqual([...timers.values()], [(index === 2 ? 4000 : 8000) + (buddy ? 2000 : 0)]);
     const answer = index < correct ? message.scam : !message.scam;
     assert.equal(key('1', true), false);
     assert(key(answer ? 'ArrowRight' : 'ArrowLeft'));

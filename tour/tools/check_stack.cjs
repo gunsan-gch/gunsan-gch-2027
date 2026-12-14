@@ -10,6 +10,12 @@ assert.equal(SERVINGS,12);
 assert.equal(maxPoints,3780);
 assert.deepEqual([1,5,6,9,10,12].map(stars), [1,1,2,2,3,3]);
 for(let x=40;x<=176;x++) assert(aim(order(),x).hit, 'the first tap always lands');
+assert.equal(target(order(true)).center, target(order()).center + 3);
+for (let interval=300;interval<=900;interval+=10) {
+  const regular=order();
+  for (let k=0;k<SERVINGS;k++) land(regular,aim(regular,glide(regular,interval)));
+  assert(stars(regular.layers.length)<3, 'fixed timing should not earn three stars at '+interval);
+}
 const centered = order();
 for(let i=0;i<SERVINGS;i++) {
   const {x,y,center,reach}=target(centered);

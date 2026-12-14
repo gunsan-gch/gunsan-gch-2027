@@ -36,10 +36,10 @@ const ctx = {
 };
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/game-art.js'), 'utf8'), ctx);
 const game = ctx.window.TOUR_GAMES.art;
-function start() {
+function start(buddy=false) {
   const body = new Node(), results = [], messages = [], cues = [];
   const get = id => body.querySelector('.art-'+id);
-  const stop = game.start(body, { direct:true, reducedMotion:true,
+  const stop = game.start(body, { buddy, direct:true, reducedMotion:true,
     announce: message => messages.push(message), cue: name => cues.push(name), done: result => results.push(result)
   });
   const key = (key,repeat=false) => get('game').listeners.keydown({key,repeat,preventDefault(){}});
@@ -57,7 +57,8 @@ const targets = {
 for (const hints of [false,true]) {
   const seen = new Set();
   for (let replay=0;replay<3;replay++) {
-    const {get, stop, paints, key, results, messages, cues} = start();
+    const buddy = replay === 2;
+    const {get, stop, paints, key, results, messages, cues} = start(buddy);
     const colors = [];
     for (let round=0;round<3;round++) {
       assert.equal(get('round').textContent, (round+1)+' / 3');
@@ -90,7 +91,7 @@ for (const hints of [false,true]) {
     get('done').click();
     assert.equal(results.length,1);
     assert.equal(game.maxPoints,3000);
-    assert.equal(results[0].points,hints ? 2850 : 3000);
+    assert.equal(results[0].points,hints ? (buddy ? 2900 : 2850) : 3000);
     assert.equal(results[0].hints,hints ? 3 : 0);
     assert.equal(results[0].stars,3);
     assert.deepEqual(posters.at(-1),colors);

@@ -75,8 +75,6 @@
     ], explain: '이용한 도서관의 반납 안내이며 돈이나 개인정보 요구가 없어요.', oops: '책이 집에 가고 싶대요 📖' }
   ];
   const START_MONEY = 30000;
-  const SECONDS_PER_MESSAGE = 8;
-  const RUSH_SECONDS = 4;
   const RUSH_CHANCE = 0.15;
   const REWARD = { scam: 3000, real: 1000, fooled: -8000, doubted: -1000, clue: 2000, combo: 1000 };
   // 사기 5통의 단서까지 적중, 진짜 3통, 3콤보 이상 6번, 사기 문자 한 번 보상 2배.
@@ -110,6 +108,8 @@
   }
 
   function start(container, api) {
+    const SECONDS_PER_MESSAGE = api.buddy ? 10 : 8;
+    const RUSH_SECONDS = api.buddy ? 6 : 4;
     const game = window.TOUR_GAMES.phishing;
     const messages = pickMessages(game);
     const state = { phase: 'intro', index: 0, money: START_MONEY, correct: 0, clues: 0,
@@ -125,7 +125,7 @@
         <div class="phi-brief">
           <span class="phi-tag">AI핀테크과 · 문자 판별 연습</span>
           <h3>용돈 30,000원을 지켜라!</h3>
-          <p>치즈와 함께 문자 8통의 <b>진짜</b>와 <b>사기</b>를 가려요.<br>기본 <b>8초</b>, 보상 2배 문자는 <b>4초</b>예요.</p>
+          <p>치즈와 함께 문자 8통의 <b>진짜</b>와 <b>사기</b>를 가려요.<br>기본 <b>${SECONDS_PER_MESSAGE}초</b>, 보상 2배 문자는 <b>${RUSH_SECONDS}초</b>예요.</p>
           <p>사기를 잡으면 수상한 문장을 눌러 보세요.<br>단서 보너스 <strong>+2,000원</strong>이 기다려요.</p>
           <button type="button" class="btn btn-primary phishing-start">수사 시작</button>
           <small>${api.bestScore == null ? '3콤보부터 추가 보상 · 7통 맞히면 별 3개' : '내 최고 기록 ' + number(api.bestScore) + '원'}</small>
@@ -156,7 +156,7 @@
               <div class="phishing-feedback"></div>
             </div>
           </div>
-          <button type="button" class="btn btn-primary phishing-open" hidden>문자 열기 · 4초 시작</button>
+          <button type="button" class="btn btn-primary phishing-open" hidden>문자 열기 · ${RUSH_SECONDS}초 시작</button>
           <div class="phishing-choices" hidden>
             <button type="button" class="phishing-real" aria-keyshortcuts="ArrowLeft 1"><b>진짜</b><span class="phi-keys" aria-hidden="true">← / 1</span></button>
             <button type="button" class="phishing-scam" aria-keyshortcuts="ArrowRight 2"><b>사기</b><span class="phi-keys" aria-hidden="true">→ / 2</span></button>
@@ -361,7 +361,7 @@
       container.scrollTop = 0;
       open.hidden = !state.rush;
       if (state.rush) {
-        coach('search', '연속 도착! 4초 도전', '문자를 열고 4초 안에 맞히면 보상이 2배예요.');
+        coach('search', `연속 도착! ${RUSH_SECONDS}초 도전`, `문자를 열고 ${RUSH_SECONDS}초 안에 맞히면 보상이 2배예요.`);
         focus(open);
       } else readMessage();
     }

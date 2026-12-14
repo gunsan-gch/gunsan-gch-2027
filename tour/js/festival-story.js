@@ -160,7 +160,7 @@
     const title = dialog.querySelector('h2');
     title.tabIndex = -1;
     title.focus({ preventScroll: true });
-    try { localStorage.setItem(SEEN, '1'); } catch (e) { /* 저장 막힘 */ }
+    try { (window.TourStorage || localStorage).setItem(SEEN, '1'); } catch (e) { /* 저장 막힘 */ }
     track('tour_story_invite', 'Invite');
     window.TourFestivalReach?.('invite');
     shown.clear();
@@ -188,9 +188,10 @@
   window.TourFestivalInvite = { open };
   document.getElementById('choose-booth')?.addEventListener('click', open);
 
-  if (params.has('game') || params.has('room') || params.get('arcade') === '1' || /^#(?:floor-)?(?:outdoor|[1-5])$/.test(window.tourAddonHost?.initialHash ?? location.hash)) return;
+  const floorLink = /^#(?:floor-)?(?:outdoor|[1-5])$/.test(window.tourAddonHost?.initialHash ?? location.hash);
+  if (params.has('game') || params.has('room') || params.get('arcade') === '1' || (!linked && floorLink)) return;
   let seen = false;
-  try { seen = localStorage.getItem(SEEN) === '1'; } catch (e) { /* 저장이 막혀도 첫 체험은 선택 가능 */ }
+  try { seen = (window.TourStorage || localStorage).getItem(SEEN) === '1'; } catch (e) { /* 저장이 막혀도 첫 체험은 선택 가능 */ }
   // ?invite=1 링크는 기존 방문 기록과 관계없이 초대장으로 바로 연결합니다.
   if (seen && !linked) return;
   // 첫 화면(ai-cover.js)은 이 파일보다 늦게 열리므로, 문서가 준비된 뒤에 첫 화면이 열려 있는지 봅니다.
@@ -219,7 +220,7 @@
   const CH_KEY = 'gch-tour-story-chapters';
   const ORDER = ['invite', 'first_mission', 'booth_pick', 'badge_1', 'badge_2', 'badge_3', 'badge_4', 'opening', 'complete'];
   const stamps = () => window.tourGame?.stamps() || {};
-  const pick = () => { try { return localStorage.getItem('gch-tour-story-pick'); } catch (e) { return null; } };
+  const pick = () => { try { return (window.TourStorage || localStorage).getItem('gch-tour-story-pick'); } catch (e) { return null; } };
 
   function reach(chapter) {
     let seen = [];
@@ -283,15 +284,16 @@
   const SHOWN = 'gch-tour-story-ending-seen';
   const level = p => p?.completed ? 3 : p?.opened ? 2 : p?.preview ? 1 : 0;
   let lastShown = 0;
-  try { lastShown = Number(localStorage.getItem(SHOWN)) || 0; } catch (e) { /* 이번 방문에서만 기억 */ }
+  try { lastShown = Number((window.TourStorage || localStorage).getItem(SHOWN)) || 0; } catch (e) { /* 이번 방문에서만 기억 */ }
   function open() {
     const progress = window.tourGame?.festivalProgress();
     const next = level(progress);
     if (!next || dialog.open || document.querySelector('dialog[open]')) return;
+    pending = false;
     render(progress);
     dialog.showModal();
     lastShown = next;
-    try { localStorage.setItem(SHOWN, String(next)); } catch (e) { /* 이번 방문에서만 기억 */ }
+    try { (window.TourStorage || localStorage).setItem(SHOWN, String(next)); } catch (e) { /* 이번 방문에서만 기억 */ }
     dialog.querySelector('.ending-dept').focus({ preventScroll: true });
     const stage = ['','preview','opening','complete'][next];
     window.tourTrack?.('tour_story_ending', { stage }, ['TourStory', 'Ending']);
@@ -306,6 +308,18 @@
   dialog.querySelector('.ending-dept').addEventListener('click', () => window.tourTrack?.('tour_story_ending_cta', { cta: 'dept', transport_type: 'beacon' }, ['TourStory', 'EndingDept']));
 
   // 미리보기 후 배지를 채워도 새 개막·완주 장면을 한 번씩 볼 수 있습니다.
+  // 결과에서 다시 하기, 오락실, 옷장으로 이어져도 마지막 창이 닫힐 때까지 기다립니다.
+  let pending = false;
+  function presentWhenFree() {
+    if (!pending) return;
+    const modal = document.querySelector('dialog[open]');
+    if (modal) {
+      modal.addEventListener('close', () => setTimeout(presentWhenFree, 200), { once: true });
+      return;
+    }
+    pending = false;
+    if (level(window.tourGame?.festivalProgress()) > lastShown) open();
+  }
   const gameDialog = document.getElementById('game');
   document.addEventListener('tour:game-result', e => {
     const progress = window.tourGame?.festivalProgress();
@@ -314,14 +328,14 @@
     const id = e.detail?.id;
     if (id !== story.finale.id && !story.booths.some(b => b.main.some(m => m.id === id))) return;
     const next = level(progress);
-    if (next > lastShown) {
-      gameDialog?.addEventListener('close', () => setTimeout(() => {
-        if (next > lastShown) open();
-      }, 200), { once: true });
+    if (next > lastShown && !pending) {
+      pending = true;
+      gameDialog?.addEventListener('close', () => setTimeout(presentWhenFree, 200), { once: true });
     }
   });
   document.addEventListener('tour:stamps-reset', () => {
+    pending = false;
     lastShown = 0;
-    try { localStorage.removeItem(SHOWN); } catch (e) { /* 무시 */ }
+    try { (window.TourStorage || localStorage).removeItem(SHOWN); } catch (e) { /* 무시 */ }
   });
 })();

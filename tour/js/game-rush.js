@@ -21,7 +21,7 @@
     return previous;
   }
 
-  function create(course) {
+  function create(course, assist = false) {
     const fish = [], obstacles = [];
     const arc = (t, high) => {
       for (let i=-1; i<=1; i++) {
@@ -40,7 +40,7 @@
       arc(t, high);
     });
     return {
-      fish, obstacles, ticks:0, y:0, vy:0, jumps:0, buffered:0,
+      fish, obstacles, reach:assist ? 30 : 24, ticks:0, y:0, vy:0, jumps:0, buffered:0,
       caught:0, points:0, combo:0, peak:0, cleared:0, bump:0
     };
   }
@@ -92,11 +92,11 @@
     for (const f of run.fish) {
       if (f.state !== 'ahead') continue;
       const dx = f.x - d - 7;
-      if (dx > 24) break;
-      if (dx < -24) {
+      if (dx > run.reach) break;
+      if (dx < -run.reach) {
         f.state = 'missed';
         run.combo = 0;
-      } else if ((dx/24)**2 + ((f.y - run.y - 23)/28)**2 <= 1) {
+      } else if ((dx/run.reach)**2 + ((f.y - run.y - 23)/(run.reach+4))**2 <= 1) {
         f.state = 'caught';
         run.caught++; run.combo++;
         run.peak = Math.max(run.peak, run.combo);
@@ -240,7 +240,7 @@
 
   function start(container,api) {
     const course = Number.isInteger(api.course) && courses[api.course] ? api.course : chooseCourse();
-    const run = create(course);
+    const run = create(course, !!api.buddy);
     const motion = !api.reducedMotion;
     const best = Number.isInteger(api.bestScore) ? api.bestScore : null;
     container.innerHTML = `

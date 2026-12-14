@@ -29,12 +29,12 @@ window.TourDaily = (() => {
 
   function read() {
     try {
-      const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+      const saved = JSON.parse((window.TourStorage || localStorage).getItem(KEY) || 'null');
       return saved && typeof saved === 'object' ? saved : {};
     } catch (e) { return {}; }
   }
   function write(state) {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* 저장 막혀도 오늘 화면은 그대로 */ }
+    try { (window.TourStorage || localStorage).setItem(KEY, JSON.stringify(state)); } catch (e) { /* 저장 막혀도 오늘 화면은 그대로 */ }
   }
 
   /** 만점이 정해진 게임에서 만점보다 높은 점수를 목표로 잡아 둔 기록 (예전 버전이 저장한 것) */

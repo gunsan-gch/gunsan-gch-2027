@@ -77,6 +77,7 @@
   function start(container, api) {
     const game = window.TOUR_GAMES.cashier;
     const rules = { ...game.rules, starRule: { ...game.rules.starRule } };
+    if (api.buddy) rules.seconds += 10;
     const random = randomSource(game.seed);
     const $ = selector => container.querySelector(selector);
     let frame = 0, timer = 0, rewardTimer = 0;
