@@ -43,10 +43,10 @@ def convert(src, entry):
         im = im.resize((240, round(240 * im.height / im.width)), Image.LANCZOS)
         im.save(out, "WEBP", quality=90, method=6)
     elif kind == "photo":
-        # 실제 사진: 회전 정보 반영 후 긴 변 2000px로 줄이고, 위치(GPS) 등 촬영 정보는 저장하지 않음
+        # 실제 사진: 회전 정보 반영 후 긴 변 1200px로 줄여 WebP로 저장하고, 위치(GPS) 등 촬영 정보는 저장하지 않음
         im = ImageOps.exif_transpose(im).convert("RGB")
-        im.thumbnail((2000, 2000), Image.LANCZOS)
-        im.save(out, "JPEG", quality=82, optimize=True, progressive=True)
+        im.thumbnail((1200, 1200), Image.LANCZOS)
+        im.save(out, "WEBP", quality=76, method=6)
     elif kind == "share":
         make_share_image(im, out)
     elif kind == "sprite":
