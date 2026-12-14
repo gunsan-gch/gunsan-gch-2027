@@ -1,5 +1,5 @@
 /* =========================================================================
-   C03 전표 검수대 — 순수 규칙·채점 엔진 (DOM 없음 · 브라우저/Node 공용)
+   🕵️ 수상한 영수증 잡아라! — 순수 규칙·채점 엔진 (DOM 없음 · 브라우저/Node 공용)
    ========================================================================= */
 (function (root, factory) {
   const api = factory(root);
@@ -15,17 +15,13 @@
     throw new Error('LabCore is required');
   }
 
-  function sumLines(lines) {
-    return (lines || []).reduce((acc, row) => acc + Number(row[1] || 0), 0);
-  }
-
   function buildSession(dataset, seed, coreOverride) {
     const core = getCore(coreOverride);
     const rng = core.createRng(dataset.id, dataset.ver, seed);
-    const minErr = Array.isArray(dataset.errors) ? dataset.errors[0] : 3;
-    const maxErr = Array.isArray(dataset.errors) ? dataset.errors[1] : 5;
+    const minErr = Array.isArray(dataset.errors) ? dataset.errors[0] : 2;
+    const maxErr = Array.isArray(dataset.errors) ? dataset.errors[1] : 3;
     const maxSame = Number(dataset.maxSameReason || 2);
-    const total = Number(dataset.count || 10);
+    const total = Number(dataset.count || 6);
 
     const normals = rng.shuffle(dataset.items.filter(it => it.verdict === 'pass'));
     const errors = rng.shuffle(dataset.items.filter(it => it.verdict === 'reject'));
@@ -55,14 +51,13 @@
 
   function evaluateDecision(item, decision, scoreConfig) {
     const sc = Object.assign(
-      { passOk: 10, rejectOk: 20, wrongFix: 12, wrongReason: 5, falseAlarm: -8, miss: -15, unverified: 0 },
+      { passOk: 15, rejectOk: 25, wrongFix: 15, wrongReason: 5, falseAlarm: -10, miss: -20, unverified: 0 },
       scoreConfig || {}
     );
     const verdict = decision.verdict;
     const reason = decision.reason || null;
     const viewed = Boolean(decision.viewedEvidence);
     const fixValue = decision.fixValue == null ? null : Number(decision.fixValue);
-
     const maxPoints = item.verdict === 'pass' ? sc.passOk : sc.rejectOk;
 
     if (item.verdict === 'pass') {
@@ -72,18 +67,16 @@
           points: sc.falseAlarm,
           maxPoints,
           ok: false,
-          severity: 2,
-          summary: '정상 거래를 반려했습니다 (업무 지연 손실).'
+          summary: '멀쩡한 영수증을 의심해 버렸어요! (친구들이 기다려요)'
         };
       }
-      if (item.needsEvidence && !viewed) {
+      if (!viewed) {
         return {
           outcome: 'unverified',
           points: sc.unverified,
           maxPoints,
           ok: false,
-          severity: 1,
-          summary: '증빙을 열지 않고 승인했습니다 (찍기 차단: 0점).'
+          summary: '진짜 영수증을 펼쳐 보지 않고 찍어서 0점이에요!'
         };
       }
       return {
@@ -91,31 +84,28 @@
         points: sc.passOk,
         maxPoints,
         ok: true,
-        severity: 0,
-        summary: '증빙을 확인하고 정상 전표를 정확히 승인했습니다.'
+        summary: '영수증까지 꼼꼼히 확인하고 통과시켰어요!'
       };
     }
 
-    // 오류 전표(reject가 정답)
+    // 수상한 기록 (reject가 정답)
     if (verdict === 'pass') {
       return {
         outcome: 'miss',
         points: sc.miss,
         maxPoints,
         ok: false,
-        severity: 4,
-        summary: '오류 전표를 그대로 승인했습니다 (장부 오류 확정).'
+        summary: '앗! 수상한 영수증을 그냥 통과시켜 버렸어요!'
       };
     }
 
-    if (item.needsEvidence && !viewed) {
+    if (!viewed) {
       return {
         outcome: 'unverified',
         points: sc.unverified,
         maxPoints,
         ok: false,
-        severity: 2,
-        summary: '필수 증빙을 열람하지 않고 반려했습니다 (찍기 차단: 0점).'
+        summary: '진짜 영수증을 확인하지 않고 찍어서 0점이에요!'
       };
     }
 
@@ -125,8 +115,7 @@
         points: sc.wrongReason,
         maxPoints,
         ok: false,
-        severity: 3,
-        summary: '오류는 잡았지만 반려 사유가 다릅니다.'
+        summary: '수상한 건 잘 찾았는데, 이유가 조금 달랐어요!'
       };
     }
 
@@ -136,8 +125,7 @@
         points: sc.wrongFix,
         maxPoints,
         ok: false,
-        severity: 1,
-        summary: '반려 사유는 정확하지만 정정 금액이 다릅니다.'
+        summary: '이유는 정확해요! 다만 고친 금액이 조금 달랐어요.'
       };
     }
 
@@ -146,11 +134,17 @@
       points: sc.rejectOk,
       maxPoints,
       ok: true,
-      severity: 0,
       summary: item.requiresFix
-        ? '오류 반려, 사유 선택, 금액 정정까지 모두 정확합니다.'
-        : '오류 전표와 구체적인 반려 사유를 정확히 짚어냈습니다.'
+        ? '완벽해요! 수상한 이유부터 금액 수정까지 한 번에 맞혔어요!'
+        : '정확해요! 수상한 기록과 이유를 딱 잡아냈어요!'
     };
+  }
+
+  function rankForScore(score) {
+    if (score >= 90) return '🕵️ 전설의 매점 탐정!';
+    if (score >= 70) return '⭐ 센스 만점 돈 지킴이!';
+    if (score >= 45) return '🔍 성장 중인 초보 탐정!';
+    return '🌱 영수증을 먼저 펼쳐 보고 한 판 더!';
   }
 
   function summarizeSession(dataset, items, decisions) {
@@ -196,17 +190,13 @@
       .sort((a, b) => (b.eval.maxPoints - b.eval.points) - (a.eval.maxPoints - a.eval.points));
 
     const misses = missed.map(r => {
-      const myAct = r.decision.verdict === 'pass'
-        ? '승인'
-        : '반려(' + (dataset.reasons[r.decision.reason] || '사유 미선택') + ')';
       const rightAct = r.item.verdict === 'pass'
-        ? '정상 승인'
-        : '반려(' + (dataset.reasons[r.item.reason] || r.item.reason) + ')';
+        ? '이상 없음(통과)'
+        : (dataset.reasons[r.item.reason] || r.item.reason);
       return {
         id: r.item.id,
-        title: r.index + '번 전표 [' + r.item.memo + ']',
-        concept: r.item.concept,
-        detail: '내 판정: ' + myAct + ' → 정답: ' + rightAct + '. ' + r.item.why
+        title: r.index + '번 [' + r.item.what + '] — ' + r.item.concept,
+        detail: '정답은 「' + rightAct + '」! ' + r.item.why
       };
     });
 
@@ -214,6 +204,7 @@
       raw,
       maxRaw,
       score,
+      rank: rankForScore(score),
       metrics,
       results,
       misses
@@ -221,9 +212,9 @@
   }
 
   return {
-    sumLines,
     buildSession,
     evaluateDecision,
+    rankForScore,
     summarizeSession
   };
 });

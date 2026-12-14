@@ -1,7 +1,8 @@
 /* =========================================================================
-   C02 카페 원가·재고 경영 — 화면 렌더러 (1일 입문 & 5일 심화 공용)
-   - 하루 4단계 스텝퍼: ① 예보·재고 → ② 재료 발주 → ③ 판매 우선순위·한계재료 예측 → ④ 일일 손익 정산
-   - 기존 투어 픽셀 그림(../tour/img/games/cafe/) 재사용, 음수 영업이익 그대로 표시
+   ☕ 3일 카페 사장님 도전 — 중3 눈높이 초간단 2화면 UI
+   - 긴 설명 없이 바로 1일차 장사 준비 시작!
+   - 화면 1 [장사 준비]: 날씨 예보 + 원두/딸기우유 −5/−1/+1/+5 + 가게 문 열기!
+   - 화면 2 [영업 마감]: 손님 반응 말풍선 + 4줄 영수증 + 다음 날!
    ========================================================================= */
 (function (root) {
   'use strict';
@@ -9,9 +10,9 @@
   function mount(container, ctx) {
     const core = root.LabCore;
     const rules = root.LabCafeRules;
-    const config = root.LAB_CAFE && root.LAB_CAFE[ctx.taskId];
+    const config = root.LAB_CAFE && root.LAB_CAFE['cafe-boss'];
     if (!config) {
-      container.replaceChildren(core.el('p', 'lab-notice lab-notice-err', '카페 경영 자료를 찾을 수 없습니다.'));
+      container.replaceChildren(core.el('p', 'lab-notice lab-notice-err', '카페 게임 자료를 찾을 수 없어요.'));
       return;
     }
 
@@ -20,402 +21,306 @@
     let dayIdx = 0;
     const dayLogs = [];
 
-    function renderIntro() {
-      const wrap = core.el('div');
-      if (ctx.seedAdjusted) {
-        wrap.append(core.el('p', 'lab-notice', '입력된 과제 번호 형식이 맞지 않아 새 과제 번호(' + ctx.seed + ')로 시작합니다.'));
-      }
-      const reminder = core.getLastReminder(config.id);
-      if (reminder) {
-        const rem = core.el('div', 'lab-reminder');
-        rem.append(core.el('strong', '', '지난번에 정한 이번 판 목표'), core.el('span', '', reminder));
-        wrap.append(rem);
-      }
-
-      const card = core.el('section', 'lab-card');
-      card.append(
-        core.el('span', 'lab-tag', config.dept),
-        core.el('h1', '', config.title),
-        core.el('p', '', config.subtitle)
-      );
-
-      // 메뉴별 원가·공헌이익 표
-      const menuRow = core.el('div', 'cafe-menu-row');
-      Object.values(config.menus).forEach(menu => {
-        const unitC = rules.menuUnitCost(menu, config.ingredients);
-        const margin = rules.menuMargin(menu, config.ingredients);
-        const pill = core.el('div', 'cafe-menu-pill');
-        const img = document.createElement('img');
-        img.src = menu.icon;
-        img.alt = '';
-        img.width = 34;
-        img.height = 34;
-        const txt = core.el('div');
-        const recText = Object.entries(menu.recipe).map(([k, q]) => {
-          const ing = config.ingredients[k];
-          return ing.name + ' ' + q + ing.unit;
-        }).join(' · ');
-        txt.append(
-          core.el('strong', '', menu.name + ' ' + core.won(menu.price)),
-          core.el('div', 'ev-muted', recText),
-          core.el('div', '', '재료원가 ' + core.won(unitC) + ' · 공헌이익 ' + core.won(margin))
-        );
-        pill.append(img, txt);
-        menuRow.append(pill);
-      });
-      card.append(menuRow);
-
-      const ul = core.el('ul');
-      [
-        '운영 기간: 총 ' + config.days + '일 · 하루 설비 한도 ' + config.capacity + '잔 · 일일 고정비(임대료·인건비) ' + core.won(config.fixedCost),
-        '일일 발주 예산 한도: ' + core.won(config.dailyBudgetCap) + ' (단가·고정비는 수업용 가정값입니다).',
-        '우유는 유통기한이 2일이며, 유통기한이 지나거나 마지막 날 마감 후 남은 우유는 전량 폐기(폐기 처리비 포함)됩니다.',
-        '원두와 컵은 마지막 날 남은 재고 원가의 ' + Math.round(config.endValue * 100) + '%만 기말 가치로 인정됩니다.'
-      ].forEach(line => ul.append(core.el('li', '', line)));
-      card.append(ul);
-
-      card.append(core.el('p', 'ev-muted', '과제 번호: ' + ctx.seed + ' · 자료 ' + config.ver + '판'));
-      const startBtn = core.el('button', 'lab-btn lab-btn-primary', config.days + '일 매장 운영 시작하기 →');
-      startBtn.addEventListener('click', () => {
-        dayIdx = 0;
-        stock = rules.createEmptyStock(config.ingredients);
-        dayLogs.length = 0;
-        renderDayWork();
-      });
-      card.append(startBtn);
-      wrap.append(card);
-      container.replaceChildren(wrap);
-      startBtn.focus({ preventScroll: true });
-    }
-
-    function renderDayWork() {
+    function renderPrep() {
       const dayData = scenario.days[dayIdx];
       const isFinalDay = dayIdx === config.days - 1;
-      const orderPacks = { bean: 0, milk: 0, cup: 0 };
+      const orderPacks = { bean: 0, milk: 0 };
       let firstMenu = 'latte';
-      let guessLimiting = 'none';
-      let stepPhase = 1; // 1: 발주+예보, 2: 우선순위+예측, 3: 정산
 
       const wrap = core.el('div');
 
+      if (dayIdx === 0 && ctx.seedAdjusted) {
+        wrap.append(core.el('p', 'lab-notice', '번호 형식이 맞지 않아 새 판(#' + ctx.seed + ')으로 열었어요!'));
+      }
+      if (dayIdx === 0) {
+        const reminder = core.getLastReminder(config.id);
+        if (reminder) {
+          const rem = core.el('div', 'lab-reminder');
+          rem.append(core.el('strong', '', '방금 전 내가 고른 이번 판 작전'), core.el('span', '', reminder));
+          wrap.append(rem);
+        }
+      }
+
+      // 상단 바
       const bar = core.el('div', 'task-bar');
       const titleBox = core.el('div', 'task-bar-title');
       titleBox.append(
-        core.el('span', 'lab-tag', dayData.day + ' / ' + config.days + '일차'),
+        core.el('span', 'lab-tag ' + (isFinalDay ? 'lab-tag-pink' : ''), dayData.day + ' / ' + config.days + '일차'),
         core.el('h1', '', config.title)
       );
       const cumProfit = dayLogs.reduce((s, l) => s + l.profit, 0);
       const statBox = core.el('div', 'task-bar-stats');
       statBox.append(
-        core.el('span', 'lab-tag', '과제 #' + ctx.seed),
-        core.el('span', 'lab-tag ' + (cumProfit < 0 ? 'lab-tag-err' : 'lab-tag-ok'), '누적 영업이익 ' + core.won(cumProfit))
+        core.el('span', 'lab-tag ' + (cumProfit < 0 ? 'lab-tag-err' : 'lab-tag-ok'), '지금까지 번 돈 ' + core.won(cumProfit))
       );
       bar.append(titleBox, statBox);
       wrap.append(bar);
 
-      const stepsOl = core.el('ol', 'cafe-steps');
-      const stepLabels = ['① 예보·재고', '② 재료 발주', '③ 판매·예측', '④ 일일 정산'];
-      const stepNodes = stepLabels.map(t => {
-        const li = core.el('li', '', t);
-        stepsOl.append(li);
-        return li;
-      });
-      wrap.append(stepsOl);
-
-      function syncStepBar(activeIdx) {
-        stepNodes.forEach((li, i) => {
-          li.className = i < activeIdx ? 'is-done' : (i === activeIdx ? 'is-cur' : '');
-        });
-      }
-
-      const grid = core.el('div', 'cafe-grid');
-      const leftCard = core.el('section', 'lab-card');
-      const rightHost = core.el('div');
-
-      // 좌측: 오늘 예보 + 현재 재고
-      leftCard.append(
-        core.el('span', 'lab-tag', dayData.day + '일차 예보' + (isFinalDay ? ' · 마지막 날' : '')),
-        core.el('h2', '', dayData.forecast.text)
+      // 픽셀 카페 카운터 + 손님 말풍선
+      const stage = core.el('div', 'scene-stage is-cafe');
+      const av = core.el('div', 'scene-avatar');
+      const avImg = document.createElement('img');
+      avImg.src = dayData.forecast.customer;
+      avImg.alt = '';
+      avImg.width = 48;
+      avImg.height = 48;
+      av.append(avImg);
+      const sp = core.el('div', 'scene-speech');
+      sp.append(
+        core.el('small', '', dayData.forecast.text),
+        core.el('p', '', dayData.forecast.speech)
       );
+      stage.append(av, sp);
+      wrap.append(stage);
 
-      const fcList = core.el('div', 'cafe-kpi-grid');
+      // 예상 손님 카드 2장
+      const fcGrid = core.el('div', 'cafe-forecast-grid');
       Object.entries(config.menus).forEach(([mId, m]) => {
         const rng = dayData.forecast[mId];
-        const box = core.el('div', 'cafe-kpi');
-        box.append(
-          core.el('small', '', m.name + ' 예상 수요'),
-          core.el('strong', '', rng[0] + ' ~ ' + rng[1] + '잔')
+        const margin = rules.menuMargin(m, config.ingredients);
+        const card = core.el('div', 'cafe-drink-card');
+        const img = document.createElement('img');
+        img.src = m.icon;
+        img.alt = '';
+        img.width = 40;
+        img.height = 40;
+        const txt = core.el('div');
+        txt.append(
+          core.el('strong', '', m.name + ' (' + core.won(m.price) + ')'),
+          core.el('span', 'big-range', '예상 ' + rng[0] + ' ~ ' + rng[1] + '명'),
+          core.el('small', '', (mId === 'americano' ? '원두 1개' : '원두 1 + 딸기우유 1') + ' · 1잔당 +' + core.won(margin))
         );
-        fcList.append(box);
+        card.append(img, txt);
+        fcGrid.append(card);
       });
-      leftCard.append(fcList);
+      wrap.append(fcGrid);
 
-      leftCard.append(core.el('h3', '', '영업 전 보유 재고'));
-      const invGrid = core.el('div', 'cafe-kpi-grid');
-      Object.entries(config.ingredients).forEach(([ingId, ing]) => {
-        const qty = rules.totalStockQty(stock[ingId]);
-        const box = core.el('div', 'cafe-kpi');
-        let extra = '';
-        if (ing.life != null && Array.isArray(stock[ingId])) {
-          const expiringToday = stock[ingId].filter(b => b.age + 1 >= ing.life).reduce((s, b) => s + b.qty, 0);
-          if (expiringToday > 0) extra = ' (오늘 마감 폐기 예정 ' + expiringToday.toLocaleString('ko-KR') + ing.unit + ')';
-        }
-        box.append(
-          core.el('small', '', ing.name + extra),
-          core.el('strong', '', qty.toLocaleString('ko-KR') + ing.unit)
-        );
-        invGrid.append(box);
-      });
-      leftCard.append(invGrid);
+      // 재료 장보기 카드
+      const shopCard = core.el('section', 'lab-card');
+      shopCard.append(core.el('h2', '', '🛒 오늘 살 재료 고르기'));
 
+      // 어제 남은 딸기우유 경고
+      const expiringMilk = Array.isArray(stock.milk)
+        ? stock.milk.filter(b => b.age + 1 >= config.ingredients.milk.life).reduce((s, b) => s + b.qty, 0)
+        : 0;
+      if (expiringMilk > 0) {
+        shopCard.append(core.el('p', 'lab-notice', '어제 남은 딸기우유 ' + expiringMilk + '잔분은 오늘 안 팔면 밤에 상해서 버려요!'));
+      }
       if (isFinalDay) {
-        leftCard.append(core.el('p', 'lab-notice', '오늘은 마지막 날입니다. 마감 후 남은 우유는 전량 폐기되고, 원두·컵은 원가의 ' + Math.round(config.endValue * 100) + '%만 인정됩니다.'));
+        shopCard.append(core.el('p', 'lab-notice', '마지막 날이에요! 오늘 밤 남은 딸기우유는 폐기되고, 남은 원두는 반값(500원)에만 팔려요.'));
       }
 
-      // 우측 1단계: 발주 화면
-      function renderOrderCard() {
-        syncStepBar(1);
-        const card = core.el('section', 'lab-card');
-        card.append(
-          core.el('h2', '', '② 오늘 재료 발주'),
-          core.el('p', 'ev-muted', '예상 수요와 레시피(원두 18g · 라떼 우유 200ml · 컵 1개)를 계산해 필요한 팩 수만 발주하세요.')
+      const budgetBar = core.el('div', 'cafe-budget-bar');
+      const rowsHost = core.el('div');
+
+      function calcSpent() {
+        return Object.entries(config.ingredients).reduce((s, [id, ing]) => s + orderPacks[id] * ing.packCost, 0);
+      }
+
+      function syncBudget() {
+        const spent = calcSpent();
+        budgetBar.replaceChildren(
+          core.el('span', '', '오늘 장보기: ' + core.won(spent)),
+          core.el('span', '', '하루 가게 월세: ' + core.won(config.fixedCost))
         );
+      }
 
-        const budgetBar = core.el('p', 'lab-notice lab-notice-ok', '');
-        const rowsHost = core.el('div');
+      Object.entries(config.ingredients).forEach(([ingId, ing]) => {
+        const row = core.el('div', 'order-row');
+        const info = core.el('div', 'order-info');
+        const img = document.createElement('img');
+        img.src = ing.icon;
+        img.alt = '';
+        img.width = 38;
+        img.height = 38;
+        const txt = core.el('div');
+        const stockSmall = core.el('small', '', '');
+        txt.append(
+          core.el('strong', '', ing.name + ' (1잔분 ' + core.won(ing.packCost) + ')'),
+          stockSmall,
+          core.el('small', '', ing.note)
+        );
+        info.append(img, txt);
 
-        function calcOrderTotal() {
-          return Object.entries(config.ingredients).reduce((s, [id, ing]) => s + orderPacks[id] * ing.packCost, 0);
-        }
+        const ctrl = core.el('div', 'stepper-ctrl');
+        const m5 = core.el('button', 'is-fast', '−5');
+        const m1 = core.el('button', '', '−1');
+        const out = core.el('output', '', '0개');
+        const p1 = core.el('button', '', '+1');
+        const p5 = core.el('button', 'is-fast', '+5');
+        m5.setAttribute('aria-label', ing.name + ' 5개 줄이기');
+        m1.setAttribute('aria-label', ing.name + ' 1개 줄이기');
+        p1.setAttribute('aria-label', ing.name + ' 1개 늘리기');
+        p5.setAttribute('aria-label', ing.name + ' 5개 늘리기');
 
-        function syncBudget() {
-          const spent = calcOrderTotal();
-          const left = config.dailyBudgetCap - spent;
-          budgetBar.textContent = '오늘 발주 금액: ' + core.won(spent) + ' / 한도 ' + core.won(config.dailyBudgetCap) + ' (남은 한도 ' + core.won(left) + ')';
-          budgetBar.className = 'lab-notice ' + (left < 0 ? 'lab-notice-err' : 'lab-notice-ok');
-          nextPhaseBtn.disabled = left < 0;
-        }
-
-        Object.entries(config.ingredients).forEach(([ingId, ing]) => {
-          const row = core.el('div', 'order-row');
-          const info = core.el('div', 'order-info');
-          const img = document.createElement('img');
-          img.src = ing.icon;
-          img.alt = '';
-          img.width = 32;
-          img.height = 32;
-          const labelBox = core.el('div');
-          const afterSmall = core.el('small', '', '');
-          labelBox.append(
-            core.el('strong', '', ing.name + ' (1팩 ' + ing.pack.toLocaleString('ko-KR') + ing.unit + ' · ' + core.won(ing.packCost) + ')'),
-            afterSmall
-          );
-          info.append(img, labelBox);
-
-          const right = core.el('div', 'order-right');
-          const ctrl = core.el('div', 'stepper-ctrl');
-          const minus = core.el('button', '', '−');
-          minus.setAttribute('aria-label', ing.name + ' 1팩 줄이기');
-          const out = core.el('output', '', '0팩');
-          const plus = core.el('button', '', '+');
-          plus.setAttribute('aria-label', ing.name + ' 1팩 늘리기');
-          const costSpan = core.el('span', 'order-cost', '0원');
-
-          function syncRow() {
-            const p = orderPacks[ingId];
-            const totalAfter = rules.totalStockQty(stock[ingId]) + p * ing.pack;
-            out.textContent = p + '팩';
-            costSpan.textContent = core.won(p * ing.packCost);
-            afterSmall.textContent = '발주 후 총 보유: ' + totalAfter.toLocaleString('ko-KR') + ing.unit +
-              (ing.life != null ? ' · 유통기한 ' + ing.life + '일' : '');
-            minus.disabled = p <= 0;
-            plus.disabled = p >= ing.maxOrder || (calcOrderTotal() + ing.packCost > config.dailyBudgetCap);
-            syncBudget();
+        function changeBy(delta) {
+          const cur = orderPacks[ingId];
+          let next = Math.max(0, Math.min(ing.maxOrder, cur + delta));
+          while (next > cur && (calcSpent() + (next - cur) * ing.packCost) > config.dailyBudgetCap) {
+            next -= 1;
           }
-
-          minus.addEventListener('click', () => {
-            if (orderPacks[ingId] > 0) {
-              orderPacks[ingId] -= 1;
-              syncAllRows();
-            }
-          });
-          plus.addEventListener('click', () => {
-            if (orderPacks[ingId] < ing.maxOrder && calcOrderTotal() + ing.packCost <= config.dailyBudgetCap) {
-              orderPacks[ingId] += 1;
-              syncAllRows();
-            }
-          });
-
-          ctrl.append(minus, out, plus);
-          right.append(ctrl, costSpan);
-          row.append(info, right);
-          row._sync = syncRow;
-          rowsHost.append(row);
-        });
-
-        function syncAllRows() {
-          rowsHost.querySelectorAll('.order-row').forEach(r => r._sync && r._sync());
+          orderPacks[ingId] = next;
+          syncAll();
         }
 
-        const nextPhaseBtn = core.el('button', 'lab-btn lab-btn-primary', '발주 확인 → 판매 우선순위·예측으로');
-        nextPhaseBtn.addEventListener('click', () => {
-          stepPhase = 2;
-          renderStrategyCard();
-        });
+        m5.addEventListener('click', () => changeBy(-5));
+        m1.addEventListener('click', () => changeBy(-1));
+        p1.addEventListener('click', () => changeBy(1));
+        p5.addEventListener('click', () => changeBy(5));
 
-        card.append(budgetBar, rowsHost, nextPhaseBtn);
-        rightHost.replaceChildren(card);
-        syncAllRows();
-      }
-
-      // 우측 2단계: 판매 우선순위 & 한계재료 예측
-      function renderStrategyCard() {
-        syncStepBar(2);
-        const card = core.el('section', 'lab-card');
-        card.append(core.el('h2', '', '③ 판매 우선순위 및 한계재료 예측'));
-
-        const priField = core.el('fieldset', 'reason-list');
-        priField.append(core.el('legend', '', '원두가 부족할 때 어느 메뉴를 먼저 판매할까요?'));
-        [
-          ['latte', '카페라떼 먼저 판매 (공헌이익 2,850원/잔)'],
-          ['americano', '아메리카노 먼저 판매 (공헌이익 2,450원/잔)']
-        ].forEach(([val, text]) => {
-          const lbl = core.el('label', 'reason-opt');
-          const r = document.createElement('input');
-          r.type = 'radio';
-          r.name = 'cafe-pri-' + dayData.day;
-          r.value = val;
-          r.checked = firstMenu === val;
-          r.addEventListener('change', () => { firstMenu = val; });
-          lbl.append(r, core.el('span', '', text));
-          priField.append(lbl);
-        });
-
-        const limField = core.el('fieldset', 'reason-list');
-        limField.append(core.el('legend', '', '오늘 가장 먼저 부족해질 재료(한계재료)를 예측해 보세요'));
-        [
-          ['none', '부족한 재료 없이 모두 판매할 수 있다'],
-          ['bean', '원두가 가장 먼저 떨어진다'],
-          ['milk', '우유가 가장 먼저 떨어진다'],
-          ['cup', '컵·포장재가 가장 먼저 떨어진다'],
-          ['capacity', '하루 설비 한도(75잔)에 걸린다']
-        ].forEach(([val, text]) => {
-          const lbl = core.el('label', 'reason-opt');
-          const r = document.createElement('input');
-          r.type = 'radio';
-          r.name = 'cafe-lim-' + dayData.day;
-          r.value = val;
-          r.checked = guessLimiting === val;
-          r.addEventListener('change', () => { guessLimiting = val; });
-          lbl.append(r, core.el('span', '', text));
-          limField.append(lbl);
-        });
-
-        const btnRow = core.el('div', 'reflect-actions');
-        const backBtn = core.el('button', 'lab-btn lab-btn-soft', '← 발주 다시 수정');
-        backBtn.addEventListener('click', () => {
-          stepPhase = 1;
-          renderOrderCard();
-        });
-        const runBtn = core.el('button', 'lab-btn lab-btn-ok', '영업 시작 및 정산 보기 →');
-        runBtn.addEventListener('click', () => {
-          stepPhase = 3;
-          const pri = firstMenu === 'latte' ? ['latte', 'americano'] : ['americano', 'latte'];
-          const res = rules.simulateDay(stock, orderPacks, pri, dayData.demand, config, isFinalDay);
-          res.prediction = guessLimiting;
-          res.predictionHit = guessLimiting === res.limiting;
-          res.day = dayData.day;
-          res.demand = dayData.demand;
-          stock = res.stockAfter;
-          dayLogs.push(res);
-          renderSettlementCard(res);
-        });
-        btnRow.append(backBtn, runBtn);
-        card.append(priField, limField, btnRow);
-        rightHost.replaceChildren(card);
-        runBtn.focus({ preventScroll: true });
-      }
-
-      // 우측 3단계: 일일 손익 정산
-      function renderSettlementCard(res) {
-        syncStepBar(3);
-        const card = core.el('section', 'lab-card');
-        card.append(core.el('h2', '', '④ ' + res.day + '일차 영업 정산'));
-
-        const limLabelMap = {
-          none: '품절 없음 (모든 주문 충족)',
-          bean: '원두 부족',
-          milk: '우유 부족',
-          cup: '컵·포장재 부족',
-          capacity: '설비 용량 한도 초과'
+        row._sync = () => {
+          const p = orderPacks[ingId];
+          const have = rules.totalStockQty(stock[ingId]);
+          const leftBudget = config.dailyBudgetCap - calcSpent();
+          out.textContent = p + '개';
+          stockSmall.textContent = '기존 ' + have + '개 + 새 구매 ' + p + '개 = 총 ' + (have + p) + '잔분';
+          m5.disabled = p <= 0;
+          m1.disabled = p <= 0;
+          p1.disabled = p >= ing.maxOrder || leftBudget < ing.packCost;
+          p5.disabled = p >= ing.maxOrder || leftBudget < ing.packCost;
         };
-        const predMsg = res.predictionHit
-          ? '한계재료 예측 적중! (' + limLabelMap[res.limiting] + ')'
-          : '실제 병목: ' + limLabelMap[res.limiting] + ' (예측: ' + limLabelMap[res.prediction] + ')';
-        card.append(core.el('p', 'lab-notice ' + (res.predictionHit ? 'lab-notice-ok' : ''), predMsg));
 
-        const kpis = core.el('div', 'cafe-kpi-grid');
-        Object.entries(config.menus).forEach(([mId, m]) => {
-          const box = core.el('div', 'cafe-kpi');
-          box.append(
-            core.el('small', '', m.name + ' (수요 ' + res.demand[mId] + '잔)'),
-            core.el('strong', '', res.sold[mId] + '잔 판매' + (res.missed[mId] ? ' · 품절 ' + res.missed[mId] : ''))
-          );
-          kpis.append(box);
-        });
-        card.append(kpis);
+        ctrl.append(m5, m1, out, p1, p5);
+        row.append(info, ctrl);
+        rowsHost.append(row);
+      });
 
-        const pl = core.el('div', 'pl-list');
-        const rows = [
-          ['매출액', core.won(res.revenue), ''],
-          ['(−) 사용한 원재료비', core.won(-res.cogs), ''],
-          ['(−) 우유 유통기한 폐기 손실', core.won(-res.wasteLoss), res.wasteLoss > 0 ? 'is-neg' : ''],
-          ['(−) 일일 고정비 (임대료·인건비)', core.won(-res.fixedCost), '']
-        ];
-        if (isFinalDay && res.endStockLoss > 0) {
-          rows.push(['(−) 기말 과잉 재고 평가손실', core.won(-res.endStockLoss), 'is-neg']);
-        }
-        rows.push([
-          '일일 영업이익',
-          core.won(res.profit),
-          'is-total ' + (res.profit >= 0 ? 'is-pos' : 'is-neg')
-        ]);
-
-        rows.forEach(([label, val, cls]) => {
-          const r = core.el('div', 'pl-row ' + cls);
-          r.append(core.el('span', '', label), core.el('strong', '', val));
-          pl.append(r);
-        });
-        card.append(pl);
-
-        if (res.missedSalesProfit > 0) {
-          card.append(core.el('p', 'ev-muted', '※ 참고: 품절로 놓친 예상 공헌이익(기회손실)은 약 ' + core.won(res.missedSalesProfit) + '입니다.'));
-        }
-
-        const nextDayBtn = core.el(
-          'button',
-          'lab-btn lab-btn-primary',
-          isFinalDay ? '최종 경영 성적표 및 성찰 보기 →' : (res.day + 1) + '일차 영업 시작하기 →'
-        );
-        nextDayBtn.style.marginTop = '14px';
-        nextDayBtn.addEventListener('click', () => {
-          if (isFinalDay) {
-            renderFinalResult();
-          } else {
-            dayIdx += 1;
-            renderDayWork();
-          }
-        });
-        card.append(nextDayBtn);
-        rightHost.replaceChildren(card);
-        nextDayBtn.focus({ preventScroll: true });
-        core.announce(res.day + '일차 정산 완료. 영업이익은 ' + core.won(res.profit) + '입니다.');
+      function syncAll() {
+        rowsHost.querySelectorAll('.order-row').forEach(r => r._sync && r._sync());
+        syncBudget();
       }
 
-      grid.append(leftCard, rightHost);
-      wrap.append(grid);
+      // 판매 우선순위 한 줄 선택
+      const priField = core.el('fieldset', 'reason-grid');
+      priField.append(core.el('legend', '', '원두가 모자라면 어느 메뉴부터 팔까요?'));
+      [
+        ['latte', '🍓 딸기라떼 먼저 (+2,500원)'],
+        ['americano', '☕ 아메리카노 먼저 (+2,000원)']
+      ].forEach(([val, text]) => {
+        const lbl = core.el('label', 'reason-opt');
+        const r = document.createElement('input');
+        r.type = 'radio';
+        r.name = 'cafe-pri-' + dayData.day;
+        r.value = val;
+        r.checked = firstMenu === val;
+        r.addEventListener('change', () => { firstMenu = val; });
+        lbl.append(r, core.el('span', '', text));
+        priField.append(lbl);
+      });
+
+      const openBtn = core.el('button', 'lab-btn lab-btn-ok lab-btn-full', '🔔 ' + dayData.day + '일차 가게 문 열기!');
+      openBtn.addEventListener('click', () => {
+        const pri = firstMenu === 'latte' ? ['latte', 'americano'] : ['americano', 'latte'];
+        const res = rules.simulateDay(stock, orderPacks, pri, dayData.demand, config, isFinalDay);
+        res.day = dayData.day;
+        res.demand = dayData.demand;
+        res.customer = dayData.forecast.customer;
+        stock = res.stockAfter;
+        dayLogs.push(res);
+        renderDayResult(res, isFinalDay);
+      });
+
+      shopCard.append(budgetBar, rowsHost, priField, openBtn);
+      wrap.append(shopCard);
       container.replaceChildren(wrap);
-      if (stepPhase === 1) renderOrderCard();
+      syncAll();
+    }
+
+    function renderDayResult(res, isFinalDay) {
+      const wrap = core.el('div');
+
+      const bar = core.el('div', 'task-bar');
+      const titleBox = core.el('div', 'task-bar-title');
+      titleBox.append(
+        core.el('span', 'lab-tag lab-tag-ok', res.day + '일차 마감!'),
+        core.el('h1', '', res.day + '일차 장사 결과')
+      );
+      bar.append(titleBox);
+      wrap.append(bar);
+
+      // 상황별 즉각 피드백 말풍선
+      const missedTotal = (res.missed.americano || 0) + (res.missed.latte || 0);
+      const wastedMilk = res.wastedUnits.milk || 0;
+      let reaction = '와! 버린 재료도 없고 손님도 다 만족했어요. 장사 센스 최고예요!';
+      if (missedTotal > 0 && wastedMilk > 0) {
+        reaction = '앗! 재료 하나는 모자라서 손님 ' + missedTotal + '명이 돌아가고, 딸기우유 ' + wastedMilk + '개는 남아서 버렸어요!';
+      } else if (missedTotal > 0) {
+        const limName = res.limiting === 'capacity'
+          ? '하루 최대 30잔 한도'
+          : (config.ingredients[res.limiting] ? config.ingredients[res.limiting].name : '재료');
+        reaction = '아까워요! ' + limName + '가 모자라서 손님 ' + missedTotal + '명이 그냥 돌아갔어요 😢';
+      } else if (wastedMilk > 0) {
+        reaction = '으악! 안 팔린 딸기우유 ' + wastedMilk + '개가 상해서 ' + core.won(res.wasteLoss) + '을 날렸어요 💸';
+      }
+
+      const stage = core.el('div', 'scene-stage is-cafe');
+      const av = core.el('div', 'scene-avatar');
+      const avImg = document.createElement('img');
+      avImg.src = res.customer;
+      avImg.alt = '';
+      avImg.width = 48;
+      avImg.height = 48;
+      av.append(avImg);
+      const sp = core.el('div', 'scene-speech');
+      sp.append(core.el('small', '', res.day + '일차 손님 반응'), core.el('p', '', reaction));
+      stage.append(av, sp);
+      wrap.append(stage);
+
+      const card = core.el('section', 'lab-card');
+      const kpis = core.el('div', 'cafe-kpi-grid');
+      Object.entries(config.menus).forEach(([mId, m]) => {
+        const box = core.el('div', 'cafe-kpi ' + (res.missed[mId] ? 'is-neg' : 'is-pos'));
+        box.append(
+          core.el('small', '', m.name + ' (손님 ' + res.demand[mId] + '명)'),
+          core.el('strong', '', res.sold[mId] + '잔 판매' + (res.missed[mId] ? ' · 품절 ' + res.missed[mId] : ''))
+        );
+        kpis.append(box);
+      });
+      card.append(kpis);
+
+      const pl = core.el('div', 'pl-list');
+      const rows = [
+        ['손님이 낸 돈 (매출)', core.won(res.revenue), ''],
+        ['(−) 쓴 재료값', core.won(-res.cogs), ''],
+        ['(−) 하루 가게 월세', core.won(-res.fixedCost), '']
+      ];
+      if (res.wasteLoss > 0) {
+        rows.splice(2, 0, ['(−) 상해서 버린 딸기우유', core.won(-res.wasteLoss), 'is-neg']);
+      }
+      if (isFinalDay && res.endStockLoss > 0) {
+        rows.push(['(−) 남은 원두 반값 처분 손해', core.won(-res.endStockLoss), 'is-neg']);
+      }
+      rows.push([
+        res.day + '일차 남은 순수익',
+        core.won(res.profit),
+        'is-total ' + (res.profit >= 0 ? 'is-pos' : 'is-neg')
+      ]);
+
+      rows.forEach(([label, val, cls]) => {
+        const r = core.el('div', 'pl-row ' + cls);
+        r.append(core.el('span', '', label), core.el('strong', '', val));
+        pl.append(r);
+      });
+      card.append(pl);
+
+      const nextBtn = core.el(
+        'button',
+        'lab-btn lab-btn-primary lab-btn-full',
+        isFinalDay ? '🏆 3일 최종 성적표 보기 →' : (res.day + 1) + '일차 장사 준비하기 →'
+      );
+      nextBtn.style.marginTop = '14px';
+      nextBtn.addEventListener('click', () => {
+        if (isFinalDay) renderFinalResult();
+        else {
+          dayIdx += 1;
+          renderPrep();
+        }
+      });
+      card.append(nextBtn);
+      wrap.append(card);
+      container.replaceChildren(wrap);
+      nextBtn.focus({ preventScroll: true });
+      core.announce(res.day + '일차 마감! 순수익은 ' + core.won(res.profit) + '입니다.');
     }
 
     function renderFinalResult() {
@@ -431,59 +336,31 @@
       const wrap = core.el('div');
       const card = core.el('section', 'lab-card');
       card.append(
-        core.el('span', 'lab-tag ' + (summary.totalProfit >= 0 ? 'lab-tag-ok' : 'lab-tag-err'), config.days + '일 영업 마감'),
-        core.el('h1', '', config.title + ' 최종 영업이익: ' + core.won(summary.totalProfit)),
-        core.el('p', 'ev-muted', '이론 상한 이익(' + core.won(summary.idealProfit) + ') 대비 달성률 ' + summary.score + '점 · 한계재료 예측 적중 ' + summary.predictionHits + '/' + config.days + '일')
+        core.el('span', 'result-rank', summary.rank),
+        core.el('h1', '', '3일 동안 번 순수익: ' + core.won(summary.totalProfit)),
+        core.el('p', 'ev-muted', '완벽하게 팔았을 때 최고 수익(' + core.won(summary.idealProfit) + ') 대비 ' + summary.score + '점이에요!')
       );
 
       const pl = core.el('div', 'pl-list');
       [
-        ['누적 매출액', core.won(summary.totalRevenue), ''],
-        ['(−) 누적 사용 원재료비', core.won(-summary.totalCogs), ''],
-        ['(−) 누적 우유 폐기 손실', core.won(-summary.totalWaste), summary.totalWaste > 0 ? 'is-neg' : ''],
-        ['(−) 누적 고정비', core.won(-summary.totalFixed), ''],
-        ['(−) 기말 과잉 재고 평가손실', core.won(-summary.totalEndLoss), summary.totalEndLoss > 0 ? 'is-neg' : ''],
-        ['최종 영업이익', core.won(summary.totalProfit), 'is-total ' + (summary.totalProfit >= 0 ? 'is-pos' : 'is-neg')]
+        ['3일 총 매출', core.won(summary.totalRevenue), ''],
+        ['(−) 쓴 재료값', core.won(-summary.totalCogs), ''],
+        ['(−) 버린 딸기우유 손해', core.won(-summary.totalWaste), summary.totalWaste > 0 ? 'is-neg' : ''],
+        ['(−) 3일 가게 월세', core.won(-summary.totalFixed), ''],
+        ['(−) 남은 원두 처분 손해', core.won(-summary.totalEndLoss), summary.totalEndLoss > 0 ? 'is-neg' : ''],
+        ['최종 내 통장 순수익', core.won(summary.totalProfit), 'is-total ' + (summary.totalProfit >= 0 ? 'is-pos' : 'is-neg')]
       ].forEach(([l, v, c]) => {
         const r = core.el('div', 'pl-row ' + c);
         r.append(core.el('span', '', l), core.el('strong', '', v));
         pl.append(r);
       });
       card.append(pl);
-
-      if (dayLogs.length > 1) {
-        const tbl = core.el('table', 'slip-table');
-        tbl.style.marginTop = '14px';
-        const thead = document.createElement('thead');
-        const htr = document.createElement('tr');
-        ['일차', '판매(아/라)', '폐기손실', '영업이익'].forEach((h, i) => {
-          htr.append(core.el('th', i >= 2 ? 'num' : '', h));
-        });
-        thead.append(htr);
-        tbl.append(thead);
-        const tbody = document.createElement('tbody');
-        dayLogs.forEach(l => {
-          const tr = document.createElement('tr');
-          tr.append(
-            core.el('td', '', l.day + '일차'),
-            core.el('td', '', l.sold.americano + ' / ' + l.sold.latte + '잔'),
-            core.el('td', 'num', core.won(l.wasteLoss)),
-            core.el('td', 'num', core.won(l.profit))
-          );
-          tbody.append(tr);
-        });
-        tbl.append(tbody);
-        card.append(tbl);
-      }
-
       wrap.append(card);
 
       const copySummary = [
-        '[군산여상 수업 실습실 결과 요약]',
-        '과제: ' + config.title + ' (자료 ' + config.ver + '판 / 과제번호 ' + ctx.seed + ')',
-        '달성률: ' + summary.score + '점 (' + (saved.entry.retry ? '같은 조건 재도전' : '새 조건 첫 시도') + ')',
-        '최종 영업이익: ' + core.won(summary.totalProfit) + ' (이론 상한 ' + core.won(summary.idealProfit) + ')',
-        '매출 ' + core.won(summary.totalRevenue) + ' · 폐기손실 ' + core.won(summary.totalWaste) + ' · 기말평가손실 ' + core.won(summary.totalEndLoss)
+        '[군산여상 미리 해 보기 · 3일 카페 사장님 도전]',
+        summary.rank + ' · ' + summary.score + '점 (판 #' + ctx.seed + ')',
+        '3일 순수익: ' + core.won(summary.totalProfit) + ' (최고 목표 ' + core.won(summary.idealProfit) + ')'
       ].join('\n');
 
       wrap.append(core.renderReflectionPanel({
@@ -495,15 +372,16 @@
         history: saved.history,
         summaryText: copySummary,
         nextOptions: config.nextOptions,
+        deptHook: config.deptHook,
         onRetrySame: () => ctx.navigate(config.id, ctx.seed),
         onNewSeed: () => ctx.navigate(config.id, core.randomSeed())
       }));
 
       container.replaceChildren(wrap);
-      core.announce(config.title + ' 완료. 최종 영업이익은 ' + core.won(summary.totalProfit) + ', 달성률은 ' + summary.score + '점입니다.');
+      core.announce('3일 카페 사장님 도전 완료! 순수익은 ' + core.won(summary.totalProfit) + '입니다.');
     }
 
-    renderIntro();
+    renderPrep();
   }
 
   root.LabCafeView = { mount };

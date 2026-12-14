@@ -6,14 +6,14 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#14285a">
   <meta name="color-scheme" content="only light">
-  <title>수업·자율학습 실습실 | 군산여자상업고등학교</title>
-  <meta name="description" content="군산여자상업고등학교 상업·경영금융 계열 재학생용 의사결정 실습실(전표 검수, 카페 원가·재고 경영).">
+  <title>군산여상 미리 해 보기 · 경영·금융 미니게임</title>
+  <meta name="description" content="군산여자상업고등학교 예비 신입생을 위한 2분 경영·금융 체험 미니게임 — 3일 카페 사장님 도전, 수상한 영수증 잡아라!">
   <link rel="icon" type="image/png" href="../assets/img/brand/favicon.png">
   <link rel="apple-touch-icon" href="../assets/img/brand/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/lab.css?v=20261214-1">
+  <link rel="stylesheet" href="css/lab.css?v=20261214-2">
 </head>
 <body>
-  <a class="skip-link" href="#lab-main">실습 본문 바로가기</a>
+  <a class="skip-link" href="#lab-main">게임 화면 바로가기</a>
 
   <header class="lab-top">
     <div class="lab-wrap lab-top-inner">
@@ -21,11 +21,11 @@
         <img src="../assets/img/brand/school-crest.webp" width="38" height="36" alt="">
         <span>
           <strong>군산여자상업고등학교</strong>
-          <small>수업·자율학습 실습실</small>
+          <small>미리 해 보기 · 경영·금융 미니게임</small>
         </span>
       </a>
-      <nav class="lab-top-nav" aria-label="실습실 이동">
-        <button type="button" class="lab-btn lab-btn-ghost" id="lab-home-btn" hidden>← 과제 목록</button>
+      <nav class="lab-top-nav" aria-label="화면 이동">
+        <button type="button" class="lab-btn lab-btn-ghost" id="lab-home-btn" hidden>← 다른 게임</button>
         <a class="lab-btn lab-btn-ghost" href="../tour/index.html">픽셀 투어</a>
       </nav>
     </div>
@@ -36,7 +36,7 @@
       <noscript>
         <section class="lab-card">
           <h1>자바스크립트가 필요합니다</h1>
-          <p>이 실습실은 브라우저 안에서 계산과 채점을 수행합니다. 자바스크립트를 켠 뒤 다시 열어 주세요.</p>
+          <p>이 미니게임은 브라우저 안에서 바로 실행됩니다. 자바스크립트를 켠 뒤 다시 열어 주세요.</p>
         </section>
       </noscript>
     </div>
@@ -44,10 +44,10 @@
 
   <footer class="lab-foot">
     <div class="lab-wrap lab-foot-inner">
-      <p><strong>군산여자상업고등학교 · 상업·경영금융 수업 실습실</strong></p>
-      <p>이름·학번 같은 개인정보를 받지 않으며, 최근 5회 실습 기록은 이 기기 브라우저에만 저장됩니다. 픽셀 투어 도장·별·방문통계와는 완전히 분리되어 있습니다.</p>
+      <p><strong>군산여자상업고등학교 · 경영·금융 미니게임 체험</strong></p>
+      <p>이름이나 개인정보를 받지 않고, 최근 5판 기록은 내 휴대폰·PC 브라우저에만 남아요.</p>
       <p>
-        <a href="../index.html">학과·입학 안내</a> ·
+        <a href="../index.html#departments">4개 학과 알아보기</a> ·
         <a href="../tour/index.html">픽셀 학교 투어</a> ·
         <a href="../privacy.html">개인정보·저장 안내</a>
       </p>
@@ -57,18 +57,18 @@
   <div id="lab-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <!-- 저장 차단 폴백(TourStorage)만 재사용 -->
-  <script src="../tour/js/campus.js?v=20261214-1"></script>
-  <!-- 공통 코어 (C07 시드 + C08 최근 5회 성찰) -->
-  <script src="js/lab-core.js?v=20261214-1"></script>
-  <!-- C03 전표 검수대 -->
-  <script src="data/slips-erp.js?v=20261214-1"></script>
-  <script src="js/slip-rules.js?v=20261214-1"></script>
-  <script src="js/slip-view.js?v=20261214-1"></script>
-  <!-- C02 카페 원가·재고 경영 -->
-  <script src="data/cafe.js?v=20261214-1"></script>
-  <script src="js/cafe-rules.js?v=20261214-1"></script>
-  <script src="js/cafe-view.js?v=20261214-1"></script>
+  <script src="../tour/js/campus.js?v=20261214-2"></script>
+  <!-- 공통 코어 (시드 + 최근 5판 비교) -->
+  <script src="js/lab-core.js?v=20261214-2"></script>
+  <!-- 게임 1: 수상한 영수증 잡아라! -->
+  <script src="data/slips-erp.js?v=20261214-2"></script>
+  <script src="js/slip-rules.js?v=20261214-2"></script>
+  <script src="js/slip-view.js?v=20261214-2"></script>
+  <!-- 게임 2: 3일 카페 사장님 도전 -->
+  <script src="data/cafe.js?v=20261214-2"></script>
+  <script src="js/cafe-rules.js?v=20261214-2"></script>
+  <script src="js/cafe-view.js?v=20261214-2"></script>
   <!-- 허브 및 라우터 -->
-  <script src="js/lab-app.js?v=20261214-1"></script>
+  <script src="js/lab-app.js?v=20261214-2"></script>
 </body>
 </html>

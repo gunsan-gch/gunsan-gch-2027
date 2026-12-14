@@ -1,7 +1,6 @@
 /* =========================================================================
-   C02 카페 원가·재고 경영 — 순수 규칙·손익 계산 엔진 (DOM 없음 · 브라우저/Node 공용)
-   - 한계재료 계산, FIFO 유통기한 폐기, 설비 한도, 일일 발주 예산, 기말 재고 평가
-   - 일일 COGS+폐기+기말평가 합계와 총 매입−기말잔존가치 회계 등식이 1원 단위까지 일치합니다.
+   ☕ 3일 카페 사장님 도전 — 순수 규칙·손익 계산 엔진 (DOM 없음 · 브라우저/Node 공용)
+   - 한계재료, 2일 FIFO 유통기한 폐기, 설비 한도(30잔), 기말 원두 반값 처분
    ========================================================================= */
 (function (root, factory) {
   const api = factory(root);
@@ -22,9 +21,7 @@
   }
 
   function menuUnitCost(menu, ingredients) {
-    return Object.entries(menu.recipe).reduce((sum, [id, qty]) => {
-      return sum + qty * unitCostOf(ingredients[id]);
-    }, 0);
+    return Object.entries(menu.recipe).reduce((sum, [id, qty]) => sum + qty * unitCostOf(ingredients[id]), 0);
   }
 
   function menuMargin(menu, ingredients) {
@@ -32,9 +29,7 @@
   }
 
   function totalStockQty(stockItem) {
-    if (Array.isArray(stockItem)) {
-      return stockItem.reduce((s, b) => s + b.qty, 0);
-    }
+    if (Array.isArray(stockItem)) return stockItem.reduce((s, b) => s + b.qty, 0);
     return Number(stockItem || 0);
   }
 
@@ -54,36 +49,7 @@
     return stock;
   }
 
-  function buildScenario(config, seed, coreOverride) {
-    const core = getCore(coreOverride);
-    const rng = core.createRng(config.id, config.ver, seed);
-    const shuffledForecasts = rng.shuffle(config.forecasts);
-    const days = [];
-    for (let d = 0; d < config.days; d++) {
-      const fc = shuffledForecasts[d % shuffledForecasts.length];
-      const demand = {};
-      for (const menuId of Object.keys(config.menus)) {
-        const range = fc[menuId];
-        demand[menuId] = rng.int(range[0], range[1]);
-      }
-      days.push({
-        day: d + 1,
-        forecast: fc,
-        demand
-      });
-    }
-    const idealProfit = computeIdealProfit(config, days);
-    return {
-      taskId: config.id,
-      ver: config.ver,
-      seed: String(seed),
-      days,
-      idealProfit
-    };
-  }
-
   function computeIdealProfit(config, days) {
-    // 설비 한도 내에서 공헌이익이 높은 메뉴부터 폐기 없이 판매했을 때의 이론 상한 이익
     const menuIds = Object.keys(config.menus).sort((a, b) => {
       return menuMargin(config.menus[b], config.ingredients) - menuMargin(config.menus[a], config.ingredients);
     });
@@ -100,6 +66,29 @@
       total += contrib - config.fixedCost;
     }
     return Math.round(total);
+  }
+
+  function buildScenario(config, seed, coreOverride) {
+    const core = getCore(coreOverride);
+    const rng = core.createRng(config.id, config.ver, seed);
+    const days = [];
+    for (let d = 0; d < config.days; d++) {
+      const pool = config.dayPools[d % config.dayPools.length];
+      const fc = rng.pick(pool);
+      const demand = {};
+      for (const menuId of Object.keys(config.menus)) {
+        const range = fc[menuId];
+        demand[menuId] = rng.int(range[0], range[1]);
+      }
+      days.push({ day: d + 1, forecast: fc, demand });
+    }
+    return {
+      taskId: config.id,
+      ver: config.ver,
+      seed: String(seed),
+      days,
+      idealProfit: computeIdealProfit(config, days)
+    };
   }
 
   function addOrderToStock(stock, orderPacks, ingredients) {
@@ -147,11 +136,7 @@
         bottleneck = ingId;
       }
     }
-    const y = menu.yield != null ? menu.yield : 1;
-    return {
-      possible: Math.floor(minCups * y),
-      bottleneck
-    };
+    return { possible: minCups, bottleneck };
   }
 
   function simulateDay(prevStock, orderPacks, priorityOrder, demand, config, isFinalDay) {
@@ -160,7 +145,6 @@
     const added = addOrderToStock(prevStock, orderPacks, ingredients);
     const stock = added.stock;
 
-    // 주문 순서 결정 (기본: 공헌이익 높은 순)
     const allMenus = Object.keys(menus);
     const orderList = Array.isArray(priorityOrder) && priorityOrder.length
       ? priorityOrder.filter(id => menus[id]).concat(allMenus.filter(id => !priorityOrder.includes(id)))
@@ -178,31 +162,27 @@
       const menu = menus[mId];
       const req = Number(demand[mId] || 0);
       const capCheck = maxCupsForMenu(stock, menu);
-      const canSell = Math.min(req, capCheck.possible, remCap);
+      const prevCap = remCap;
+      const canSell = Math.min(req, capCheck.possible, prevCap);
       sold[mId] = canSell;
       missed[mId] = Math.max(0, req - canSell);
       remCap -= canSell;
 
       if (missed[mId] > 0) {
         missedSalesProfit += missed[mId] * menuMargin(menu, ingredients);
-        if (capCheck.possible < req && capCheck.possible <= remCap + canSell) {
-          limitingReasons.push(capCheck.bottleneck);
-        } else {
-          limitingReasons.push('capacity');
-        }
+        if (capCheck.possible <= prevCap) limitingReasons.push(capCheck.bottleneck);
+        else limitingReasons.push('capacity');
       }
 
       revenue += canSell * menu.price;
-      const y = menu.yield != null ? menu.yield : 1;
-      const attempts = y < 1 ? Math.ceil(canSell / y) : canSell;
       for (const [ingId, need] of Object.entries(menu.recipe)) {
-        const usedQty = attempts * need;
+        const usedQty = canSell * need;
         consumeFromStock(stock, ingId, usedQty, ingredients[ingId]);
         cogs += usedQty * unitCostOf(ingredients[ingId]);
       }
     }
 
-    // 유통기한 경과 및 폐기 처리 (마지막 날에는 유통기한 있는 재료 전량 마감 폐기)
+    // 유통기한 경과 폐기 (마지막 날에는 남은 딸기우유 전량 폐기)
     let wasteCost = 0;
     let wasteFee = 0;
     const wastedUnits = {};
@@ -223,7 +203,7 @@
       stock[ingId] = kept;
     }
 
-    // 마지막 날 비부패성(원두·컵) 기말재고 평가손실
+    // 마지막 날 남은 원두 반값 처분 손실
     let endStockLoss = 0;
     let endStockBookValue = 0;
     if (isFinalDay) {
@@ -240,9 +220,6 @@
     const roundedCogs = Math.round(cogs);
     const roundedEndLoss = Math.round(endStockLoss);
     const profit = Math.round(revenue - roundedCogs - totalWasteLoss - config.fixedCost - roundedEndLoss);
-
-    // 가장 주요한 한계재료 판별
-    const firstLimiting = limitingReasons.length ? limitingReasons[0] : 'none';
 
     return {
       stockAfter: stock,
@@ -261,8 +238,16 @@
       endStockBookValue: Math.round(endStockBookValue),
       endStockLoss: roundedEndLoss,
       profit,
-      limiting: firstLimiting
+      limiting: limitingReasons.length ? limitingReasons[0] : 'none'
     };
+  }
+
+  function rankForScore(score, profit) {
+    if (profit <= 0) return '💸 아차! 적자가 났어요 — 다시 도전해 볼까요?';
+    if (score >= 90) return '🏆 전설의 카페 사장님!';
+    if (score >= 75) return '⭐ 대박 가게 사장님!';
+    if (score >= 50) return '☕ 센스 있는 초보 사장님!';
+    return '🌱 감을 잡았어요! 한 판 더 해 볼까요?';
   }
 
   function summarizeRun(config, scenario, dayLogs) {
@@ -274,10 +259,8 @@
     let totalEndLoss = 0;
     let totalProfit = 0;
     let totalMissedProfit = 0;
-    let predictionHits = 0;
 
     const lossCandidates = [];
-
     dayLogs.forEach((log, idx) => {
       const dayNo = idx + 1;
       totalRevenue += log.revenue;
@@ -288,48 +271,42 @@
       totalEndLoss += log.endStockLoss;
       totalProfit += log.profit;
       totalMissedProfit += log.missedSalesProfit;
-      if (log.predictionHit) predictionHits += 1;
 
       if (log.wasteLoss > 0) {
         lossCandidates.push({
           impact: log.wasteLoss,
-          title: dayNo + '일차 우유 유통기한 폐기',
-          concept: '유통기한·과잉 발주 비용',
-          detail: '남은 우유 ' + (log.wastedUnits.milk || 0).toLocaleString('ko-KR') +
-            'ml가 폐기되어 ' + log.wasteLoss.toLocaleString('ko-KR') + '원의 손실이 발생했습니다.'
+          title: dayNo + '일차에 딸기우유 ' + (log.wastedUnits.milk || 0) + '잔분을 버렸어요!',
+          detail: '유통기한이 지나 ' + log.wasteLoss.toLocaleString('ko-KR') + '원을 날렸어요. 비 오는 날·마지막 날에는 우유를 조금 덜 사 보세요.'
         });
       }
       if (log.missedSalesProfit > 0) {
         const limName = log.limiting === 'capacity'
-          ? '설비 용량'
+          ? '하루 최대 30잔 한도'
           : (config.ingredients[log.limiting] ? config.ingredients[log.limiting].name : '재료');
         lossCandidates.push({
           impact: log.missedSalesProfit,
-          title: dayNo + '일차 ' + limName + ' 부족으로 품절',
-          concept: '한계재료·품절 기회손실',
-          detail: limName + ' 부족으로 주문을 놓쳐 약 ' + log.missedSalesProfit.toLocaleString('ko-KR') +
-            '원의 공헌이익 기회를 놓쳤습니다.'
+          title: dayNo + '일차에 ' + limName + '가 모자라서 손님이 돌아갔어요!',
+          detail: '더 팔 수 있었는데 약 ' + log.missedSalesProfit.toLocaleString('ko-KR') + '원의 이익 기회를 놓쳤어요.'
         });
       }
       if (log.endStockLoss > 0) {
         lossCandidates.push({
           impact: log.endStockLoss,
-          title: '기말 과잉 재고 평가손실',
-          concept: '적정 재고·기말 평가',
-          detail: '마감 시 남은 원두·컵 재고가 과다해 평가손실 ' + log.endStockLoss.toLocaleString('ko-KR') + '원이 반영되었습니다.'
+          title: '3일차 끝나고 원두가 너무 많이 남았어요!',
+          detail: '남은 원두를 반값에 처분하느라 ' + log.endStockLoss.toLocaleString('ko-KR') + '원 손해를 봤어요.'
         });
       }
     });
 
     lossCandidates.sort((a, b) => b.impact - a.impact);
-    const misses = lossCandidates.slice(0, 3).map(({ title, concept, detail }) => ({ title, concept, detail }));
-
+    const misses = lossCandidates.slice(0, 2).map(({ title, detail }) => ({ title, detail }));
     const score = scenario.idealProfit > 0
       ? Math.max(0, Math.min(100, Math.round((totalProfit / scenario.idealProfit) * 100)))
       : 0;
 
     return {
       score,
+      rank: rankForScore(score, totalProfit),
       idealProfit: scenario.idealProfit,
       totalRevenue,
       totalPurchase,
@@ -339,7 +316,6 @@
       totalEndLoss,
       totalProfit,
       totalMissedProfit,
-      predictionHits,
       misses,
       metrics: {
         profit: totalProfit,
@@ -361,6 +337,7 @@
     buildScenario,
     computeIdealProfit,
     simulateDay,
+    rankForScore,
     summarizeRun
   };
 });
