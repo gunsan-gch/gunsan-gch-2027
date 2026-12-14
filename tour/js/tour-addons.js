@@ -56,8 +56,8 @@ function drawAvatar(c,dir='down',frame=1,equip=state.equip,who='player',marks){
   window.TourCostumes.draw(c,sprite,dir,frame,outfit,marks);
 }
 
-  // 지도용 걷기 시트는 3열 × 4행입니다. 아름은 64×80, 송현은 32×40입니다.
-  const npcSheets={yuna:'img/npcs/sheets/yuna.png?v=20261213-areum4',songhyeon:'img/npcs/sheets/songhyeon.png?v=20261118'};
+  // 플레이어와 같은 32×40 칸을 걸음 3열 × 방향 4행으로 배치합니다.
+  const npcSheets={yuna:'img/npcs/sheets/yuna.png?v=20261214-areum5',songhyeon:'img/npcs/sheets/songhyeon.png?v=20261118'};
   const npcImages=Object.fromEntries(Object.entries(npcSheets).map(([id,src])=>{const im=new Image();im.onload=()=>paint();im.src=src;return [id,im];}));
   function drawNpc(c, id, row = 0, frame = 1) {
     const im = npcImages[id];
@@ -267,7 +267,7 @@ function drawAvatar(c,dir='down',frame=1,equip=state.equip,who='player',marks){
   ];
   // 아름 선배 말풍선: 한 줄씩 말하듯이
   const yunaSays = (lines, compact = false) => `
-    <div class="senior-card is-talk${compact ? ' is-compact' : ''}"><div class="addon-portrait"><img class="songhyeon-portrait" src="img/npcs/portraits/yuna.png" width="104" height="104" alt=""></div>
+    <div class="senior-card is-talk${compact ? ' is-compact' : ''}"><div class="addon-portrait"><img class="songhyeon-portrait" src="img/npcs/portraits/yuna.png?v=20261214-areum5" width="104" height="104" alt=""></div>
       <div><strong>아름 선배 · 전교회장</strong>${lines.map(line => `<p>${line}</p>`).join('')}</div>
     </div>`;
   // 준비물 3칸 (찾을 곳 표시는 미션 시작 전 안내에서만)

@@ -27,6 +27,9 @@
     ['songhyeon', '송현', '포스터 완성!'],
     ['eunryeong', '은령', '장부 같이 보자!']
   ];
+  const guestPortrait = id => id === 'yuna'
+    ? 'img/npcs/portraits/yuna.png?v=20261214-areum5'
+    : 'img/npcs/portraits/' + id + '.png';
   const LESSON = [GOODS[1], GOODS[5], GOODS[7]];
   const RULES = { seconds: 60, penaltySeconds: 3, comboBonusSeconds: 1, tip: 500,
     starRule: { three: 10, two: 6, slipsPenalty: 4 } };
@@ -92,7 +95,7 @@
           <span class="till-clock" aria-hidden="true"></span>
         </div>
         <div class="till-scene">
-          <div class="till-guest"><img src="img/npcs/portraits/yuna.png" alt="" width="224" height="224"></div>
+          <div class="till-guest"><img src="${guestPortrait(GUESTS[0][0])}" alt="" width="224" height="224"></div>
           <div class="till-bubble"><b class="till-name">아름 선배</b><span class="till-line">${GUESTS[0][2]}</span></div>
           <div class="till-burst" aria-hidden="true" hidden></div>
         </div>
@@ -238,7 +241,7 @@
     function nextCustomer(reward = '') {
       const order = state.order = makeOrder(state.served + 1, random, game.brokenChance);
       const [id, name, line] = GUESTS[state.served % GUESTS.length];
-      $('.till-guest img').src = 'img/npcs/portraits/' + id + '.png';
+      $('.till-guest img').src = guestPortrait(id);
       $('.till-name').textContent = name + ' 선배';
       $('.till-line').textContent = state.served && id === 'yuna' ? '다시 왔지!' : line;
       $('.till-items').replaceChildren(...order.goods.map(item => {

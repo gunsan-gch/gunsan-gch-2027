@@ -8,6 +8,21 @@ const html = read('index.html');
 const festival = read('js/festival-story.js');
 const cover = read('js/ai-cover.js');
 
+// 초대장·엔딩·체험 선택·대화·매점이 동일한 버전의 아름 선배를 표시합니다.
+{
+  const portrait = 'img/npcs/portraits/yuna.png';
+  const urls = [...html.matchAll(/src="(img\/npcs\/portraits\/yuna\.png[^"]*)"/g)].map(m => m[1]);
+  assert.equal(urls.length, 3);
+  assert.equal(new Set(urls).size, 1);
+  for (const script of ['js/tour-addons.js', 'js/game-cashier.js']) {
+    assert.ok(read(script).includes(urls[0]), script);
+  }
+  for (const [file, width, height] of [[portrait, 224, 224], ['img/npcs/sheets/yuna.png', 3*32, 4*40]]) {
+    const png = fs.readFileSync(path.resolve(__dirname, '..', file));
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [width, height], file);
+  }
+}
+
 class Element {
   constructor(tag = '') {
     this.tag = tag;
@@ -131,14 +146,15 @@ function environment(search = '', hash = '') {
   assert.ok(!stage.classList.contains('is-intro'));
 }
 
-for (const [query,hash] of [['?game=cafe',''],['?room=도서실',''],['','#floor-3'],['?invite=1&game=cafe',''],['?invite=1','#floor-1']]) {
+for (const [query,hash] of [['?game=cafe',''],['?room=도서실',''],['','#floor-3'],['?invite=1&game=cafe','']]) {
   const env = environment(query,hash);
   vm.runInNewContext(festival,env.ctx); vm.runInNewContext(cover,env.ctx); env.flush();
   assert.ok(!env.document.querySelector('dialog[open]'));
 }
 
-for (const query of ['', '?invite=1', '?view=2d']) {
-  const env = environment(query);
+// 초대장 바로가기에는 지도가 붙인 층 해시가 남아 있어도 초대장이 열립니다.
+for (const [query,hash] of [['',''],['?invite=1',''],['?invite=1','#floor-1'],['?view=2d','']]) {
+  const env = environment(query,hash);
   env.storage.set('gch-tour-invite-seen', '1');
   env.storage.set('gch-tour-cover-seen', '1');
   vm.runInNewContext(festival,env.ctx); vm.runInNewContext(cover,env.ctx); env.flush();

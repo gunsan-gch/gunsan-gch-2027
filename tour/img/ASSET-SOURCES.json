@@ -986,6 +986,13 @@
       "sha256": "89564dcb501c3dba3b8d5a67229fc5a26b814ed7c82aa6f7ce1ac05f63d5a219",
       "generator": "tools/make_bookshop_art.mjs"
     },
+    "npcs/portraits/yuna.png": {
+      "output": "npcs/portraits/yuna.png",
+      "kind": "npc",
+      "description": "아름 · 갈색 단발과 분홍 리본, 별이 새겨진 청록색 수첩",
+      "sha256": "6ca4d8936d5fed6b431fde0d6bbda0ec5c91fb2a1b6c59c64cf1174edd2530a1",
+      "source": "기존 아름 선배 초상화를 송현·수빈·현아의 픽셀 그림체에 맞춰 다시 제작한 투명 224×224 PNG"
+    },
     "npcs/portraits/songhyeon.png": {
       "output": "npcs/portraits/songhyeon.png",
       "kind": "npc",
@@ -1041,6 +1048,13 @@
       "description": "재희 · 자주색 머리핀과 고양이 책갈피가 꽂힌 책",
       "sha256": "9a08f420316b7c1deaf58b153aac8814e1487afd7dbd66f0959c7f9de4f13e28",
       "source": "녹원책방 업데이트용 제작 초상 시트, 투명 224×224 PNG"
+    },
+    "npcs/sheets/yuna.png": {
+      "output": "npcs/sheets/yuna.png",
+      "kind": "npc",
+      "description": "아름 선배 지도 캐릭터 · 갈색 단발과 분홍 리본, 별 수첩",
+      "sha256": "03570e907beac429d269eb51b8e604fa3fc1159fdccdd4a7ca93c5c668b60037",
+      "source": "walker.png의 방향별 동작을 바탕으로 제작한 32×40 걷기 시트(3열 × 4행)"
     },
     "npcs/sheets/songhyeon.png": {
       "output": "npcs/sheets/songhyeon.png",
