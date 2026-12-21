@@ -15,7 +15,7 @@
       id: 'cafe-boss',
       badge: '카페비즈과 · ERP비즈니스과',
       title: '☕ 3일 카페 사장님 도전',
-      desc: '날씨 예보를 보고 원두와 딸기우유를 알맞게 사서 팔아 보세요. 3일 동안 순수익을 얼마나 불릴 수 있을까요?',
+      desc: '날씨 예보를 보고 원두와 딸기우유를 알맞게 사 보세요. 3일 동안 음료를 팔고 비용을 빼면 얼마가 남을까요?',
       duration: '약 2분 · 3일 운영',
       iconImg: '../tour/img/games/cafe/drink-strawberry-latte.png',
       mount: (el, ctx) => root.LabCafeView.mount(el, ctx)

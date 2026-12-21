@@ -1,6 +1,6 @@
 /* =========================================================================
    ☕ 3일 카페 사장님 도전 — 순수 규칙·손익 계산 엔진 (DOM 없음 · 브라우저/Node 공용)
-   - 한계재료, 2일 FIFO 유통기한 폐기, 설비 한도(30잔), 기말 원두 반값 처분
+   - 한계재료, 우유 선입선출·2일 사용, 설비 한도(30잔), 기말 원두 반값 처분
    ========================================================================= */
 (function (root, factory) {
   const api = factory(root);
@@ -127,16 +127,17 @@
 
   function maxCupsForMenu(stock, menu) {
     let minCups = Infinity;
-    let bottleneck = null;
+    const bottlenecks = [];
     for (const [ingId, need] of Object.entries(menu.recipe)) {
       const avail = totalStockQty(stock[ingId]);
       const possible = Math.floor(avail / need);
       if (possible < minCups) {
         minCups = possible;
-        bottleneck = ingId;
+        bottlenecks.length = 0;
       }
+      if (possible === minCups) bottlenecks.push(ingId);
     }
-    return { possible: minCups, bottleneck };
+    return { possible: minCups, bottlenecks };
   }
 
   function simulateDay(prevStock, orderPacks, priorityOrder, demand, config, isFinalDay) {
@@ -170,7 +171,7 @@
 
       if (missed[mId] > 0) {
         missedSalesProfit += missed[mId] * menuMargin(menu, ingredients);
-        if (capCheck.possible <= prevCap) limitingReasons.push(capCheck.bottleneck);
+        if (capCheck.possible <= prevCap) limitingReasons.push(...capCheck.bottlenecks);
         else limitingReasons.push('capacity');
       }
 
@@ -182,7 +183,7 @@
       }
     }
 
-    // 유통기한 경과 폐기 (마지막 날에는 남은 딸기우유 전량 폐기)
+    // 사용 기한이 지난 우유는 폐기한다. 영업 종료일에는 새로 산 분량까지 모두 정리한다.
     let wasteCost = 0;
     let wasteFee = 0;
     const wastedUnits = {};
@@ -203,23 +204,23 @@
       stock[ingId] = kept;
     }
 
-    // 마지막 날 남은 원두 반값 처분 손실
-    let endStockLoss = 0;
+    // 처분한 원두는 재고에서 제거한다. 손익에는 원가와 회수액의 차이만 반영한다.
     let endStockBookValue = 0;
     if (isFinalDay) {
       for (const [ingId, ing] of Object.entries(ingredients)) {
         if (ing.life != null) continue;
-        const leftQty = totalStockQty(stock[ingId]);
-        const bookVal = leftQty * unitCostOf(ing);
-        endStockBookValue += bookVal;
-        endStockLoss += bookVal * (1 - config.endValue);
+        endStockBookValue += totalStockQty(stock[ingId]) * unitCostOf(ing);
+        stock[ingId] = 0;
       }
     }
 
-    const totalWasteLoss = Math.round(wasteCost + wasteFee);
+    const totalWasteLoss = Math.round(wasteCost) + Math.round(wasteFee);
     const roundedCogs = Math.round(cogs);
-    const roundedEndLoss = Math.round(endStockLoss);
-    const profit = Math.round(revenue - roundedCogs - totalWasteLoss - config.fixedCost - roundedEndLoss);
+    const endStockProceeds = Math.round(endStockBookValue * config.endValue);
+    const endStockLoss = Math.round(endStockBookValue) - endStockProceeds;
+    // 발주액은 재고 구입액이다. 쓴 재료비, 폐기 손실, 처분 손실과 중복 차감하지 않는다.
+    // 못 판 음료의 예상 공헌이익도 실제 비용이 아니다.
+    const profit = Math.round(revenue) - roundedCogs - totalWasteLoss - config.fixedCost - endStockLoss;
 
     return {
       stockAfter: stock,
@@ -236,26 +237,46 @@
       wastedUnits,
       fixedCost: config.fixedCost,
       endStockBookValue: Math.round(endStockBookValue),
-      endStockLoss: roundedEndLoss,
+      endStockProceeds,
+      endStockLoss,
       profit,
-      limiting: limitingReasons.length ? limitingReasons[0] : 'none'
+      limiting: limitingReasons[0] || 'none',
+      limitingReasons: [...new Set(limitingReasons)]
     };
   }
 
+  function missedReason(config, log) {
+    const reasons = log.limitingReasons || [log.limiting];
+    if (reasons.includes('capacity')) return '하루 판매 한도에 도달했어요.';
+    const names = Object.keys(config.ingredients).filter(id => reasons.includes(id)).map(id => config.ingredients[id].name);
+    return (names.join('와 ') || '재료') + '가 모자랐어요.';
+  }
+
   function rankForScore(score, profit) {
-    if (profit <= 0) return '💸 아차! 적자가 났어요 — 다시 도전해 볼까요?';
+    if (profit < 0) return '💸 적자예요. 매출보다 비용이 더 컸어요.';
+    if (profit === 0) return '⚖️ 손익분기점! 매출과 비용이 딱 같아요.';
     if (score >= 90) return '🏆 전설의 카페 사장님!';
     if (score >= 75) return '⭐ 대박 가게 사장님!';
     if (score >= 50) return '☕ 센스 있는 초보 사장님!';
     return '🌱 감을 잡았어요! 한 판 더 해 볼까요?';
   }
 
+  function scoreForProfit(profit, idealProfit) {
+    // 손익분기점과 적자는 0점이다. 작은 흑자가 반올림으로 0점이 되지 않게 한다.
+    if (idealProfit <= 0 || profit <= 0) return 0;
+    // 원 단위 정수에 100을 먼저 곱해 정확히 0.5점인 경계에서의 오차를 피한다.
+    return Math.max(1, Math.min(100, Math.round(profit * 100 / idealProfit)));
+  }
+
   function summarizeRun(config, scenario, dayLogs) {
     let totalRevenue = 0;
     let totalPurchase = 0;
     let totalCogs = 0;
-    let totalWaste = 0;
+    let totalWasteCost = 0;
+    let totalWasteFee = 0;
     let totalFixed = 0;
+    let totalEndBookValue = 0;
+    let totalEndProceeds = 0;
     let totalEndLoss = 0;
     let totalProfit = 0;
     let totalMissedProfit = 0;
@@ -266,8 +287,11 @@
       totalRevenue += log.revenue;
       totalPurchase += log.purchaseCost;
       totalCogs += log.cogs;
-      totalWaste += log.wasteLoss;
+      totalWasteCost += log.wasteCost;
+      totalWasteFee += log.wasteFee;
       totalFixed += log.fixedCost;
+      totalEndBookValue += log.endStockBookValue;
+      totalEndProceeds += log.endStockProceeds;
       totalEndLoss += log.endStockLoss;
       totalProfit += log.profit;
       totalMissedProfit += log.missedSalesProfit;
@@ -275,34 +299,33 @@
       if (log.wasteLoss > 0) {
         lossCandidates.push({
           impact: log.wasteLoss,
-          title: dayNo + '일차에 딸기우유 ' + (log.wastedUnits.milk || 0) + '잔분을 버렸어요!',
-          detail: '유통기한이 지나 ' + log.wasteLoss.toLocaleString('ko-KR') + '원을 날렸어요. 비 오는 날·마지막 날에는 우유를 조금 덜 사 보세요.'
+          title: dayNo + '일차에 ' + (dayNo === config.days ? '영업을 마쳐서' : '사용 기한이 지나서') +
+            ' 딸기우유 ' + log.wastedUnits.milk + '잔분을 버렸어요.',
+          detail: '우유 값 ' + log.wasteCost.toLocaleString('ko-KR') + '원에 처리비 ' +
+            log.wasteFee.toLocaleString('ko-KR') + '원까지 들었어요. 다음엔 남은 우유부터 확인해 보세요.'
         });
       }
       if (log.missedSalesProfit > 0) {
-        const limName = log.limiting === 'capacity'
-          ? '하루 최대 30잔 한도'
-          : (config.ingredients[log.limiting] ? config.ingredients[log.limiting].name : '재료');
         lossCandidates.push({
           impact: log.missedSalesProfit,
-          title: dayNo + '일차에 ' + limName + '가 모자라서 손님이 돌아갔어요!',
-          detail: '더 팔 수 있었는데 약 ' + log.missedSalesProfit.toLocaleString('ko-KR') + '원의 이익 기회를 놓쳤어요.'
+          title: dayNo + '일차에 ' + missedReason(config, log),
+          detail: '못 판 음료의 판매가에서 재료비를 빼면 ' + log.missedSalesProfit.toLocaleString('ko-KR') +
+            '원이에요. 놓친 판매 기회라서 손익에서 따로 빼지 않아요.'
         });
       }
       if (log.endStockLoss > 0) {
         lossCandidates.push({
           impact: log.endStockLoss,
-          title: '3일차 끝나고 원두가 너무 많이 남았어요!',
-          detail: '남은 원두를 반값에 처분하느라 ' + log.endStockLoss.toLocaleString('ko-KR') + '원 손해를 봤어요.'
+          title: '마지막 날에 원두가 남았어요.',
+          detail: '원두를 산 값보다 ' + log.endStockLoss.toLocaleString('ko-KR') + '원 싸게 팔았어요. 두 메뉴에 쓸 원두를 합쳐서 주문해 보세요.'
         });
       }
     });
 
     lossCandidates.sort((a, b) => b.impact - a.impact);
     const misses = lossCandidates.slice(0, 2).map(({ title, detail }) => ({ title, detail }));
-    const score = scenario.idealProfit > 0
-      ? Math.max(0, Math.min(100, Math.round((totalProfit / scenario.idealProfit) * 100)))
-      : 0;
+    const totalWaste = totalWasteCost + totalWasteFee;
+    const score = scoreForProfit(totalProfit, scenario.idealProfit);
 
     return {
       score,
@@ -312,7 +335,11 @@
       totalPurchase,
       totalCogs,
       totalWaste,
+      totalWasteCost,
+      totalWasteFee,
       totalFixed,
+      totalEndBookValue,
+      totalEndProceeds,
       totalEndLoss,
       totalProfit,
       totalMissedProfit,
@@ -337,6 +364,7 @@
     buildScenario,
     computeIdealProfit,
     simulateDay,
+    missedReason,
     rankForScore,
     summarizeRun
   };

@@ -173,40 +173,116 @@ const CafeRules = require(path.join(CLASS_DIR, 'js', 'cafe-rules.js'));
 (function checkCafe() {
   const cfg = global.LAB_CAFE['cafe-boss'];
 
-  // 한계재료 이동 검산: 수요 아메리카노 12, 라떼 10, 원두 18개, 월세 20,000원, 라떼 먼저 판매
+  // 한계재료 이동 검산: 수요 아메리카노 12, 라떼 10, 원두 18개, 하루 고정비 20,000원, 라떼 먼저 판매
   const empty = CafeRules.createEmptyStock(cfg.ingredients);
-  // 딸기우유 8개 → 라떼 8잔(이익 20,000) + 아메리카노 10잔(이익 20,000) − 월세 20,000 = 20,000원 (병목: milk)
+  // 딸기우유 8개 → 라떼 8잔(공헌이익 20,000) + 아메리카노 10잔(공헌이익 20,000) − 고정비 20,000 = 20,000원
   const r1 = CafeRules.simulateDay(empty, { bean: 18, milk: 8 }, ['latte', 'americano'], { americano: 12, latte: 10 }, cfg, true);
   assert.deepEqual(r1.sold, { latte: 8, americano: 10 });
   assert.equal(r1.profit, 20000);
   assert.equal(r1.limiting, 'milk');
-  // 딸기우유 10개 → 라떼 10잔(이익 25,000) + 아메리카노 8잔(이익 16,000) − 월세 20,000 = 21,000원 (병목: bean)
+  assert.deepStrictEqual(r1.limitingReasons, ['milk', 'bean']);
+  assert.match(CafeRules.missedReason(cfg, r1), /원두와 딸기우유/);
+  // 딸기우유 10개 → 라떼 10잔(공헌이익 25,000) + 아메리카노 8잔(공헌이익 16,000) − 고정비 20,000 = 21,000원
   const r2 = CafeRules.simulateDay(empty, { bean: 18, milk: 10 }, ['latte', 'americano'], { americano: 12, latte: 10 }, cfg, true);
   assert.deepEqual(r2.sold, { latte: 10, americano: 8 });
   assert.equal(r2.profit, 21000);
   assert.equal(r2.limiting, 'bean');
+  assert.deepStrictEqual(r2.limitingReasons, ['bean']);
 
   const scA = CafeRules.buildScenario(cfg, '20301');
   const scB = CafeRules.buildScenario(cfg, '20301');
   assert.deepEqual(scA.days.map(d => d.demand), scB.days.map(d => d.demand));
 
-  function runPolicy(seed, policyFn) {
+  // 점수와 손익 판정은 별개다. 손익 0원은 점수와 관계없이 손익분기점이다.
+  for (const score of [0, 100]) {
+    assert.match(CafeRules.rankForScore(score, -1), /적자/);
+    assert.match(CafeRules.rankForScore(score, 0), /손익분기점/);
+    assert.doesNotMatch(CafeRules.rankForScore(score, 1), /적자|손익분기점/);
+  }
+  for (const [score, rank] of [[49, /감을/], [50, /초보/], [74, /초보/],
+    [75, /대박/], [89, /대박/], [90, /전설/], [100, /전설/]]) {
+    assert.match(CafeRules.rankForScore(score, 1), rank);
+  }
+
+  const sell = (stock, bean, milk, americano, latte, final = false) =>
+    CafeRules.simulateDay(stock, { bean, milk }, ['latte', 'americano'], { americano, latte }, cfg, final);
+  for (const [cups, expected] of [[9, -2000], [10, 0], [11, 2000]]) {
+    const day = sell(empty, cups, 0, cups, 0);
+    assert.strictEqual(day.profit, expected);
+    assert.strictEqual(day.revenue, cups * 3000);
+    assert.strictEqual(day.cogs, cups * 1000);
+  }
+  assert.strictEqual(sell(empty, 8, 8, 0, 8).profit, 0); // 라떼만 8잔
+  assert.strictEqual(sell(empty, 9, 4, 5, 4).profit, 0); // 두 메뉴를 함께 판매
+
+  // 전날 재고 → 먼저 산 우유부터 사용 → 기한이 지난 분량만 폐기 → 마지막 날 전량 정리
+  const first = sell(empty, 12, 3, 10, 0);
+  assert.strictEqual(first.purchaseCost, 15000);
+  assert.strictEqual(first.profit, 0);
+  assert.deepStrictEqual(first.stockAfter, { bean: 2, milk: [{ qty: 3, age: 1 }] });
+  const second = sell(first.stockAfter, 4, 2, 0, 2);
+  assert.deepStrictEqual(second.stockAfter, { bean: 4, milk: [{ qty: 2, age: 1 }] });
+  assert.strictEqual(second.wastedUnits.milk, 1);
+  assert.strictEqual(second.wasteCost, 1000);
+  assert.strictEqual(second.wasteFee, 200);
+  assert.strictEqual(second.wasteLoss, 1200);
+  assert.strictEqual(second.profit, 9000 - 4000 - 20000 - 1200);
+  const last = sell(second.stockAfter, 0, 1, 0, 2, true);
+  assert.strictEqual(last.wasteLoss, 1200); // 오늘 산 우유도 마지막 날에는 처분
+  assert.strictEqual(last.endStockBookValue, 2000);
+  assert.strictEqual(last.endStockProceeds, 1000);
+  assert.strictEqual(last.endStockLoss, 1000);
+  assert.deepStrictEqual(last.stockAfter, empty);
+  assert.strictEqual(last.profit, 9000 - 4000 - 20000 - 1200 - 1000);
+  assert.strictEqual(sell(empty, 12, 1, 10, 0, true).profit, -2200);
+  assert.strictEqual(sell(empty, 10, 0, 14, 0).profit, 0); // 미판매 4잔은 별도 비용이 아님
+  assert.strictEqual(sell(empty, 35, 20, 20, 20).sold.americano, 10); // 30잔 한도, 라떼 우선
+
+  function runPolicy(seed, policyFn, priority = ['latte', 'americano']) {
     const scen = CafeRules.buildScenario(cfg, seed);
     let st = CafeRules.createEmptyStock(cfg.ingredients);
     const logs = [];
     for (let i = 0; i < cfg.days; i++) {
       const d = scen.days[i];
       const ord = policyFn(st, d, i);
-      const res = CafeRules.simulateDay(st, ord, ['latte', 'americano'], d.demand, cfg, i === cfg.days - 1);
+      const res = CafeRules.simulateDay(st, ord, priority, d.demand, cfg, i === cfg.days - 1);
       st = res.stockAfter;
       logs.push(res);
     }
     const sum = CafeRules.summarizeRun(cfg, scen, logs);
-    const totalDisposal = logs.reduce((s, l) => s + l.wasteFee, 0);
-    const endBook = logs[logs.length - 1].endStockBookValue;
-    const cashCheck = Math.round(sum.totalRevenue - sum.totalPurchase + endBook * cfg.endValue - totalDisposal - sum.totalFixed);
-    assert(Math.abs(sum.totalProfit - cashCheck) <= 2, 'Accounting identity mismatch: ' + sum.totalProfit + ' vs ' + cashCheck);
+    assert.deepStrictEqual(st, empty);
+    assert.strictEqual(sum.totalWaste, sum.totalWasteCost + sum.totalWasteFee);
+    assert.strictEqual(sum.totalPurchase, sum.totalCogs + sum.totalWasteCost + sum.totalEndBookValue);
+    assert.strictEqual(sum.totalEndBookValue, sum.totalEndProceeds + sum.totalEndLoss);
+    assert.strictEqual(sum.totalProfit, sum.totalRevenue - sum.totalCogs - sum.totalWaste - sum.totalFixed - sum.totalEndLoss);
+    // 최종 재고가 없으므로 현금 유입·유출로도 독립 검산한다.
+    const disposal = logs.reduce((s, l) => s + l.wastedUnits.milk * cfg.ingredients.milk.wasteFeePerUnit, 0);
+    const proceeds = logs[logs.length - 1].endStockBookValue * cfg.endValue;
+    assert.strictEqual(sum.totalProfit, sum.totalRevenue - sum.totalPurchase + proceeds - disposal - sum.totalFixed);
     return sum;
+  }
+
+  // 실제 20301번 판에서 원두만 29/30/31잔분 구입. 마지막 1잔분은 반값 처분된다.
+  for (const [beans, profit, rank] of [[15, -2000, /적자/], [16, 0, /손익분기점/], [17, -500, /적자/]]) {
+    const s = runPolicy('20301', (_, d, i) => ({ bean: [9, 5, beans][i], milk: 0 }));
+    assert.strictEqual(s.totalProfit, profit);
+    assert.strictEqual(s.score, 0);
+    assert.match(s.rank, rank);
+  }
+  const tiny = runPolicy('20301', (_, d, i) => ({ bean: [9, 0, 27][i], milk: [0, 22, 0][i] }));
+  assert.strictEqual(tiny.totalProfit, 100);
+  assert.strictEqual(tiny.score, 1);
+  // 41,400 ÷ 72,000 × 100 = 57.5점. 비율부터 계산하면 57.49999999999999가 된다.
+  const half = runPolicy('183', (_, d, i) => ({
+    bean: [21, 2, 29][i], milk: [13, 18, 1][i]
+  }), ['americano', 'latte']);
+  assert.strictEqual(half.totalProfit, 41400);
+  assert.strictEqual(half.idealProfit, 72000);
+  assert.strictEqual(half.score, 58);
+  const perfect = (_, d) => ({ bean: d.demand.americano + d.demand.latte, milk: d.demand.latte });
+  assert.strictEqual(runPolicy('20301', perfect).totalProfit, 70000);
+  for (const idealProfit of [0, -1]) {
+    assert.strictEqual(CafeRules.summarizeRun(cfg, { idealProfit }, [r1]).score, 0);
   }
 
   function smartPolicy(st, dayData) {
@@ -226,6 +302,9 @@ const CafeRules = require(path.join(CLASS_DIR, 'js', 'cafe-rules.js'));
   const avg = arr => arr.reduce((a, b) => a + b, 0) / arr.length;
   const smartS = [], maxS = [], zeroS = [], beanOnlyS = [];
   for (let seed = 20301; seed < 20351; seed++) {
+    const best = runPolicy(String(seed), perfect);
+    assert.strictEqual(best.totalProfit, best.idealProfit);
+    assert.strictEqual(best.score, 100);
     smartS.push(runPolicy(String(seed), smartPolicy).score);
     maxS.push(runPolicy(String(seed), maxPolicy).score);
     zeroS.push(runPolicy(String(seed), zeroPolicy).score);
@@ -351,7 +430,7 @@ const CafeRules = require(path.join(CLASS_DIR, 'js', 'cafe-rules.js'));
     ];
     vm.createContext(ctx);
     for (const file of loadOrder) vm.runInContext(fs.readFileSync(file, 'utf8'), ctx, { filename: file });
-    return { ctx, rootEl, homeBtn, kv, loc };
+    return { ctx, rootEl, homeBtn, liveEl, kv, loc };
   }
 
   // 5-1. 허브 + 영수증 6장 바로 시작 완주 + 리마인더
@@ -412,9 +491,43 @@ const CafeRules = require(path.join(CLASS_DIR, 'js', 'cafe-rules.js'));
     assert(nextDay);
     nextDay.click();
   }
-  assert(cafeBlocked.rootEl.textContent.includes('3일 동안 번 순수익:'));
+  assert(cafeBlocked.rootEl.textContent.includes('3일 손익'));
   assert(cafeBlocked.rootEl.textContent.includes('이 창에서만 기록을 유지해요'));
   assert.equal(cafeBlocked.kv.size, 0);
+
+  // 5-3. 같은 실제 판에서 첫날 9/10/11잔, 이후 7잔과 13잔. 일별·누적·저장·복사 판정 일치
+  for (const [cups, profit, label, score] of [[9, -2000, '적자', 0], [10, 0, '손익분기점', 0], [11, 2000, '흑자', 3]]) {
+    const { rootEl, liveEl, kv } = makeDom('file:///C:/school/class/index.html?task=cafe-boss&seed=20318', false);
+    const button = text => rootEl.querySelectorAll('button').find(b => b.textContent.includes(text));
+    const checkTotal = () => {
+      const total = rootEl.querySelector('.is-total');
+      assert(total.textContent.includes(label));
+      assert.strictEqual(total.querySelector('strong').textContent, LabCore.won(profit));
+      assert.strictEqual(total.classList.contains('is-neg'), profit < 0);
+      assert.strictEqual(total.classList.contains('is-pos'), profit > 0);
+      assert(liveEl.textContent.includes(label));
+    };
+    assert(rootEl.textContent.includes('하루 고정비 20,000원'));
+    assert(rootEl.textContent.includes('10잔 × 2,000원'));
+    for (const [day, n] of [cups, 7, 13].entries()) {
+      const bean = rootEl.querySelector('.order-row');
+      const plusOne = bean.querySelectorAll('button').find(b => b.textContent === '+1');
+      for (let i = 0; i < n; i++) plusOne.click();
+      button('가게 문 열기').click();
+      if (day === 0) checkTotal();
+      button(day === 2 ? '최종 성적표' : '장사 준비하기').click();
+    }
+    checkTotal();
+    if (profit === 0) {
+      assert(rootEl.querySelector('.result-rank').textContent.includes(label));
+      assert(!rootEl.textContent.includes('적자'));
+    }
+    const record = JSON.parse(kv.get('gch-lab-history-v1')).tasks['cafe-boss'][0];
+    assert.strictEqual(record.metrics.profit, profit);
+    assert.strictEqual(record.score, score);
+    button('결과 복사').click();
+    assert(rootEl.querySelector('textarea').value.includes(label));
+  }
 
   console.log('OK [5/5] Full DOM interactive E2E (Hub, Receipt 6-card + fix, Cafe 3-day + alias + blocked storage)');
 })();
