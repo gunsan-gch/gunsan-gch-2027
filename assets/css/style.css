@@ -2236,3 +2236,114 @@ p, li, dd { word-break: keep-all; text-wrap: pretty; }
   .hero-tour-actions .hero-tour-cta, .hero-tour-arcade { padding: 6px 10px; font-size: .8rem; }
 }
 
+/* 추가모집 인원·일정 상세 안내 카드 & 인원표 추가모집 열 */
+.extra-entry .extra-year { font-style: normal; }
+@media (max-width: 440px) { .extra-entry .extra-year { display: none; } }
+
+.extra-admission.has-detail:not([hidden]) {
+  display: flex; flex-direction: column; align-items: stretch; gap: 18px;
+  background: linear-gradient(180deg, #fffdf5 0%, #fff9e6 100%);
+  border: 1.5px solid #e8d28c; box-shadow: 0 10px 28px rgba(20, 40, 90, .06);
+}
+.extra-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 14px 20px; flex-wrap: wrap;
+}
+.extra-head-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 8px; }
+.extra-kicker {
+  display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px;
+  background: var(--navy); color: #fff; font-size: .78rem; font-weight: 800;
+}
+.extra-total-pill {
+  display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 999px;
+  background: var(--yellow); color: var(--navy); font-size: .82rem; font-weight: 800;
+}
+.extra-date-pill {
+  display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+  background: #fff; border: 1px solid #e2d19a; color: #5b6478; font-size: .78rem; font-weight: 700;
+}
+.extra-head h3 { font-size: clamp(1.22rem, 2.2vw, 1.48rem); letter-spacing: -.015em; }
+
+.extra-depts {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+}
+.extra-dept {
+  background: #fff; border: 1px solid #e8dfb9; border-radius: 14px;
+  padding: 14px 14px 12px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;
+}
+.extra-dept-name {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  font-size: .92rem; font-weight: 800; color: var(--navy);
+}
+.extra-dept-name .dot { margin-right: 0; }
+.extra-dept-count strong { font-size: 1.55rem; line-height: 1.1; color: var(--teal-dark); font-weight: 900; }
+.extra-dept small { font-size: .78rem; color: #647087; }
+.extra-dept.is-closed { background: #f8f9fc; border-color: #e2e8f0; opacity: .86; }
+.extra-dept.is-closed .extra-dept-name { color: #5b6478; }
+.extra-closed-pill {
+  display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px;
+  background: #e9eef5; color: #5a657a; font-size: .82rem; font-weight: 800;
+}
+
+.extra-steps {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0;
+}
+.extra-step {
+  background: rgba(255, 255, 255, .85); border: 1px solid #eadfb8; border-radius: 12px;
+  padding: 11px 13px;
+}
+.extra-step dt { font-size: .8rem; font-weight: 800; color: var(--blue-dark); margin-bottom: 4px; }
+.extra-step dd { margin: 0; font-size: .88rem; font-weight: 700; color: var(--navy); line-height: 1.4; word-break: keep-all; }
+.extra-step-date { display: block; }
+.extra-step-end { white-space: nowrap; }
+.extra-step dd small { display: block; margin-top: 3px; font-size: .78rem; font-weight: 600; color: #5b6478; }
+.extra-step.is-primary {
+  background: var(--navy); border-color: var(--navy);
+}
+.extra-step.is-primary dt { color: var(--yellow); }
+.extra-step.is-primary dd { color: #fff; }
+.extra-step.is-primary dd small { color: rgba(255, 255, 255, .82); }
+
+.extra-links-mb { display: none; }
+.extra-foot { display: flex; flex-direction: column; gap: 4px; padding-top: 2px; }
+.extra-rolling { margin: 0 !important; font-size: .86rem; font-weight: 700; color: var(--navy); }
+
+/* 모집인원표 5열(추가모집 포함) */
+.seats-table.has-extra .col-dept { width: 36%; }
+.seats-table.has-extra .col-count,
+.seats-table.has-extra .col-extra { width: 16%; }
+.seats-table.has-extra thead th.th-extra { background: #fff4cc; color: var(--navy); }
+.seats-table.has-extra tbody td.td-extra { background: #fffdf3; }
+.seats-table.has-extra tbody td.td-extra strong { color: var(--teal-dark); font-weight: 900; }
+.seats-table.has-extra tbody td.td-extra.is-closed span {
+  display: inline-block; padding: 2px 7px; border-radius: 999px;
+  background: #edf1f7; color: #647087; font-size: .78rem; font-weight: 700;
+}
+.seats-table.has-extra tfoot td.td-extra-total strong { color: var(--yellow); }
+
+/* 전형 일정 카드 내 예정/마감 배지 */
+.sch-badge {
+  display: inline-block; margin-left: 5px; padding: 1px 7px; border-radius: 999px;
+  background: var(--yellow); color: var(--navy); font-size: .72rem; font-weight: 800; vertical-align: 1px;
+}
+.sch-badge.is-ended { background: #e8edf5; color: #647087; }
+.schedule-dl > div.is-closed-sch dt { color: #6c768b; }
+.schedule-dl > div.is-closed-sch dd { color: #7c8599; }
+
+@media (max-width: 900px) {
+  .extra-depts, .extra-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .extra-links-pc { display: none; }
+  .extra-links-mb { display: flex; }
+  .extra-dept { padding: 11px 8px; }
+  .extra-dept-name { font-size: .84rem; }
+  .extra-dept-count strong { font-size: 1.32rem; }
+  .extra-step { padding: 10px 11px; }
+  .extra-step dd { font-size: .8rem; }
+  .extra-step dd small { font-size: .74rem; }
+  .seats-table.has-extra { font-size: .8rem; }
+  .seats-table.has-extra th, .seats-table.has-extra td { padding: 12px 3px; }
+  .seats-table.has-extra thead th { font-size: .74rem; }
+  .seats-table.has-extra tbody td.td-extra.is-closed span { padding: 2px 5px; font-size: .72rem; }
+}
+
