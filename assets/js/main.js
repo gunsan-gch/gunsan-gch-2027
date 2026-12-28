@@ -1415,8 +1415,8 @@
     var where = a.classList.contains("facility-tour-link") ? "facility" : a.classList.contains("tour-banner") ? "banner"
       : a.classList.contains("dept-play") || a.classList.contains("dept-invite") ? "department"
       : a.classList.contains("hero-quiz") ? "quiz"
-      : a.closest(".hero-games") ? "arcade"
-      : a.classList.contains("hero-tour") ? "hero" : "nav";
+      : a.closest(".hero-games") || a.classList.contains("hero-tour-arcade") ? "arcade"
+      : a.classList.contains("hero-tour") || a.closest(".hero-tour") ? "hero" : "nav";
     try {
       if (typeof window.gtag === "function") {
         window.gtag("event", "tour_click", {
