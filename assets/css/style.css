@@ -2159,3 +2159,40 @@ p, li, dd { word-break: keep-all; text-wrap: pretty; }
   .extra-links { justify-content: flex-start; }
   .extra-links .btn { flex: 1 1 auto; }
 }
+
+/* 첫 화면 강조 배지 2종 나란히 배치 (코레일 3년 연속 + 공무원 9년 연속) */
+.hero-feat-list { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1 1 100%; }
+.hero-feat.is-logo .hero-feat-brand {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding-left: 0; border-left: 0; white-space: nowrap;
+}
+.hero-feat.is-logo .hero-feat-label { font-weight: 800; color: var(--navy); letter-spacing: -.01em; }
+.hero-feat.is-logo .hero-feat-text { padding-left: 8px; border-left: 1px solid var(--line); white-space: nowrap; }
+@media (max-width: 600px) {
+  .hero-feat-list { gap: 5px; }
+  .hero-feat-list .hero-feat.is-logo { font-size: .75rem; padding: 4px 8px 4px 7px; gap: 5px; }
+  .hero-feat-list .hero-feat.is-logo img { height: 15px; }
+  .hero-feat-list .hero-feat.is-logo .hero-feat-brand { gap: 3px; }
+  .hero-feat-list .hero-feat.is-logo .hero-feat-text { padding-left: 5px; }
+}
+@media (max-width: 383px) {
+  .hero-feat-list .hero-feat.is-logo { font-size: .7rem; padding: 4px 7px 4px 6px; gap: 4px; }
+  .hero-feat-list .hero-feat.is-logo img { height: 13px; }
+  .hero-feat-list .hero-feat.is-logo .hero-feat-text { padding-left: 4px; }
+}
+
+/* 현 고3 취업·진로 현황: 직렬(관세직 · 세무직) 및 연속 합격 표시 */
+.senior-detail {
+  margin-top: 8px; padding: 2px 10px; border-radius: 999px;
+  background: var(--blue-soft); color: var(--blue-dark); font-size: .82rem; font-weight: 800;
+}
+.senior-streak {
+  margin-top: 6px; font-size: .82rem; font-weight: 800; color: var(--teal-dark);
+}
+.senior-detail + .senior-streak { margin-top: 4px; }
+@media (max-width: 760px) {
+  .senior-card.is-exam.is-final-only { grid-column: auto; }
+  .senior-detail { font-size: .76rem; padding: 2px 8px; }
+  .senior-streak { font-size: .76rem; }
+}
+

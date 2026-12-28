@@ -683,16 +683,18 @@
             '<div class="senior-metric is-final"><strong>' + f.count + '<span class="unit">명</span></strong><span>최종 합격</span></div></article>';
         }).join('') + '</div>' : '') +
         (exams.length ? '<div class="senior-row" style="--n:' + exams.length + '">' + exams.map(function (ex, index) {
-          return '<article class="senior-card is-exam exam-' + (index + 1) + '">' + seniorLogo(ex) + '<h4>' + esc(ex.name) + '</h4>' +
-            (ex.finalPassed != null && ex.show === "final"
-              ? '<div class="senior-metric is-final"><strong>' + ex.finalPassed + '<span class="unit">명</span></strong><span>최종 합격</span></div></article>'
-              : '') +
-            (ex.finalPassed != null && ex.show === "final" ? '' :
-            '<div class="senior-flow' + (ex.finalPassed != null ? ' has-final' : '') + '">' +
-            (ex.finalPassed != null && ex.show === "pass-final" ? '' : '<div class="senior-metric"><strong>' + ex.applied + '<span class="unit">명</span></strong><span>지원</span></div><span class="senior-arrow" aria-hidden="true">→</span>') +
-            '<div class="senior-metric is-pass"><strong>' + ex.firstStagePassed + '<span class="unit">명</span></strong><span>1차 합격</span></div>' +
-            (ex.finalPassed != null ? '<span class="senior-arrow" aria-hidden="true">→</span><div class="senior-metric is-final"><strong>' + ex.finalPassed + '<span class="unit">명</span></strong><span>최종 합격</span></div>' : '') + '</div>' +
-            (ex.finalPassed == null && senior.examNote ? '<p class="senior-wait">' + icon("clock") + '<span>' + esc(senior.examNote) + '</span></p>' : '') + '</article>');
+          var finalOnly = ex.finalPassed != null && ex.show === "final";
+          var meta = (has(ex.detail) ? '<p class="senior-detail">' + esc(ex.detail) + '</p>' : '') +
+            (has(ex.streak) ? '<p class="senior-streak">' + esc(ex.streak) + '</p>' : '');
+          return '<article class="senior-card is-exam exam-' + (index + 1) + (finalOnly ? ' is-final-only' : '') + '">' + seniorLogo(ex) + '<h4>' + esc(ex.name) + '</h4>' +
+            (finalOnly
+              ? '<div class="senior-metric is-final"><strong>' + ex.finalPassed + '<span class="unit">명</span></strong><span>최종 합격</span></div>' + meta + '</article>'
+              : '<div class="senior-flow' + (ex.finalPassed != null ? ' has-final' : '') + '">' +
+                (ex.finalPassed != null && ex.show === "pass-final" ? '' : '<div class="senior-metric"><strong>' + ex.applied + '<span class="unit">명</span></strong><span>지원</span></div><span class="senior-arrow" aria-hidden="true">→</span>') +
+                '<div class="senior-metric is-pass"><strong>' + ex.firstStagePassed + '<span class="unit">명</span></strong><span>1차 합격</span></div>' +
+                (ex.finalPassed != null ? '<span class="senior-arrow" aria-hidden="true">→</span><div class="senior-metric is-final"><strong>' + ex.finalPassed + '<span class="unit">명</span></strong><span>최종 합격</span></div>' : '') + '</div>' +
+                meta +
+                (ex.finalPassed == null && senior.examNote ? '<p class="senior-wait">' + icon("clock") + '<span>' + esc(senior.examNote) + '</span></p>' : '') + '</article>');
         }).join('') + '</div>' : '') +
       '</div>' +
       (senior.note ? '<p class="note">' + esc(senior.note) + '</p>' : '');
@@ -1109,12 +1111,14 @@
         : '<a class="btn an-btn" href="#admissions">' + icon("info") + '<span>모집 인원·지원 안내</span></a>');
     box.hidden = false;
   })();
-  // 첫 화면 강조 배지
+  // 첫 화면 강조 배지 (단일 객체 또는 배열로 여러 개 나란히 표시)
   (function heroBadge() {
-    var a = $("hero-feat"), hb = D.heroBadge;
-    if (!a || !hb || !has(hb.text)) return;
-    if (hb.style === "line") {
-      // 학교 이름 아래 한 줄 문구로
+    var slot = $("hero-feat"), raw = D.heroBadge;
+    if (!slot || !raw) return;
+    var list = (Array.isArray(raw) ? raw : [raw]).filter(function (b) { return b && has(b.text); });
+    if (!list.length) return;
+    if (list.length === 1 && list[0].style === "line") {
+      var hb = list[0];
       var line = document.createElement("a");
       line.className = "hero-feat-line"; line.href = hb.href || "#careers";
       line.innerHTML = icon("check") + '<span>' + esc(hb.lineText || hb.text) + '</span>';
@@ -1122,10 +1126,29 @@
       if (school) school.parentNode.insertBefore(line, school.nextSibling);
       return;
     }
-    a.className = "hero-feat is-logo";
-    a.innerHTML = (has(hb.logo) ? '<img src="' + esc(hb.logo) + '" alt="' + esc(hb.logoAlt || "") + '" width="265" height="117">' : '') + '<span>' + esc(hb.text) + '</span>';
-    if (has(hb.href)) a.setAttribute("href", hb.href);
-    a.hidden = false;
+    function buildBadge(b, el) {
+      el.className = "hero-feat is-logo";
+      var brand = (has(b.logo)
+        ? '<img src="' + esc(b.logo) + '" alt="' + esc(b.logoAlt || "") + '" width="' + (b.logoWidth || 265) + '" height="' + (b.logoHeight || 117) + '">'
+        : '') + (has(b.label) ? '<b class="hero-feat-label">' + esc(b.label) + '</b>' : '');
+      el.innerHTML = (brand ? '<span class="hero-feat-brand">' + brand + '</span>' : '') +
+        '<span class="hero-feat-text">' + esc(b.text) + '</span>';
+      el.setAttribute("href", has(b.href) ? b.href : "#careers");
+      el.hidden = false;
+      return el;
+    }
+    if (list.length === 1) {
+      buildBadge(list[0], slot);
+      return;
+    }
+    var group = document.createElement("div");
+    group.className = "hero-feat-list";
+    list.forEach(function (b, idx) {
+      var el = idx === 0 ? slot : document.createElement("a");
+      group.appendChild(buildBadge(b, el));
+    });
+    var tags = document.querySelector(".hero-tags");
+    if (tags) tags.appendChild(group);
   })();
   (function heroHooks() {
     var box = $("hero-hooks");
