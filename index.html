@@ -35,7 +35,7 @@
   <link rel="icon" type="image/png" href="assets/img/brand/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/brand/apple-touch-icon.png">
   <!-- ?v= 값: 고칠 때마다 바꾸면 휴대폰에 남은 예전 파일 대신 새 파일을 받습니다 (README 참고) -->
-  <link rel="stylesheet" href="assets/css/style.css?v=20261228-gov9">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261228-hero1">
   <link rel="preload" as="font" href="assets/fonts/EliceDXNeolli-Medium.otf" type="font/otf" crossorigin>
   <link rel="preload" as="font" href="assets/fonts/CookieRun-Black.otf" type="font/otf" crossorigin>
   <meta name="google-site-verification" content="fG7xD5bb5MYqujUC6RHyJgT8Rwqy-YeOj12afvQpXY4" />
@@ -160,32 +160,18 @@
               <div class="hb-sub"><a class="btn btn-ghost hb-more" href="#admissions">입학 안내</a></div>
             </div>
           </div>
-          <!-- 학교 투어와 별개로 게임을 바로 시작할 수 있습니다. tourUrl이 없으면 통째로 숨깁니다. -->
+          <!-- 학교 투어와 미니게임 오락실로 바로 이동합니다. tourUrl이 없으면 통째로 숨깁니다. -->
           <div class="hero-play" data-tour-slot hidden>
-            <a class="hero-tour" href="tour/index.html" data-tour-link>
+            <div class="hero-tour">
               <img src="tour/img/campus-3d/intro-poster.webp?v=20261212-cheese7" width="960" height="640" alt="" fetchpriority="high">
-              <span class="hero-tour-text">
+              <div class="hero-tour-text">
                 <small>픽셀 학교 투어 · 미니게임 26종</small>
                 <strong>치즈와 학교 한 바퀴</strong>
-                <span class="hero-tour-cta">투어 시작 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
-              </span>
-            </a>
-            <div class="hero-games" role="group" aria-label="쉬는 시간 게임 바로 하기">
-              <a href="tour/index.html?game=rush" data-tour-link="game=rush">
-                <img src="tour/img/games/covers/rush.webp" width="1200" height="750" alt="">
-                <span>치즈의 <span>쉬는 시간</span><small>점프로 붕어빵 먹기</small></span>
-              </a>
-              <a href="tour/index.html?game=stack" data-tour-link="game=stack">
-                <img src="tour/img/games/covers/stack.webp" width="1200" height="750" alt="">
-                <span>팬케이크 <span>탑 쌓기</span><small>가운데에 톡!</small></span>
-              </a>
-              <a class="hero-more" href="tour/index.html?arcade=1" data-tour-link="arcade=1" aria-label="오락실에서 더 많은 게임 보기">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                  <rect width="8" height="8" rx="2"/><rect x="12" width="8" height="8" rx="2"/>
-                  <rect y="12" width="8" height="8" rx="2"/><rect x="12" y="12" width="8" height="8" rx="2"/>
-                </svg>
-                오락실
-              </a>
+                <div class="hero-tour-actions">
+                  <a class="hero-tour-cta" href="tour/index.html" data-tour-link>투어 시작 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                  <a class="hero-tour-arcade" href="tour/index.html?arcade=1" data-tour-link="arcade=1" aria-label="미니게임 26종 오락실 바로 가기">미니게임<span class="arcade-count"> 26종</span> <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -468,7 +454,7 @@
 
   <script src="assets/js/site-data.js?v=20261228-gov9"></script>
   <script src="assets/js/class-route.js?v=20261028a"></script>
-  <script src="assets/js/main.js?v=20261228-gov9"></script>
+  <script src="assets/js/main.js?v=20261228-hero1"></script>
 <script type="text/javascript" src="//wcs.pstatic.net/wcslog.js"></script>
 <script type="text/javascript">
 if(!wcs_add) var wcs_add = {};
