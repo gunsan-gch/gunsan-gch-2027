@@ -792,22 +792,6 @@
   });
 
   /* ---------- 입학 안내: 원서접수 기간과 모집인원을 바로 표시 ---------- */
-  var fullTable = !!D.publishFullAdmissionTypeTable;
-  var sumSpecial = 0, sumGeneral = 0, allTypes = true;
-  var rows = D.departments.map(function (d) {
-    if (has(d.specialSeats) && has(d.generalSeats)) { sumSpecial += d.specialSeats; sumGeneral += d.generalSeats; }
-    else allTypes = false;
-    return '<tr><th scope="row"><span class="dot" data-dept="' + esc(d.id) + '"></span>' + esc(d.name) + '</th>' +
-      '<td><strong>' + d.seats + '명</strong></td>' +
-      (fullTable ? '<td>' + (has(d.specialSeats) ? d.specialSeats + '명' : '확인 중') + '</td><td>' + (has(d.generalSeats) ? d.generalSeats + '명' : '확인 중') + '</td>' : '') + '</tr>';
-  }).join('');
-  $("seats-table").innerHTML = '<caption class="sr-only">' + esc(D.admissionYear) + '학년도 모집학과와 전형별 인원</caption>' +
-    '<colgroup><col class="col-dept"><col class="col-count">' + (fullTable ? '<col class="col-count"><col class="col-count">' : '') + '</colgroup>' +
-    '<thead><tr><th scope="col">학과</th><th scope="col">총원</th>' +
-    (fullTable ? '<th scope="col"><span>특별</span><span>전형</span></th><th scope="col"><span>일반</span><span>전형</span></th>' : '') + '</tr></thead>' +
-    '<tbody>' + rows + '</tbody><tfoot><tr><th scope="row">합계</th><td><strong>' + D.totalSeats + '명</strong></td>' +
-    (fullTable ? '<td>' + (allTypes ? sumSpecial + '명' : '확인 중') + '</td><td>' + (allTypes ? sumGeneral + '명' : '확인 중') + '</td>' : '') + '</tr></tfoot>';
-  $("seats-note").textContent = D.departments.length + '개 학과 · ' + D.totalClasses + '학급 · 총 ' + D.totalSeats + '명 모집';
   // "2026. 11. 6.(금) ~ 11. 10.(화) 17:00까지" → 접수 시작·마감 시각 (서울 기준)
   function scheduleWindow(x) {
     var m = /(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})\.\s*\((.)\)\s*~\s*(\d{1,2})\.\s*(\d{1,2})\.\s*\((.)\)(?:\s*(\d{1,2}):(\d{2}))?/.exec((x && x.value) || "");
@@ -829,29 +813,123 @@
     return '<div class="schedule-date"><span>' + esc(parts[0]) + ' ~</span> <span>' + esc(end[1].trim()) + '</span></div>' +
       '<span class="schedule-deadline">마감일 ' + esc(end[2]) + '까지</span>';
   }
-  if (D.publishDetailedAdmissionSchedule && D.admissionSchedule && D.admissionSchedule.length) {
-    $("schedule-card").innerHTML = '<h3 class="card-title">원서접수 기간</h3><dl class="schedule-dl">' +
-      D.admissionSchedule.map(function (x) {
-        var w = scheduleWindow(x);
-        var form = has(x.formUrl) && (!w || now < w.to) ? formBtn(x, "btn btn-primary btn-block schedule-form", "schedule") : "";
-        return '<div><dt>' + esc(x.label) + '</dt><dd>' + scheduleDate(x.value) + form + '</dd></div>';
-      }).join('') +
-      '</dl><p class="note">지원 자격·제출서류·세부 일정은 공식 모집요강을 확인해 주세요.</p>';
-  }
-  // 두 전형의 원서접수가 끝난 뒤에만 상담 창구를 안내합니다.
-  // 별도 공고 전에는 정원을 잔여 인원으로 계산하거나 접수 중으로 표시하지 않습니다.
   var admissionWindows = (D.admissionSchedule || []).map(scheduleWindow);
   var extraPeriod = D.publishDetailedAdmissionSchedule && admissionWindows.length > 0 &&
     admissionWindows.every(function (w) { return w && now >= w.to; }) &&
     now < new Date(D.admissionYear + "-03-01T00:00:00+09:00");
+  var EX = extraPeriod && D.extraAdmission ? D.extraAdmission : null;
+  var exMap = EX && EX.seatsByDept ? EX.seatsByDept : null;
+  var hasExtraSeats = !!exMap;
+  var sumExtra = 0;
+  if (hasExtraSeats) {
+    D.departments.forEach(function (d) {
+      var n = Number(exMap[d.id]);
+      if (!isNaN(n) && n > 0) sumExtra += n;
+    });
+  }
+  var exDateLabel = EX && EX.updatedAt ? String(EX.updatedAt).replace(/-/g, ". ") + ". 기준" : "";
+
+  var fullTable = !!D.publishFullAdmissionTypeTable;
+  var sumSpecial = 0, sumGeneral = 0, allTypes = true;
+  var rows = D.departments.map(function (d) {
+    if (has(d.specialSeats) && has(d.generalSeats)) { sumSpecial += d.specialSeats; sumGeneral += d.generalSeats; }
+    else allTypes = false;
+    var exCell = "";
+    if (hasExtraSeats) {
+      var exCnt = Number(exMap[d.id]);
+      exCell = exCnt > 0
+        ? '<td class="td-extra"><strong>' + exCnt + '명</strong></td>'
+        : '<td class="td-extra is-closed"><span>마감</span></td>';
+    }
+    return '<tr><th scope="row"><span class="dot" data-dept="' + esc(d.id) + '"></span>' + esc(d.name) + '</th>' +
+      '<td><strong>' + d.seats + '명</strong></td>' +
+      (fullTable ? '<td>' + (has(d.specialSeats) ? d.specialSeats + '명' : '확인 중') + '</td><td>' + (has(d.generalSeats) ? d.generalSeats + '명' : '확인 중') + '</td>' : '') +
+      exCell + '</tr>';
+  }).join('');
+  var seatsTable = $("seats-table");
+  seatsTable.classList.toggle("has-extra", hasExtraSeats);
+  seatsTable.innerHTML = '<caption class="sr-only">' + esc(D.admissionYear) + '학년도 모집학과와 전형별 인원</caption>' +
+    '<colgroup><col class="col-dept"><col class="col-count">' +
+    (fullTable ? '<col class="col-count"><col class="col-count">' : '') +
+    (hasExtraSeats ? '<col class="col-extra">' : '') + '</colgroup>' +
+    '<thead><tr><th scope="col">학과</th><th scope="col">총원</th>' +
+    (fullTable ? '<th scope="col"><span>특별</span><span>전형</span></th><th scope="col"><span>일반</span><span>전형</span></th>' : '') +
+    (hasExtraSeats ? '<th scope="col" class="th-extra"><span>추가</span><span>모집</span></th>' : '') + '</tr></thead>' +
+    '<tbody>' + rows + '</tbody><tfoot><tr><th scope="row">합계</th><td><strong>' + D.totalSeats + '명</strong></td>' +
+    (fullTable ? '<td>' + (allTypes ? sumSpecial + '명' : '확인 중') + '</td><td>' + (allTypes ? sumGeneral + '명' : '확인 중') + '</td>' : '') +
+    (hasExtraSeats ? '<td class="td-extra-total"><strong>' + sumExtra + '명</strong></td>' : '') + '</tr></tfoot>';
+  $("seats-note").textContent = D.departments.length + '개 학과 · ' + D.totalClasses + '학급 · 총 ' + D.totalSeats + '명 모집' +
+    (hasExtraSeats ? ' (추가모집 총 ' + sumExtra + '명 예정' + (exDateLabel ? ' · ' + exDateLabel : '') + ')' : '');
+
+  if (D.publishDetailedAdmissionSchedule && D.admissionSchedule && D.admissionSchedule.length) {
+    var extraApply = EX && EX.schedule && EX.schedule.length ? EX.schedule[0] : null;
+    var schItems = [];
+    if (extraApply) {
+      schItems.push('<div class="is-extra-active"><dt>추가모집 ' + esc(extraApply.label) + ' <span class="sch-badge">예정</span></dt><dd>' + scheduleDate(extraApply.fullValue || extraApply.value) + '</dd></div>');
+    }
+    D.admissionSchedule.forEach(function (x) {
+      var w = scheduleWindow(x);
+      var closed = extraPeriod && w && now >= w.to;
+      var form = has(x.formUrl) && (!w || now < w.to) ? formBtn(x, "btn btn-primary btn-block schedule-form", "schedule") : "";
+      schItems.push('<div' + (closed ? ' class="is-closed-sch"' : '') + '><dt>' + esc(x.label) + (closed ? ' <span class="sch-badge is-ended">마감</span>' : '') + '</dt><dd>' + scheduleDate(x.value) + form + '</dd></div>');
+    });
+    $("schedule-card").innerHTML = '<h3 class="card-title">원서접수 기간</h3><dl class="schedule-dl">' +
+      schItems.join('') +
+      '</dl><p class="note">지원 자격·제출서류·세부 일정은 공식 모집요강 및 학교 공지를 확인해 주세요.</p>';
+  }
   if (extraPeriod) {
-    $("extra-links").innerHTML =
+    var extraBtns =
       '<a class="btn btn-primary" href="' + tel(D.admissionsPhone) + '">' + icon("phone") + esc(D.admissionsPhone) + '</a>' +
       (has(D.chatConsultUrl) ? talkLink("카톡 상담", "btn btn-yellow", "admissions") : "") +
       (has(D.admissionsNoticeUrl) ? extLink(D.admissionsNoticeUrl, "입학 공지사항", "btn btn-outline", "info") :
         has(D.admissionsPageUrl) ? extLink(D.admissionsPageUrl, "학교 모집요강", "btn btn-outline", "link") : "");
+    if (EX && hasExtraSeats) {
+      var deptCards = D.departments.map(function (d) {
+        var n = Number(exMap[d.id]);
+        var closed = !(n > 0);
+        return '<div class="extra-dept' + (closed ? ' is-closed' : '') + '">' +
+          '<div class="extra-dept-name"><span class="dot" data-dept="' + esc(d.id) + '"></span><span>' + esc(d.name) + '</span></div>' +
+          '<div class="extra-dept-count">' + (closed ? '<span class="extra-closed-pill">모집 마감</span>' : '<strong>' + n + '명</strong>') + '</div>' +
+          '<small>정원 ' + d.seats + '명</small>' +
+        '</div>';
+      }).join('');
+      var schSteps = (EX.schedule || []).map(function (s) {
+        var dateHtml = esc(s.value).replace(/\s+~\s+/, ' ~ <span class="extra-step-end">') + (/\s+~\s+/.test(s.value) ? '</span>' : '');
+        return '<div class="extra-step' + (s.highlight ? ' is-primary' : '') + '">' +
+          '<dt>' + esc(s.label) + '</dt>' +
+          '<dd><span class="extra-step-date">' + dateHtml + '</span>' +
+          (s.sub ? '<small>' + esc(s.sub) + '</small>' : '') + '</dd></div>';
+      }).join('');
+      var ea = $("extra-admission");
+      ea.classList.add("has-detail");
+      ea.innerHTML =
+        '<div class="extra-head">' +
+          '<div class="extra-head-copy">' +
+            '<div class="extra-head-tags">' +
+              '<span class="extra-kicker">추가모집 안내</span>' +
+              '<span class="extra-total-pill">총 ' + sumExtra + '명 모집</span>' +
+              (exDateLabel ? '<span class="extra-date-pill">' + esc(exDateLabel) + '</span>' : '') +
+            '</div>' +
+            '<h3 id="extra-title">' + esc(D.admissionYear) + '학년도 추가모집 인원 · 일정</h3>' +
+          '</div>' +
+          '<div class="extra-links extra-links-pc" id="extra-links">' + extraBtns + '</div>' +
+        '</div>' +
+        '<div class="extra-depts" aria-label="학과별 추가모집 인원">' + deptCards + '</div>' +
+        (schSteps ? '<dl class="extra-steps" aria-label="추가모집 주요 일정">' + schSteps + '</dl>' : '') +
+        '<div class="extra-links extra-links-mb" aria-hidden="false">' + extraBtns + '</div>' +
+        '<div class="extra-foot">' +
+          (EX.rollingNote ? '<p class="extra-rolling">' + esc(EX.rollingNote) + '</p>' : '') +
+          (EX.note ? '<small>' + esc(EX.note) + '</small>' : '') +
+        '</div>';
+      var entry = $("extra-entry");
+      entry.innerHTML = '<span>추가모집 ' + sumExtra + '명</span> ' +
+        (EX.heroYear ? '<i class="extra-year">' + esc(EX.heroYear) + '</i>' : '') +
+        esc(EX.heroDate || "일정·학과 확인") + ' · 학과별 확인 ' + icon("arrow");
+    } else {
+      $("extra-links").innerHTML = extraBtns;
+      $("schedule-card").querySelector("h3").textContent = "특별·일반전형 접수 종료";
+    }
     $("extra-entry").hidden = $("extra-admission").hidden = false;
-    $("schedule-card").querySelector("h3").textContent = "특별·일반전형 접수 종료";
   }
   var adm = ['<div class="admission-contact"><h3>' + icon('phone') + '입학 상담</h3>' + phoneLinks() + '</div>'];
   if (has(D.chatConsultUrl)) adm.push(talkLink("카카오톡으로 상담하기", "btn btn-talk btn-block", "admissions"));
