@@ -412,9 +412,12 @@ window.SITE_DATA = {
     questionsNote: "정답을 보는 면접이 아니니, 자기 생각을 솔직하게 말하면 됩니다."
   },
 
-  // 첫 화면 '신입생 모집' 옆 강조 배지 (누르면 취업·진학으로 이동). 내리려면 null
+  // 첫 화면 '신입생 모집' 옆 강조 배지 (배열로 여러 개 나란히 표시 가능, 누르면 취업·진학으로 이동). 내리려면 null
   // style: "logo" = 흰 배지 + 로고, "line" = 학교 이름 아래 한 줄 문구
-  heroBadge: { style: "logo", logo: "assets/img/employers/korail.webp", logoAlt: "코레일", text: "3년 연속 최종 합격", lineText: "코레일 3년 연속 최종 합격", href: "#careers" },
+  heroBadge: [
+    { style: "logo", logo: "assets/img/employers/korail.webp", logoAlt: "코레일", logoWidth: 265, logoHeight: 117, text: "3년 연속 최종 합격", lineText: "코레일 3년 연속 최종 합격", href: "#careers" },
+    { style: "logo", logo: "assets/img/employers/gov-emblem.webp", logoAlt: "대한민국 정부 상징", logoWidth: 80, logoHeight: 84, label: "공무원", text: "9년 연속 최종 합격", lineText: "공무원 9년 연속 최종 합격", href: "#careers" }
+  ],
 
   /* ---------------- 공개 여부 스위치 ---------------- */
   // 최종 모집요강의 일정과 다르면 admissionSchedule 을 고치거나 false 로 두세요.
@@ -1302,7 +1305,7 @@ window.SITE_DATA = {
   currentSeniors: {
     title: "현 고3 취업·진로 현황",
     cohort: "2026년 고3 · 2027년 졸업예정",
-    updatedAt: "2026-11-17",
+    updatedAt: "2026-12-28",
     // 최종 합격 카드 (맨 앞줄, 위에서부터 순서대로 표시). tone: "army"·"airforce" 는 카드 윗선 색
     finals: [
       {
@@ -1351,7 +1354,7 @@ window.SITE_DATA = {
         }
       }
     ],
-    // 지원 → 1차 합격 카드 (최종 합격 다음 줄, 위에서부터 순서대로 표시). 최종 결과가 나오면 finals 로 옮기세요.
+    // 지원 → 1차 합격 카드 (최종 합격 다음 줄, 위에서부터 순서대로 표시). 최종 결과가 나오면 finalPassed 와 show 를 설정하세요.
     examNote: "최종 결과 발표 전", // 1차 합격 카드 아래 작은 안내 (필요 없으면 null)
     exams: [
       {
@@ -1359,6 +1362,10 @@ window.SITE_DATA = {
         short: "9급", // 첫 화면 숫자 카드에 쓰는 짧은 이름
         applied: 4,
         firstStagePassed: 3,
+        finalPassed: 2,
+        show: "final",
+        detail: "관세직 · 세무직",
+        streak: "9년 연속 합격",
         logo: {
           src: "assets/img/employers/gov-emblem.webp",
           width: 80,
@@ -1374,6 +1381,7 @@ window.SITE_DATA = {
         firstStagePassed: 2,
         finalPassed: 1, // 최종 결과가 나오면 입력 (있으면 '최종 결과 발표 전' 대신 최종 합격 인원 표시)
         show: "final", // 최종 합격 표시 방식: "final" = 최종 합격 인원만, "pass-final" = 1차 합격 → 최종 합격, 빈칸 = 지원 → 1차 → 최종
+        streak: "3년 연속 합격",
         logo: {
           src: "assets/img/employers/korail.webp",
           width: 265,
